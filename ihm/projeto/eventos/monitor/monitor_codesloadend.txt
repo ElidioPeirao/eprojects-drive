@@ -1,0 +1,23 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tLog.txt="AO VIVO"
+tMetric.txt="Leitura continua ativa"
+tL0.txt=""
+tL1.txt=""
+tL2.txt=""
+tL3.txt=""
+tL4.txt=""
+tL5.txt=""
+tL6.txt=""
+tL7.txt=""
+tPause.txt="Pausar visual"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:10:",0
+prints tAck.txt,0
+printh 0A

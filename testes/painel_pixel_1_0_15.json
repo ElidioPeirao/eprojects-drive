@@ -1,0 +1,9 @@
+{
+  "actual_cpp_frames": 108,
+  "numeric_boxes_pixel_exact": 373,
+  "unchanged_value_regions_repaired": 21,
+  "layouts": 6,
+  "native_refresh_simulated": true,
+  "max_panel_frame_bytes": 1722,
+  "result": "PASS"
+}

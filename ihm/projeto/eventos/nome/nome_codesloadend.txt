@@ -1,0 +1,14 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tName.txt=""
+tNameHint.txt="Ate 16 letras e numeros."
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:22:",0
+prints tAck.txt,0
+printh 0A

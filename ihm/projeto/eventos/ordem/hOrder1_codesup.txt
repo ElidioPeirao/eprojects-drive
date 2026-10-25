@@ -1,0 +1,4 @@
+prints "@DO:",0
+prints tAck.txt,0
+prints ":STYLE:ROW:1",0
+printh 0A

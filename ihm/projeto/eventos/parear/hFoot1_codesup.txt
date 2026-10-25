@@ -1,0 +1,4 @@
+prints "@DO:",0
+prints tAck.txt,0
+prints ":PAIR:1",0
+printh 0A

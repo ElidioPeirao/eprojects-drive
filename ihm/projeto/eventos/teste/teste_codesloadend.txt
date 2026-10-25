@@ -1,0 +1,16 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tDemoState.txt="Desativado"
+tDemoNote.txt="Valores ficticios. Nao grava viagens nem recordes."
+tDemoMetric.txt="Nenhum comando sera enviado ao carro."
+tDemoAction.txt="Ativar teste"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:25:",0
+prints tAck.txt,0
+printh 0A

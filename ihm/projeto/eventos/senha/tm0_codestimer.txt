@@ -1,0 +1,5 @@
+hb++
+if(hb==6)
+{
+tAuth.txt="Sistema sem resposta"
+}

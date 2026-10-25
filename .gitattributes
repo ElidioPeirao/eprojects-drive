@@ -1,0 +1,9 @@
+# Preservar os bytes conferidos pelo MANIFESTO.json.
+* -text
+*.HMI binary
+*.tft binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary

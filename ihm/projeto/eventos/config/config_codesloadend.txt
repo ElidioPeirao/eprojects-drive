@@ -1,0 +1,20 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tBle.txt="BLE"
+tClassic.txt="Classico"
+tPin0.txt="1234"
+tPin1.txt="0000"
+tPin2.txt="123456"
+tSSP.txt="OFF"
+tInfo.txt="Desconecte para alterar."
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+vis tSSP,0
+covx navid,tAck.txt,0,0
+prints "@READY:1:",0
+prints tAck.txt,0
+printh 0A

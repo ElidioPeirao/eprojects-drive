@@ -1,0 +1,30 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tReady.txt="NOT READY"
+tSpeed.txt="---"
+tRate.txt="Aguardando OBD"
+tRpm.txt="---"
+tThrottle.txt="---"
+tClock.txt=""
+tBest.txt="Melhor ---"
+tLast.txt="Ultimo ---"
+t060.txt="---"
+t200.txt="---"
+tQuarter.txt="---"
+tStatus.txt=""
+tLaunch.txt=""
+tG.txt=""
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+vis tClock,0
+vis tStatus,0
+vis tLaunch,0
+vis tG,0
+covx navid,tAck.txt,0,0
+prints "@READY:16:",0
+prints tAck.txt,0
+printh 0A

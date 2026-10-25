@@ -1,0 +1,27 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tFleetTitle.txt="Economia e autonomia"
+tFL0.txt=""
+tFV0.txt="---"
+tFL1.txt=""
+tFV1.txt="---"
+tFL2.txt=""
+tFV2.txt="---"
+tFL3.txt=""
+tFV3.txt="---"
+tFL4.txt=""
+tFV4.txt="---"
+tFleetNote.txt="Configure os dados do seu veiculo."
+tFF0.txt="Voltar"
+tFF1.txt="Configurar"
+tFF2.txt="Salvar"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:33:",0
+prints tAck.txt,0
+printh 0A

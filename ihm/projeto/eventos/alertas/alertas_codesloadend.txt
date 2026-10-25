@@ -1,0 +1,22 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tOwner.txt="Painel livre"
+tPage.txt="1 / 2"
+tA0.txt="---"
+tAS0.txt="DESATIVADO"
+tA1.txt="---"
+tAS1.txt="DESATIVADO"
+tA2.txt="---"
+tAS2.txt="DESATIVADO"
+tA3.txt="---"
+tAS3.txt="DESATIVADO"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:26:",0
+prints tAck.txt,0
+printh 0A

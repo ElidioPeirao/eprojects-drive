@@ -1,0 +1,5 @@
+hb++
+if(hb==6)
+{
+tMenuStatus.txt="Sistema sem resposta"
+}

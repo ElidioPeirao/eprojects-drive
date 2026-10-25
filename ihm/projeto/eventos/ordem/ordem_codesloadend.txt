@@ -1,0 +1,19 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tPage.txt="1 / 1"
+tO0.txt="---"
+tO1.txt="---"
+tO2.txt="---"
+tO3.txt="---"
+tO4.txt="---"
+tO5.txt="---"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+covx navid,tAck.txt,0,0
+prints "@READY:32:",0
+prints tAck.txt,0
+printh 0A

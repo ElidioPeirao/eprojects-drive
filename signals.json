@@ -1,0 +1,303 @@
+[
+  {
+    "label": "ROTACAO",
+    "unit": "rpm",
+    "pid": 12,
+    "bytes": 2,
+    "decimals": 0,
+    "mul": 1,
+    "div": 4,
+    "offset": 0
+  },
+  {
+    "label": "VELOCIDADE",
+    "unit": "km/h",
+    "pid": 13,
+    "bytes": 1,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "TEMP. MOTOR",
+    "unit": "C",
+    "pid": 5,
+    "bytes": 1,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": -40
+  },
+  {
+    "label": "TEMP. OLEO",
+    "unit": "C",
+    "pid": 92,
+    "bytes": 1,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": -40
+  },
+  {
+    "label": "TEMP. ADM.",
+    "unit": "C",
+    "pid": 15,
+    "bytes": 1,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": -40
+  },
+  {
+    "label": "BORBOLETA",
+    "unit": "%",
+    "pid": 17,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "CARGA MOTOR",
+    "unit": "%",
+    "pid": 4,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "MAP ABSOLUTO",
+    "unit": "bar abs",
+    "pid": 11,
+    "bytes": 1,
+    "decimals": 2,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "TENSAO ECU",
+    "unit": "V",
+    "pid": 66,
+    "bytes": 2,
+    "decimals": 2,
+    "mul": 1,
+    "div": 10,
+    "offset": 0
+  },
+  {
+    "label": "FLUXO MAF",
+    "unit": "g/s",
+    "pid": 16,
+    "bytes": 2,
+    "decimals": 2,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "AVANCO IGN.",
+    "unit": "graus",
+    "pid": 14,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 5,
+    "div": 1,
+    "offset": -640
+  },
+  {
+    "label": "COMBUSTIVEL",
+    "unit": "%",
+    "pid": 47,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "TEMPO MOTOR",
+    "unit": "s",
+    "pid": 31,
+    "bytes": 2,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "PRESS. COMB.",
+    "unit": "bar",
+    "pid": 10,
+    "bytes": 1,
+    "decimals": 2,
+    "mul": 3,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "TEMP. EXTERNA",
+    "unit": "C",
+    "pid": 70,
+    "bytes": 1,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": -40
+  },
+  {
+    "label": "TURBO RELATIVO",
+    "unit": "bar",
+    "pid": 11,
+    "bytes": 1,
+    "decimals": 2,
+    "mul": 1,
+    "div": 1,
+    "offset": 0,
+    "derived": "MAP - barometric pressure; only when both supported"
+  },
+  {
+    "label": "PRESS. RAIL",
+    "unit": "bar",
+    "pid": 35,
+    "bytes": 2,
+    "decimals": 1,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "STFT B1",
+    "unit": "%",
+    "pid": 6,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 128,
+    "offset": -1000
+  },
+  {
+    "label": "LTFT B1",
+    "unit": "%",
+    "pid": 7,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 128,
+    "offset": -1000
+  },
+  {
+    "label": "BORBOLETA B",
+    "unit": "%",
+    "pid": 71,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "PEDAL D",
+    "unit": "%",
+    "pid": 73,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "PEDAL E",
+    "unit": "%",
+    "pid": 74,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "EGR COMAND.",
+    "unit": "%",
+    "pid": 44,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "ERRO EGR",
+    "unit": "%",
+    "pid": 45,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 128,
+    "offset": -1000
+  },
+  {
+    "label": "PURGA EVAP",
+    "unit": "%",
+    "pid": 46,
+    "bytes": 1,
+    "decimals": 1,
+    "mul": 1000,
+    "div": 255,
+    "offset": 0
+  },
+  {
+    "label": "CATALIS. B1",
+    "unit": "C",
+    "pid": 60,
+    "bytes": 2,
+    "decimals": 1,
+    "mul": 1,
+    "div": 1,
+    "offset": -400
+  },
+  {
+    "label": "CATALIS. B2",
+    "unit": "C",
+    "pid": 61,
+    "bytes": 2,
+    "decimals": 1,
+    "mul": 1,
+    "div": 1,
+    "offset": -400
+  },
+  {
+    "label": "CONSUMO HOR.",
+    "unit": "L/h",
+    "pid": 94,
+    "bytes": 2,
+    "decimals": 2,
+    "mul": 5,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "PRESS. ATM.",
+    "unit": "bar abs",
+    "pid": 51,
+    "bytes": 1,
+    "decimals": 2,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  },
+  {
+    "label": "DIST. MIL",
+    "unit": "km",
+    "pid": 33,
+    "bytes": 2,
+    "decimals": 0,
+    "mul": 1,
+    "div": 1,
+    "offset": 0
+  }
+]

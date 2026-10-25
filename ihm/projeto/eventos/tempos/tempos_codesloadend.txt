@@ -1,0 +1,36 @@
+tConn.txt="OBD desconectado"
+tAck.txt=""
+tBanner.txt="DRIVE"
+tLast0.txt="---"
+tBest0.txt="---"
+tTrap0.txt=""
+tLast1.txt="---"
+tBest1.txt="---"
+tTrap1.txt=""
+tLast2.txt="---"
+tBest2.txt="---"
+tTrap2.txt=""
+tLast3.txt="---"
+tBest3.txt="---"
+tTrap3.txt=""
+tLast4.txt="---"
+tBest4.txt="---"
+tTrap4.txt=""
+tHistoryHint.txt="Exclusao exige confirmacao."
+tStatus.txt=""
+tClearHistory.txt="Apagar historico"
+hb=0
+sendxy=0
+prints "@HMI:1014:2050519759",0
+printh 0A
+vis tAck,0
+vis tTrap0,0
+vis tTrap1,0
+vis tTrap2,0
+vis tTrap3,0
+vis tTrap4,0
+vis tStatus,0
+covx navid,tAck.txt,0,0
+prints "@READY:17:",0
+prints tAck.txt,0
+printh 0A
