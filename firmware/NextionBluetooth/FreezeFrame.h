@@ -7,7 +7,7 @@ enum FreezeState {FF_UNREAD,FF_READING,FF_OK,FF_PARTIAL,FF_EMPTY,FF_OTHER_DTC,FF
 static const unsigned FF_SIGNALS[FF_FIELD_COUNT]={0,1,2,6,5,7,9,13,16,8,4,17,18,28,3};
 typedef struct {uint32_t ecu,raw;} FreezeRecord;
 typedef struct {FreezeRecord rows[DTC_ECUS];unsigned count;uint8_t malformed,negative,unsupported,noData;} FreezeReply;
-typedef struct {uint32_t request,ecu,valid;uint16_t dtc;uint8_t state,simulated;int32_t values[FF_FIELD_COUNT];} FreezeSnapshot;
+typedef struct {uint32_t request,ecu,valid;uint16_t dtc;uint8_t state,simulated;int32_t values[FF_FIELD_COUNT];uint32_t mileage10;uint8_t hasMileage;} FreezeSnapshot;
 
 // All fields fit one CAN ISO-TP single frame: 42 PID frame data[1..4].
 // headers=3/8: CAN 11/29 bits; headers=6: legacy header plus trailing checksum.

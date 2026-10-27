@@ -33,6 +33,7 @@
 #include "Economy.h"
 #include "ServiceAgenda.h"
 #include "FleetNumbers.h"
+#include "ObservedFault.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32) || !defined(CONFIG_BT_SPP_ENABLED)
 #error "Use ESP32 Dev Module com ESP32-WROOM-32. S2/S3/C3 nao possuem Bluetooth classico SPP."
@@ -55,9 +56,9 @@ int deviceCount = 0, offset = 0, selected = -1, activePage = 0;
 bool linkUp = false, dirty = true;
 BootReconnect bootReconnect={};
 String dtcShown[24];int dtcTabShown=-1;
-bool dtcClearModal=false,dtcModalPainted=false,freezeOpen=false,freezeBusy=false;
+bool dtcClearModal=false,dtcModalPainted=false,freezeOpen=false,freezeBusy=false,kilometerOpen=false,kilometerBusy=false;
 void renderLoading();void renderDtcModal();void diagnosticTap(int,int);
-void renderFreeze();void freezeTap(int,int);void startFreeze();void invalidateFreeze();void resetFreezePaint();
+void renderFreeze();void freezeTap(int,int);void startFreeze();void invalidateFreeze();void resetFreezePaint();void resetKilometerPaint();void invalidateKilometers();void startKilometers();void kilometerTap(int,int);
 void enqueue(JobType type,const Device *device=nullptr);
 String statusText = "Inicializando sistema...", peerName = "Nenhum dispositivo conectado";
 uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
@@ -217,7 +218,7 @@ void showPanel();
 static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 bool panelVisible(){return activePage>=3&&activePage<=8;}
 void resetUi(){
- resetFreezePaint();
+ resetKilometerPaint();resetFreezePaint();
  bootReconnect.painted=0;dtcModalPainted=false;dtcTabShown=-1;for(auto &v:dtcShown)v="\x01";
  experienceChrome=previewDecorated=false;bannerShown="";for(auto &v:experienceShown)v="\x01";for(auto &v:experienceColors)v=0;
  shiftShown=-1;arcShown=-1;designHeaderShown="";cfgShownMode=cfgShownSSP=-1;cfgShownPin="";cfgInfoShown="";
@@ -232,6 +233,7 @@ unsigned selectedList(unsigned *out){
  return experienceList(&currentExperience(),selectedSignals,out);
 }
 void navigate(const String &name,int id){
+ if(kilometerOpen){if(kilometerBusy)obd.cancelDiagnostics();kilometerOpen=false;}
  if(freezeOpen){if(freezeBusy)obd.cancelDiagnostics();freezeOpen=false;}
  indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
  int target=uiRoute(id,dataSession());
@@ -587,7 +589,18 @@ bool dtcBusy=false,dtcMilKnown=false,dtcMilOn=false;
 unsigned dtcReported=0;
 String dtcStatus="Conecte o OBD2 e toque LER FALHAS.";
 FreezeSnapshot frozen={};uint32_t freezeRequest=0;bool freezePainted=false;
-unsigned freezePage=0;String freezeStatus="",freezeShown[15];
+unsigned freezePage=0;String freezeStatus="",freezeShown[16];
+ObservedFaults observedFaults={};
+KilometerRow kilometerRows[KM_MAX_ROWS]={};unsigned kilometerCount=0,kilometerPage=0,kilometerState=KM_UNREAD;
+uint32_t kilometerRequest=0;bool kilometerPainted=false,kilometerPartial=false,kilometerSimulated=false;
+String kilometerShown[14],kilometerStatus="";
+String freezeObservedDate(){
+ if(frozen.simulated)return "Simulada / modo teste";
+ const auto &g=dtcGroups[dtcTab];if(dtcSelected>=g.count)return "Sem registro da sessao";
+ const auto *row=observedFind(&observedFaults,g.entries[dtcSelected].value,g.entries[dtcSelected].ecu);
+ if(!row||!row->dated)return "Data nao confirmada";
+ FleetDate d=fleetDate(row->day);char b[20];snprintf(b,sizeof(b),"%02u/%02u/%04u",d.day,d.month,d.year);return b;
+}
 void resetFreezePaint(){freezePainted=false;for(auto &v:freezeShown)v="\x01";}
 void invalidateFreeze(){
  if(freezeBusy)obd.cancelDiagnostics();
@@ -734,7 +747,7 @@ void renderDtcDesign(){
  dtcText("tPager",String(dtcPage+1)+"/"+String(pages),2,38066);
  dtcText("tRun",dtcBusy?"Cancelar":"Ler falhas",3,UI_BG);
  if(dtcShown[4]=="\x01"){
-  indicatorText(12,45,190,29,"Apagar falhas",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
+  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,88,29,"Apagar",UI_BG,UI_ACCENT);indicatorText(110,45,92,29,"KM",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
  }
  if(dtcTabShown!=(int)dtcTab){
   static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
@@ -771,7 +784,9 @@ void renderDtcModal(){
 }
 void diagnosticTap(int x,int y){
  if(activePage!=13||!uiAction(&uiSession,uiSession.token))return;
- if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<202&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
+ if(kilometerOpen){kilometerTap(x,y);return;}
+ if(!dtcClearModal&&x>=110&&x<202&&y>=45&&y<74){kilometerOpen=true;startKilometers();dirty=true;return;}
+ if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<100&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
  if(y<220||y>=264)return;
  if(x>=20&&x<230){navigate("diagnostico",13);return;}
  if(x<250||x>=460||dtcBusy)return;
@@ -782,6 +797,7 @@ void diagnosticTap(int x,int y){
 }
 
 #include "FreezeUi.h"
+#include "OdometerUi.h"
 #include "DriveFeatures.h"
 #include "ExperienceUi.h"
 #include "FleetUi.h"
@@ -889,6 +905,8 @@ void radioWorker(void *) {
         obd.prepareStart();obd.identify();
       } else if(job.type==START_OBD) {
         obd.start();
+      } else if(job.type==READ_KILOMETERS) {
+        obd.odometer(job);
       } else if(job.type==READ_FREEZE) {
         obd.freezeFrame(job);
       } else if(job.type==CLEAR_DTC) {
@@ -932,6 +950,7 @@ void render() {
   dirty=false;lastRender=millis();return;
  }
  if(hmiV12&&activePage==0&&bootReconnect.active){renderLoading();dirty=false;lastRender=millis();return;}
+ if(hmiV12&&activePage==13&&kilometerOpen){renderKilometers();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==14&&freezeOpen){renderFreeze();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==13&&dtcClearModal){renderDtcModal();dirty=false;lastRender=millis();return;}
  if(hmiV12){designHeader();renderExperienceHeader();}
@@ -1019,6 +1038,7 @@ void handle(String line) {
   if(ts!=String(token)||!uiAction(&uiSession,token))return;
   line=line.substring(sep+1);
  }else if(hmiV12)return; // A IHM atual sempre identifica a origem do toque.
+ if(kilometerOpen)return;
  if(freezeOpen)return;
  if(dtcClearModal)return;
  if(bootReconnect.active)return;
@@ -1285,12 +1305,19 @@ void processEvents() {
     if(e.type==CONNECT_FAILED){
       bool loading=bootReconnect.active;bootReconnect.active=0;status(e.text);
       if(loading)navigate("bluetooth",0);
-    }else if(e.type==FF_BEGIN||e.type==FF_VALUE||e.type==FF_FINISH){
+    }else if(e.type==KM_BEGIN||e.type==KM_VALUE||e.type==KM_FINISH){
+      if(e.at!=kilometerRequest||kilometerSimulated)continue;
+      if(e.type==KM_BEGIN){kilometerState=KM_READING;kilometerStatus=e.text;}
+      else if(e.type==KM_VALUE){if(e.valid&&e.detail<4&&kilometerCount<KM_MAX_ROWS){char *end=nullptr;uint32_t ecu=strtoul(e.text,&end,16);if(end!=e.text&&*end==0)kilometerRows[kilometerCount++]={ecu,e.number,(uint8_t)e.detail};}}
+      else{kilometerBusy=false;kilometerState=e.detail;kilometerStatus=e.text;if(e.detail==KM_CANCELLED||e.detail==KM_ERROR)kilometerCount=0;alertLastDataAt=millis();alertExpected=false;}
+      if(kilometerOpen)dirty=true;
+    }else if(e.type==FF_BEGIN||e.type==FF_VALUE||e.type==FF_FINISH||e.type==FF_MILEAGE){
       if(e.at!=freezeRequest||frozen.simulated)continue;
       if(e.type==FF_BEGIN){frozen.state=FF_READING;freezeStatus=e.text;}
+      else if(e.type==FF_MILEAGE){if(e.valid){frozen.mileage10=e.number;frozen.hasMileage=true;}}
       else if(e.type==FF_VALUE){if(e.detail<FF_FIELD_COUNT&&e.valid){frozen.values[e.detail]=(int32_t)e.number;frozen.valid|=1UL<<e.detail;}}
       else{freezeBusy=false;frozen.state=e.detail;frozen.ecu=e.number;freezeStatus=e.text;
-       if(e.detail!=FF_OK&&e.detail!=FF_PARTIAL)frozen.valid=0;
+       if(e.detail!=FF_OK&&e.detail!=FF_PARTIAL){frozen.valid=0;frozen.hasMileage=false;}
        alertLastDataAt=millis();alertExpected=false;
       }
       if(freezeOpen)dirty=true;
@@ -1306,6 +1333,7 @@ void processEvents() {
     }else if(e.type==DTC_PROGRESS){dtcStatus=e.text;dirty=true;
     }else if(e.type==DTC_MIL){dtcMilKnown=e.valid;dtcMilOn=strcmp(e.text,"LIGADA")==0;dtcReported=e.number;dirty=true;
     }else if(e.type==DTC_ROW){
+      observedRecord(&observedFaults,(uint16_t)e.number,e.text,vehicleClock.confirmed,vehicleClock.day);
       if(e.detail<3){auto &g=dtcGroups[e.detail];if(g.count<DTC_LIMIT){auto &v=g.entries[g.count++];v.value=e.number;snprintf(v.ecu,sizeof(v.ecu),"%s",e.text);}}
       dirty=true;
     }else if(e.type==DTC_RESULT){if(e.detail<3)dtcGroups[e.detail].state=e.number;dirty=true;
@@ -1357,7 +1385,7 @@ void processEvents() {
       else {liveSpeed=value;if(value>=0)speedUpdated=millis();}
       dirty=true;
     } else if(e.type==LINK_UP) {
-      invalidateFreeze();
+      observedFaults={};invalidateKilometers();invalidateFreeze();
       if(e.device.mac[0]){
        preferences.putString("lastmac",e.device.mac);
        preferences.putString("lastname",e.device.name);
@@ -1372,7 +1400,7 @@ void processEvents() {
       panelPage=0;obdStatus="Inicializando leitura automaticamente...";if(racing.enabled&&hmiV10)navigate("racing",16);else showPanel();
 
     } else if(e.type==LINK_DOWN) {
-      invalidateFreeze();
+      observedFaults={};invalidateKilometers();invalidateFreeze();
       for(auto &g:dtcGroups){g.count=0;g.state=DTC_UNREAD;}dtcMilKnown=false;dtcStatus="Adaptador desconectado. Reconecte para consultar.";
       if(trips.active){tripFinish(&trips,1);tripDirty=true;}trips.hold=0;lastSpeedEventAt=speedPeriod=0;
       connectionExplicit=false;linkUp=false;peerName="Nenhum dispositivo conectado";
@@ -1393,7 +1421,7 @@ void processEvents() {
 void setup() {
   uiInit(&uiSession);activePage=-1;
   Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.19 / Freeze Frame OBD2.");
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.20 / quilometragem e datas identificadas.");
   Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   preferences.begin("ep-bt",false);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
@@ -1451,7 +1479,7 @@ void loop() {
    status("Reconexao expirou. Selecione o adaptador Bluetooth.");navigate("bluetooth",0);
   }
   processEvents();
-  finishFreezeIfIdle();
+  finishFreezeIfIdle();finishKilometersIfIdle();
   static bool previousBusy=false;
   if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();

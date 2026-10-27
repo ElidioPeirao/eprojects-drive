@@ -22,6 +22,9 @@ PASS: Freeze Frame CAN 11/29 bits, exemplo legado ECUsim, mapa Mode 02, ECU/DTC/
 test_indicator_stats_1_0_16.c
 PASS: 200000 amostras; 921600 coordenadas; 30 indicadores; isolamento, reset, sinais e gestos.
 
+test_km_dates_1_0_20.c
+PASS: A6/F4A6 CAN 11/29 e legado, fontes preservadas, parcial nao e odometro, zero/uint32, respostas erradas e datas confirmadas por ECU/codigo/sessao sem retroagir ao evento.
+
 test_panel_policy_1_0_15.c
 PASS: 656 casos de suporte/rota; MAP 0.90, turbo -0.90, RPM 870 e reparo/rollover.
 

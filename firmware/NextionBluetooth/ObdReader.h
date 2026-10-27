@@ -13,6 +13,7 @@
 #include "AlertPoll.h"
 #include "DtcParser.h"
 #include "FreezeFrame.h"
+#include "Odometer.h"
 #include "DiagnosticLog.h"
 #include <esp_gattc_api.h>
 
@@ -30,6 +31,7 @@ class ObdReader {
   void diagnose();
   void clearFaults();
   void freezeFrame(const Job &job);
+  void odometer(const Job &job);
   void prepareDiagnostics(){diagnosticCancel=false;}
   void cancelDiagnostics(){diagnosticCancel=true;}
   void setRacing(bool enabled){racingMode=enabled;}

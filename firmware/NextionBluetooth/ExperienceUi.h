@@ -55,7 +55,7 @@ void serviceExperience(){
  }
  unsigned slot=experienceSlot();
  if(slot!=lastExperienceSlot){pauseAlerts();lastExperienceSlot=slot;styleAppliedBrightness=-1;resetUi();dirty=true;}
- if(demoRequested||dtcBusy||freezeBusy){pauseAlerts();return;}
+ if(demoRequested||dtcBusy||freezeBusy||kilometerBusy){pauseAlerts();return;}
  uint32_t now=millis();const auto &c=currentExperience();obd.setWatchMask(alertWatchMask(c.alerts)|fleetWatchMask());
  if(dataSession()&&obdReading&&!alertManualPause){
   for(unsigned i=0;i<SIGNAL_COUNT;++i)if(readings[i].valid&&now-readings[i].at<=10000&&static_cast<int32_t>(readings[i].at-alertLastDataAt)>0){alertLastDataAt=readings[i].at;alertExpected=true;}

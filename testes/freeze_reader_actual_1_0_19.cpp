@@ -8,6 +8,8 @@
 #include <map>
 #include <cstring>
 #include "../firmware/NextionBluetooth/FreezeFrame.h"
+#include "../firmware/NextionBluetooth/Odometer.h"
+#include "../firmware/NextionBluetooth/ObservedFault.h"
 #include "../firmware/NextionBluetooth/PanelUi.h"
 #include "../firmware/NextionBluetooth/UiSession.h"
 using std::min;using std::max;
@@ -20,7 +22,7 @@ class String{public:std::string s;String(const char*p=""):s(p){}String(const std
  void toUpperCase(){for(auto&c:s)c=toupper((unsigned char)c);}void replace(char a,char b){std::replace(s.begin(),s.end(),a,b);}
  String&operator+=(const String&o){s+=o.s;return *this;}friend String operator+(const String&a,const String&b){return a.s+b.s;}bool operator==(const String&o)const{return s==o.s;}bool operator!=(const String&o)const{return s!=o.s;}
 };
-enum JobType{READ_FREEZE};enum EventType{FF_BEGIN,FF_VALUE,FF_FINISH};
+enum JobType{READ_FREEZE};enum EventType{FF_BEGIN,FF_VALUE,FF_FINISH,FF_MILEAGE};
 struct Job{JobType type;uint32_t request=0,ecu=0;uint16_t dtc=0;bool ecuKnown=false;};
 struct Event{EventType type;uint32_t at=0,detail=0,number=0;bool valid=false;char text[96]={};};
 uint32_t clockMs=100;uint32_t millis(){return clockMs;}
@@ -65,6 +67,7 @@ class ObdReader{public:
    if(fixture==7){reply="NO DATA";return true;}
    reply=response(pid,maps[pid/32],4);return true;
   }
+  if(pid==0xa6){if(fixture>=12&&fixture<=15)reply=response(0xa6,fixture==13?0:1234567,4,fixture==15?1:0,fixture==14?0x7e9:0);else reply="NO DATA";return true;}
   unsigned id=SIGNAL_COUNT;for(unsigned i=0;i<SIGNAL_COUNT;++i)if(SIGNALS[i].pid==pid&&SIGNALS[i].bytes){id=i;break;}assert(id<SIGNAL_COUNT);
   if(fixture==3&&pid==12){reply="7E804410C0D98\r>";return true;}
   if(fixture==5){reply="NO DATA";return true;}
@@ -81,7 +84,7 @@ bool ObdReader::freezeEvent(EventType type,uint32_t request,unsigned detail,uint
 }
 void ObdReader::freezeFrame(const Job &job){
  const bool resume=running;String reply;unsigned result=FF_ERROR,headers=0,missing=0,success=0;
- uint32_t owner=job.ecu,began=millis(),validValues=0;int32_t values[FF_FIELD_COUNT]={};uint16_t other=0;bool ready=false,restored=false;
+ uint32_t owner=job.ecu,began=millis(),validValues=0,eventOdometer=0;bool haveOdometer=false;int32_t values[FF_FIELD_COUNT]={};uint16_t other=0;bool ready=false,restored=false;
  freezeEvent(FF_BEGIN,job.request,0,0,"Consultando registro da ECU...");
  auto control=[&](const char *cmd)->bool{if(!read(cmd,reply,2000))return false;String s=reply;s.trim();s.toUpperCase();return s.indexOf("OK")>=0&&s.indexOf('?')<0&&s.indexOf("ERROR")<0;};
  do{
@@ -129,11 +132,18 @@ void ObdReader::freezeFrame(const Job &job){
   }
   if(diagnosticCancel||stopRequested||!connected()){result=diagnosticCancel||stopRequested?FF_CANCELLED:FF_ERROR;break;}
   if(!ready){result=FF_ERROR;break;}
+  // Optional odometer AT THE EVENT, never borrowed from the current odometer.
+  if(millis()-began<35000&&read("02A600",reply,2500)){
+   freezeParse(reply.c_str(),headers,0xa6,0,4,1,owner,&parsed);haveOdometer=freezeRaw(&parsed,&eventOdometer);
+  }
+  if(!synchronized&&!resync()){result=FF_ERROR;break;}
+  if(diagnosticCancel||stopRequested){result=FF_CANCELLED;break;}
   // Detect replacement/removal of the stored snapshot while querying it.
   if(!read("020200",reply,2500)){result=FF_ERROR;break;}
   freezeParse(reply.c_str(),headers,2,0,2,1,owner,&parsed);uint32_t finalCode=0;
   if(!freezeRaw(&parsed,&finalCode)||finalCode!=job.dtc){result=FF_CHANGED;break;}
   result=success?(missing?FF_PARTIAL:FF_OK):FF_EMPTY;
+  if(haveOdometer&&!freezeEvent(FF_MILEAGE,job.request,0,eventOdometer,"",true)){result=FF_ERROR;break;}
   // Publish only after the owner was revalidated; cancelled/replaced records never reach the UI.
   for(unsigned field=0;field<FF_FIELD_COUNT;++field)if(validValues&(1UL<<field)){
    if(!freezeEvent(FF_VALUE,job.request,field,(uint32_t)values[field],"",true)){result=FF_ERROR;break;}
@@ -177,6 +187,7 @@ int main(){
  }
  std::map<unsigned,unsigned>expect={{1,FF_EMPTY},{2,FF_OTHER_DTC},{3,FF_PARTIAL},{4,FF_CHANGED},{5,FF_EMPTY},{6,FF_EMPTY},{7,FF_OK},{8,FF_PARTIAL},{9,FF_ERROR},{10,FF_UNSUPPORTED},{11,FF_EMPTY}};
  for(auto&f:expect){ObdReader o;o.fixture=f.first;emitted.clear();o.freezeFrame(job);assert(finish().detail==f.second);if(f.first==1||f.first==2||f.first==10||f.first==11)for(auto&e:emitted)assert(e.type!=FF_VALUE);}
+ for(unsigned fixture:{12U,13U,14U,15U}){ObdReader o;o.fixture=fixture;emitted.clear();o.freezeFrame(job);assert(finish().detail==FF_OK);unsigned mileages=0;for(auto&e:emitted)if(e.type==FF_MILEAGE){++mileages;assert(e.at==42&&e.number==(fixture==13?0:1234567));}assert(mileages==(fixture==12||fixture==13));}
  for(unsigned cancelAt:{1U,6U,12U}){ObdReader o;o.cancelAt=cancelAt;emitted.clear();o.freezeFrame(job);assert(finish().detail==FF_CANCELLED&&o.running);}
  {ObdReader o;o.stopAt=12;emitted.clear();o.freezeFrame(job);assert(finish().detail==FF_CANCELLED&&!o.running);}
  {ObdReader o;o.disconnectAt=12;emitted.clear();o.freezeFrame(job);assert(finish().detail==FF_ERROR&&!o.running);}

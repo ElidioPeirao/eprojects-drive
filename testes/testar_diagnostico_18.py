@@ -68,7 +68,7 @@ const char*dtcStateLabel(unsigned){return "Consulta concluida";}String dtcDescri
 std::vector<std::string>commands;
 void command(const String&s){commands.push_back(s.s);}void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
 String safeText(const String&v,unsigned n){return v.s.substr(0,n);}
-bool dirty=false,demoActive=false,linkUp=true,busy=false;unsigned autoStartAt=0,queued=0;
+bool dirty=false,demoActive=false,linkUp=true,busy=false,kilometerOpen=false;void kilometerTap(int,int){}void startKilometers(){}unsigned autoStartAt=0,queued=0;
 struct ObdMock{void prepareStart(){}void prepareDiagnostics(){}}obd;
 enum JobType{CLEAR_DTC};void enqueue(JobType){++queued;busy=true;}
 void navigate(const String&,int p){activePage=p;dtcClearModal=false;dtcModalPainted=false;}

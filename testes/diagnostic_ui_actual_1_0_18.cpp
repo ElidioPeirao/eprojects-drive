@@ -32,7 +32,7 @@ const char*dtcStateLabel(unsigned){return "Consulta concluida";}String dtcDescri
 std::vector<std::string>commands;
 void command(const String&s){commands.push_back(s.s);}void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
 String safeText(const String&v,unsigned n){return v.s.substr(0,n);}
-bool dirty=false,demoActive=false,linkUp=true,busy=false;unsigned autoStartAt=0,queued=0;
+bool dirty=false,demoActive=false,linkUp=true,busy=false,kilometerOpen=false;void kilometerTap(int,int){}void startKilometers(){}unsigned autoStartAt=0,queued=0;
 struct ObdMock{void prepareStart(){}void prepareDiagnostics(){}}obd;
 enum JobType{CLEAR_DTC};void enqueue(JobType){++queued;busy=true;}
 void navigate(const String&,int p){activePage=p;dtcClearModal=false;dtcModalPainted=false;}
@@ -60,7 +60,7 @@ void renderDtcDesign(){
  dtcText("tPager",String(dtcPage+1)+"/"+String(pages),2,38066);
  dtcText("tRun",dtcBusy?"Cancelar":"Ler falhas",3,UI_BG);
  if(dtcShown[4]=="\x01"){
-  indicatorText(12,45,190,29,"Apagar falhas",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
+  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,88,29,"Apagar",UI_BG,UI_ACCENT);indicatorText(110,45,92,29,"KM",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
  }
  if(dtcTabShown!=(int)dtcTab){
   static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
@@ -97,7 +97,9 @@ void renderDtcModal(){
 }
 void diagnosticTap(int x,int y){
  if(activePage!=13||!uiAction(&uiSession,uiSession.token))return;
- if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<202&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
+ if(kilometerOpen){kilometerTap(x,y);return;}
+ if(!dtcClearModal&&x>=110&&x<202&&y>=45&&y<74){kilometerOpen=true;startKilometers();dirty=true;return;}
+ if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<100&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
  if(y<220||y>=264)return;
  if(x>=20&&x<230){navigate("diagnostico",13);return;}
  if(x<250||x>=460||dtcBusy)return;

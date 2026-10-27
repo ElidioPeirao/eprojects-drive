@@ -6,7 +6,7 @@ bool ObdReader::freezeEvent(EventType type,uint32_t request,unsigned detail,uint
 }
 void ObdReader::freezeFrame(const Job &job){
  const bool resume=running;String reply;unsigned result=FF_ERROR,headers=0,missing=0,success=0;
- uint32_t owner=job.ecu,began=millis(),validValues=0;int32_t values[FF_FIELD_COUNT]={};uint16_t other=0;bool ready=false,restored=false;
+ uint32_t owner=job.ecu,began=millis(),validValues=0,eventOdometer=0;bool haveOdometer=false;int32_t values[FF_FIELD_COUNT]={};uint16_t other=0;bool ready=false,restored=false;
  freezeEvent(FF_BEGIN,job.request,0,0,"Consultando registro da ECU...");
  auto control=[&](const char *cmd)->bool{if(!read(cmd,reply,2000))return false;String s=reply;s.trim();s.toUpperCase();return s.indexOf("OK")>=0&&s.indexOf('?')<0&&s.indexOf("ERROR")<0;};
  do{
@@ -54,11 +54,18 @@ void ObdReader::freezeFrame(const Job &job){
   }
   if(diagnosticCancel||stopRequested||!connected()){result=diagnosticCancel||stopRequested?FF_CANCELLED:FF_ERROR;break;}
   if(!ready){result=FF_ERROR;break;}
+  // Optional odometer AT THE EVENT, never borrowed from the current odometer.
+  if(millis()-began<35000&&read("02A600",reply,2500)){
+   freezeParse(reply.c_str(),headers,0xa6,0,4,1,owner,&parsed);haveOdometer=freezeRaw(&parsed,&eventOdometer);
+  }
+  if(!synchronized&&!resync()){result=FF_ERROR;break;}
+  if(diagnosticCancel||stopRequested){result=FF_CANCELLED;break;}
   // Detect replacement/removal of the stored snapshot while querying it.
   if(!read("020200",reply,2500)){result=FF_ERROR;break;}
   freezeParse(reply.c_str(),headers,2,0,2,1,owner,&parsed);uint32_t finalCode=0;
   if(!freezeRaw(&parsed,&finalCode)||finalCode!=job.dtc){result=FF_CHANGED;break;}
   result=success?(missing?FF_PARTIAL:FF_OK):FF_EMPTY;
+  if(haveOdometer&&!freezeEvent(FF_MILEAGE,job.request,0,eventOdometer,"",true)){result=FF_ERROR;break;}
   // Publish only after the owner was revalidated; cancelled/replaced records never reach the UI.
   for(unsigned field=0;field<FF_FIELD_COUNT;++field)if(validValues&(1UL<<field)){
    if(!freezeEvent(FF_VALUE,job.request,field,(uint32_t)values[field],"",true)){result=FF_ERROR;break;}

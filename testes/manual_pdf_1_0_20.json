@@ -1,0 +1,14 @@
+{
+  "pages": 31,
+  "text_bounds": "PASS",
+  "interactive_links": 35,
+  "all_pages_rendered": true,
+  "all_pages_contact_sheet_reviewed": true,
+  "changed_pages_full_size_reviewed": [
+    14,
+    16,
+    17
+  ],
+  "source": "rendered final PDF; text extraction does not replace visual review",
+  "sha256": "b2a37bf94b260f69682987c37a1b15673ec771d25243cb39d2a13a8af5a9890a"
+}
