@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "ObdParser.h"
-enum { SIGNAL_COUNT=30 };
+enum { SIGNAL_COUNT=31 };
 #define DEFAULT_SIGNAL_MASK 3UL
 #define ALL_SIGNAL_MASK ((1UL<<SIGNAL_COUNT)-1)
 typedef struct {const char *label,*unit;uint8_t pid,bytes,decimals;int32_t mul,div,offset;} SignalDef;
@@ -37,11 +37,13 @@ static const SignalDef SIGNALS[SIGNAL_COUNT]={
  {"CONSUMO HOR.","L/h",0x5E,2,2,5,1,0},
  {"PRESS. ATM.","bar abs",0x33,1,2,1,1,0},
  {"DIST. MIL","km",0x21,2,0,1,1,0},
+ // No universal Mode 01 PID: enable only after an OEM implementation is identified.
+ {"PRESS. OLEO","bar",0,0,2,1,1,0},
 
 };
 static unsigned signalCount(uint32_t mask){unsigned n=0;for(unsigned i=0;i<SIGNAL_COUNT;++i)if(mask&(1UL<<i))++n;return n;}
 static int signalDecode(const char *reply,unsigned index,int32_t *value){
- if(index>=SIGNAL_COUNT||index==15)return 0;
+ if(index>=SIGNAL_COUNT||index==15||!SIGNALS[index].bytes)return 0;
  uint32_t raw=0;const SignalDef *s=&SIGNALS[index];
  if(!obdParsePid(reply,s->pid,s->bytes,&raw))return 0;
  *value=(int32_t)(((int64_t)raw*s->mul)/s->div+s->offset);return 1;
@@ -59,6 +61,7 @@ static void signalFormat(unsigned index,int32_t value,char *out,unsigned size){
 static uint32_t signalCapabilities(const uint32_t maps[3],uint8_t blocks){
  uint32_t result=0;
  for(unsigned i=0;i<SIGNAL_COUNT;++i){
+  if(!SIGNALS[i].bytes)continue;
   if(i==15&&(!(blocks&2)||!(maps[1]&(1UL<<13))))continue;
   unsigned block=SIGNALS[i].pid/32,bit=32-(SIGNALS[i].pid%32);
   if(block<3&&(blocks&(1U<<block))&&(maps[block]&(1UL<<bit)))result|=1UL<<i;
@@ -66,7 +69,7 @@ static uint32_t signalCapabilities(const uint32_t maps[3],uint8_t blocks){
  return result;
 }
 static uint32_t signalKnown(uint8_t blocks){
- uint32_t result=0;for(unsigned i=0;i<SIGNAL_COUNT;++i)if((i!=15||(blocks&2))&&(blocks&(1U<<(SIGNALS[i].pid/32))))result|=1UL<<i;
+ uint32_t result=1UL<<30;for(unsigned i=0;i<SIGNAL_COUNT;++i)if(SIGNALS[i].bytes&&(i!=15||(blocks&2))&&(blocks&(1U<<(SIGNALS[i].pid/32))))result|=1UL<<i;
  return result;
 }
 

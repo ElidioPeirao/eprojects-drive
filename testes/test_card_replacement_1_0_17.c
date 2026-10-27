@@ -33,8 +33,8 @@ int main(void){
  assert(!cardReplace(&p,&mask,0,7,1,ALL_SIGNAL_MASK,0));assert(mask==3&&!memcmp(&p,&original,sizeof(p)));
  assert(!cardReplace(&p,&mask,0,7,1,0,ALL_SIGNAL_MASK));
  assert(!cardReplace(&p,&mask,0,7,0,ALL_SIGNAL_MASK,ALL_SIGNAL_MASK));
- assert(!cardReplace(&p,&mask,30,7,1,ALL_SIGNAL_MASK,ALL_SIGNAL_MASK));
- assert(!cardReplace(&p,&mask,0,30,1,ALL_SIGNAL_MASK,ALL_SIGNAL_MASK));
+ assert(!cardReplace(&p,&mask,SIGNAL_COUNT,7,1,ALL_SIGNAL_MASK,ALL_SIGNAL_MASK));
+ assert(!cardReplace(&p,&mask,0,SIGNAL_COUNT,1,ALL_SIGNAL_MASK,ALL_SIGNAL_MASK));
  assert(cardReplace(&p,&mask,0,0,1,0,0)&&mask==3);
  HmiGesture g={0};packet(&g,1,100,100,1,1000);assert(gesturePressPacket(&g));
  gestureDrag(&g,100,100,2950);assert(!gestureHold(&g,2999));assert(gestureHold(&g,3000));assert(!gestureHold(&g,3100));

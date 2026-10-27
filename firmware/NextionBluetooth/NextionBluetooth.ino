@@ -7,6 +7,7 @@
 #include <Preferences.h>
 #include <atomic>
 #include "Config.h"
+#include "ConnectionFlow.h"
 #include "Protocol.h"
 #include "Types.h"
 #include "ObdReader.h"
@@ -52,6 +53,11 @@ char pinCode[7] = "1234";
 Device devices[MAX_DEVICES] = {};
 int deviceCount = 0, offset = 0, selected = -1, activePage = 0;
 bool linkUp = false, dirty = true;
+BootReconnect bootReconnect={};
+String dtcShown[24];int dtcTabShown=-1;
+bool dtcClearModal=false,dtcModalPainted=false;
+void renderLoading();void renderDtcModal();void diagnosticTap(int,int);
+void enqueue(JobType type,const Device *device=nullptr);
 String statusText = "Inicializando sistema...", peerName = "Nenhum dispositivo conectado";
 uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
 CommandParser parser;
@@ -72,7 +78,7 @@ bool hmiV9=false,hmiV10=false,hmiV12=false,hmiLegacyDesign=false;
 int arcShown=-1,logReturnPage=11,selectionReturnPage=11;
 String designHeaderShown="",cfgShownPin="",cfgInfoShown="";
 int cfgMode=0,cfgShownMode=-1,cfgShownSSP=-1;String cfgPin="1234";bool cfgSSP=false,cfgEditing=false;
-static const unsigned SELECT_ORDER[SIGNAL_COUNT]={0,1,2,3,4,8,6,5,7,15,9,13,16,28,10,11,12,14,17,18,19,20,21,22,23,24,25,26,27,29};
+static const unsigned SELECT_ORDER[SIGNAL_COUNT]={0,1,2,3,4,8,6,5,7,15,9,13,16,28,10,11,12,14,17,18,19,20,21,22,23,24,25,26,27,29,30};
 RaceEngine racing={};
 uint32_t raceSavedRevision=0,raceSaveAt=0,lastRaceDraw=0;
 String raceShown[28],raceClockShown="";
@@ -194,6 +200,7 @@ uint32_t indicatorDrawAt=0,indicatorRepairAt=0,indicatorResetUntil=0;
 String indicatorShown[4],indicatorResetShown="";
 IndicatorStats *activeIndicators(){return demoActive?demoIndicators:realIndicators;}
 void renderIndicator();void indicatorTap(int,int);
+void indicatorText(unsigned,unsigned,unsigned,unsigned,const String &,uint16_t,uint16_t);
 bool replacementMode=false;unsigned replacementOld=0,replacementChoice=0;
 uint32_t replacementMask=0;int replacementProfile=-1;
 bool replacementHeading=false,replacementAwaitPress=false;
@@ -206,9 +213,10 @@ String shownStatus="",shownConn="",shownPager="";
 bool navDrawn=false,connectionExplicit=false;
 uint32_t panelRepairAt=0;
 void showPanel();
-static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL"};
+static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 bool panelVisible(){return activePage>=3&&activePage<=8;}
 void resetUi(){
+ bootReconnect.painted=0;dtcModalPainted=false;dtcTabShown=-1;for(auto &v:dtcShown)v="\x01";
  experienceChrome=previewDecorated=false;bannerShown="";for(auto &v:experienceShown)v="\x01";for(auto &v:experienceColors)v=0;
  shiftShown=-1;arcShown=-1;designHeaderShown="";cfgShownMode=cfgShownSSP=-1;cfgShownPin="";cfgInfoShown="";
  for(auto &v:driveShown)v="\x01";
@@ -222,7 +230,7 @@ unsigned selectedList(unsigned *out){
  return experienceList(&currentExperience(),selectedSignals,out);
 }
 void navigate(const String &name,int id){
- indicatorOpen=false;indicatorResetUntil=0;
+ indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
  int target=uiRoute(id,dataSession());
  if(target!=9)replacementMode=false;
  if(panelConnectionRedirect(target,dataSession(),connectionExplicit)){showPanel();return;}
@@ -322,12 +330,12 @@ void renderPanel(){
   unsigned index=ids[panelPage*6+slot];const SignalDef &s=SIGNALS[index];
   String label=String(index);
   if(label!=cardLabels[slot]){
-   const UiBox &box=LABEL_BOXES[activePage-3][slot];picture(box.x,box.y,LABEL_PICS[activePage-3][slot][index]);cardLabels[slot]=label;
+   const UiBox &box=LABEL_BOXES[activePage-3][slot];if(index<30)picture(box.x,box.y,LABEL_PICS[activePage-3][slot][index]);else indicatorText(box.x,box.y,box.w,box.h,SIGNALS[index].label,65535,UI_CARD);cardLabels[slot]=label;
   }
   if(label!=cardUnits[slot]){
    const UiBox &box=UNIT_BOXES[activePage-3][slot];
    if(currentExperience().compact){command("fill "+String(box.x)+","+String(box.y)+","+String(box.w)+","+String(box.h)+","+String(UI_CARD));String name="tUnit"+String(slot);text(name.c_str(),SIGNALS[index].unit,16);command(name+".pco="+String(experienceAccent(currentExperience().accent)));command("vis "+name+",1");}
-   else picture(box.x,box.y,UNIT_PICS[activePage-3][slot][index]);
+   else picture(box.x,box.y,UNIT_PICS[activePage-3][slot][index<30?index:15]);
    cardUnits[slot]=label;
   }
   String value;bool numeric=false;
@@ -645,7 +653,7 @@ void renderDtc(){
 
 
 void designHeader(){
- String value=demoActive?"MODO TESTE":pairing?"Pareando":linkUp?(obdReading?"OBD conectado":"OBD pausado"):"OBD desconectado";
+ String value=demoActive?"MODO TESTE":pairing?"Pareando":linkUp?(obdReading?"OBD conectado":busy?"Iniciando OBD":"OBD sem leitura"):"OBD desconectado";
  uint16_t color=demoActive?64512:pairing?38066:linkUp?(obdReading?2016:64512):38066;
  String key=value+String(color);
  if(key!=designHeaderShown){picture(299,10,HEADER_FIRST+(demoActive?2:pairing?3:linkUp?(obdReading?1:2):0));text("tConn",value,24);command("tConn.pco="+String(color));designHeaderShown=key;}
@@ -693,35 +701,71 @@ void renderConnectionDesign(){
   text(m.c_str(),detail,34);
  }
 }
+void dtcText(const char *name,const String &value,unsigned slot,uint16_t color=65535){
+ String key=value+":"+String(color);if(slot>=24||dtcShown[slot]==key)return;
+ text(name,value,slot>=9?41:54);command(String(name)+".pco="+String(color));dtcShown[slot]=key;
+}
 void renderDtcDesign(){
  if(activePage==14){
   const auto &g=dtcGroups[dtcTab];if(dtcSelected>=g.count)return;
   const auto &e=g.entries[dtcSelected];char code[6];dtcFormat(e.value,code);
-  text("tCode",code,6);String description=dtcDescription(e.value);
+  dtcText("tCode",code,0);String description=dtcDescription(e.value);
   int cut=description.length()>51?description.lastIndexOf(' ',51):description.length();if(cut<1)cut=51;
-  text("tDesc1",description.substring(0,cut),54);
-  text("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",54);
-  text("tOrigin",String("ECU ")+e.ecu+" / "+("PCBU"[(e.value>>14)&3]=='P'?"Motor / transmissao":"Consulte a montadora"),54);return;
+  dtcText("tDesc1",description.substring(0,cut),1);
+  dtcText("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",2);
+  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);return;
  }
  const auto &g=dtcGroups[dtcTab];unsigned pages=max(1U,(g.count+2)/3);if(dtcPage>=pages)dtcPage=pages-1;
- text("tStatus",dtcBusy?dtcStatus:dtcStateLabel(g.state),40);
- text("tMil",dtcMilKnown?(dtcMilOn?"Luz de injecao: ligada":"Luz de injecao: apagada"):"Luz de injecao: ---",30);
- command(String("tMil.pco=")+(dtcMilKnown?(dtcMilOn?"64512":"2016"):"38066"));
- text("tPager",String(dtcPage+1)+"/"+String(pages),7);
- text("tRun",dtcBusy?"Cancelar":"Ler falhas",14);
- command("tRun.pco="+String(UI_BG));
- static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
- for(unsigned i=0;i<3;++i){
-  unsigned x=12+i*154;uint16_t fill=i==dtcTab?UI_ACCENT:UI_CARD;
-  command("fill "+String(x+1)+",83,146,31,"+String(fill));
-  String name="tTab"+String(i);command(name+".bco="+String(fill));command(name+".pco="+String(i==dtcTab?UI_BG:65535));text(name.c_str(),tabs[i],18);
+ dtcText("tStatus",dtcBusy?dtcStatus:dtcStatus.length()?dtcStatus:dtcStateLabel(g.state),0,38066);
+ dtcText("tMil",dtcMilKnown?(dtcMilOn?"Luz de injecao: ligada":"Luz de injecao: apagada"):"Luz de injecao: ---",1,dtcMilKnown?(dtcMilOn?64512:2016):38066);
+ dtcText("tPager",String(dtcPage+1)+"/"+String(pages),2,38066);
+ dtcText("tRun",dtcBusy?"Cancelar":"Ler falhas",3,UI_BG);
+ if(dtcShown[4]=="\x01"){
+  indicatorText(12,45,190,29,"Apagar falhas",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
  }
- for(unsigned i=0;i<3;++i){
-  unsigned ix=dtcPage*3+i;char code[6]={};bool exists=ix<g.count;if(exists)dtcFormat(g.entries[ix].value,code);
-  String name="tCode"+String(i);text(name.c_str(),exists?code:"---",6);
-  name="tDesc"+String(i);text(name.c_str(),exists?dtcDescription(g.entries[ix].value):(i==0&&g.state==DTC_OK?"Nenhum codigo retornado":""),41);
-  command("tsw hCode"+String(i)+","+(exists?"1":"0"));
+ if(dtcTabShown!=(int)dtcTab){
+  static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
+  for(unsigned i=0;i<3;++i){unsigned x=12+i*154;uint16_t fill=i==dtcTab?UI_ACCENT:UI_CARD;
+   command("fill "+String(x+1)+",83,146,31,"+String(fill));
+   String name="tTab"+String(i);command(name+".bco="+String(fill));command(name+".pco="+String(i==dtcTab?UI_BG:65535));text(name.c_str(),tabs[i],18);
+  }dtcTabShown=dtcTab;
  }
+ for(unsigned i=0;i<3;++i){unsigned ix=dtcPage*3+i;char code[6]={};bool exists=ix<g.count;if(exists)dtcFormat(g.entries[ix].value,code);
+  String name="tCode"+String(i);dtcText(name.c_str(),exists?code:"---",9+i);
+  name="tDesc"+String(i);dtcText(name.c_str(),exists?dtcDescription(g.entries[ix].value):(i==0&&g.state==DTC_OK?"Nenhum codigo retornado":""),12+i);
+  String enable=exists?"1":"0";if(dtcShown[15+i]!=enable){command("tsw hCode"+String(i)+","+enable);dtcShown[15+i]=enable;}
+ }
+}
+void renderLoading(){
+ if(bootReconnect.painted)return;
+ command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
+ indicatorText(20,35,440,42,"EPROJECTS DRIVE",UI_ACCENT,UI_BG);
+ indicatorText(20,116,440,36,"Conectando ao seu OBD2...",65535,UI_BG);
+ indicatorText(20,161,440,28,"Reconexao automatica",38066,UI_BG);
+ command("fill 100,222,280,5,"+String(UI_ACCENT));bootReconnect.painted=1;
+}
+void renderDtcModal(){
+ if(dtcModalPainted)return;
+ command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
+ indicatorText(15,20,450,35,"APAGAR FALHAS",UI_ACCENT,UI_BG);
+ indicatorText(15,67,450,26,"Ignicao ligada / motor desligado",65535,UI_BG);
+ indicatorText(15,101,450,24,"Apaga DTCs e dados congelados.",65535,UI_BG);
+ indicatorText(15,130,450,24,"Reinicia monitores de emissao.",64512,UI_BG);
+ indicatorText(15,158,450,24,"Nao corrige a causa do defeito.",38066,UI_BG);
+ indicatorText(15,184,450,24,"Permanentes dependem da propria ECU.",38066,UI_BG);
+ indicatorText(20,220,210,44,"Cancelar",65535,UI_CARD);
+ indicatorText(250,220,210,44,"Confirmar",UI_BG,UI_ACCENT);dtcModalPainted=true;
+}
+void diagnosticTap(int x,int y){
+ if(activePage!=13||!uiAction(&uiSession,uiSession.token))return;
+ if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<202&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
+ if(y<220||y>=264)return;
+ if(x>=20&&x<230){navigate("diagnostico",13);return;}
+ if(x<250||x>=460||dtcBusy)return;
+ if(demoActive){for(unsigned i=0;i<2;++i){dtcGroups[i].count=0;dtcGroups[i].state=DTC_OK;}dtcMilOn=false;dtcMilKnown=true;dtcStatus="SIMULACAO: falhas apagadas apenas no teste.";navigate("diagnostico",13);return;}
+ if(!linkUp||busy){dtcStatus="Conecte o OBD2 e aguarde a leitura.";navigate("diagnostico",13);return;}
+ autoStartAt=0;obd.prepareStart();obd.prepareDiagnostics();dtcBusy=true;dtcStatus="Verificando condicoes para apagar...";
+ enqueue(CLEAR_DTC);navigate("diagnostico",13);
 }
 
 #include "DriveFeatures.h"
@@ -745,11 +789,12 @@ void radioWorker(void *) {
   obd.begin(events);
   radioOK=initializeRadio();
   post(EV_STATUS,radioOK ? "Pronto. Toque BUSCAR para listar aparelhos." : "Falha ao iniciar o radio Bluetooth");
+  if(!radioOK)post(CONNECT_FAILED,"Radio indisponivel");
   if(radioOK){Job first={};first.type=SCAN;
    if(preferences.getBool("bt_auto",true)){
     String mac=preferences.getString("lastmac","");
     if(mac.length()==17){
-     first.type=CONNECT;mac.toCharArray(first.device.mac,sizeof(first.device.mac));
+     first.type=CONNECT;first.automatic=true;mac.toCharArray(first.device.mac,sizeof(first.device.mac));
      preferences.getString("lastname","OBD").toCharArray(first.device.name,sizeof(first.device.name));
      first.device.addrType=preferences.getUChar("lasttype",0);
     }
@@ -802,13 +847,14 @@ void radioWorker(void *) {
         }
         post(SCAN_END,cancelJob ? "Busca cancelada" : "Busca concluida. Selecione um aparelho.");
       } else if(job.type==CONNECT) {
+        if(job.automatic&&cancelJob.load()){post(CONNECT_FAILED,"Reconexao automatica expirou. Toque BUSCAR.");busy=false;firstJob=false;continue;}
         post(EV_STATUS,"Conectando... aguarde o pareamento.");
         bool ok=false;
         if(radioMode==CLASSIC) {
           SerialBT.setTimeout(CONNECT_TIMEOUT_MS);
           ok=SerialBT.connect(BTAddress(String(job.device.mac)));
         } else {
-          ok=bleClient->connect(BLEAddress(String(job.device.mac)),job.device.addrType,CONNECT_TIMEOUT_MS);
+          ok=bleClient->connect(BLEAddress(String(job.device.mac)),job.device.addrType,job.automatic?5000:CONNECT_TIMEOUT_MS);
         }
         if(cancelJob.load() && ok) {
           if(radioMode==CLASSIC) SerialBT.disconnect(); else bleClient->disconnect();
@@ -816,7 +862,7 @@ void radioWorker(void *) {
         }
         if(ok) {post(LINK_UP,"Conectado",0,&job.device);wasConnected=true;autoStartAt=millis()+900;}
         else {
-         post(EV_STATUS,"Falhou. Confira modo, PIN e servico do aparelho.");
+         post(CONNECT_FAILED,"Falhou. Confira modo, PIN e servico do aparelho.");
          if(firstJob&&!cancelJob.load()){Job scan={};scan.type=SCAN;xQueueSend(jobs,&scan,0);}
         }
         pairing=false;pairReply=-1;
@@ -829,6 +875,8 @@ void radioWorker(void *) {
         obd.prepareStart();obd.identify();
       } else if(job.type==START_OBD) {
         obd.start();
+      } else if(job.type==CLEAR_DTC) {
+        obd.clearFaults();
       } else if(job.type==READ_DTC) {
         obd.diagnose();
       } else if(job.type==STOP_OBD) {
@@ -852,7 +900,7 @@ void radioWorker(void *) {
     obd.tick();
   }
 }
-void enqueue(JobType type,const Device *device=nullptr) {
+void enqueue(JobType type,const Device *device) {
   if(busy.load()) {status("Operacao em andamento. Aguarde ou cancele.");return;}
   if(demoActive||demoRequested){status("Modo Teste: operacao real bloqueada.");return;}
   Job job={};job.type=type;if(device)job.device=*device;
@@ -867,6 +915,8 @@ void render() {
   text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.0.14 pelo menu Atualizar.",56);
   dirty=false;lastRender=millis();return;
  }
+ if(hmiV12&&activePage==0&&bootReconnect.active){renderLoading();dirty=false;lastRender=millis();return;}
+ if(hmiV12&&activePage==13&&dtcClearModal){renderDtcModal();dirty=false;lastRender=millis();return;}
  if(hmiV12){designHeader();renderExperienceHeader();}
  if(hmiV12&&activePage>=33){renderFleet();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage>=26){renderExperience();dirty=false;lastRender=millis();return;}
@@ -936,7 +986,7 @@ void handle(String line) {
   String ps=line.substring(6,sep),ts=line.substring(sep+1);int page=ps.toInt();uint32_t token=strtoul(ts.c_str(),nullptr,10);
   if(ps!=String(page)||ts!=String(token))return;
   if(page==0&&token==0&&uiSession.token){uiSession.permit=0;connectionExplicit=false;navigate("bluetooth",0);return;}
-  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");dirty=true;}
+  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");if(page==13)wire("sendxy=1");dirty=true;}
   return;
  }
  if(line.startsWith("PAGE:")){
@@ -952,6 +1002,8 @@ void handle(String line) {
   if(ts!=String(token)||!uiAction(&uiSession,token))return;
   line=line.substring(sep+1);
  }else if(hmiV12)return; // A IHM atual sempre identifica a origem do toque.
+ if(dtcClearModal)return;
+ if(bootReconnect.active)return;
  if(replacementMode&&replacementAwaitPress)return;
  if(uiSession.waiting)return;
  if(line=="OBD:STOP"||(line=="OBD:TOGGLE"&&(obdReading||busy||autoStartAt.load()))||line=="DISCONNECT"||line=="CANCEL"||(line=="SCAN"&&(linkUp||busy))){alertManualPause=true;pauseAlerts();}
@@ -1211,7 +1263,12 @@ void processEvents() {
     if((demoActive||demoRequested)&&e.type>=OBD_INFO)continue;
     if((demoActive||demoRequested)&&(e.type==LINK_UP||e.type==FOUND||e.type==PAIR_REQUEST||e.type==PASSKEY_DISPLAY))continue;
     if(demoActive&&e.type==LINK_DOWN)continue;
-    if(e.type==DTC_BEGIN){
+    if(e.type==CONNECT_FAILED){
+      bool loading=bootReconnect.active;bootReconnect.active=0;status(e.text);
+      if(loading)navigate("bluetooth",0);
+    }else if(e.type==DTC_CLEAR_FINISH){
+      dtcBusy=false;dtcStatus=e.text;alertLastDataAt=millis();alertExpected=false;dirty=true;
+    }else if(e.type==DTC_BEGIN){
       if(racing.enabled)raceInvalidate(&racing,1);
       pauseAlerts();dtcBusy=true;dtcMilKnown=false;dtcReported=0;dtcPage=0;
       for(auto &g:dtcGroups){g.count=0;g.state=DTC_READING;}
@@ -1263,7 +1320,7 @@ void processEvents() {
       dirty=true;
     } else if(e.type==OBD_RAW) {
       obdRaw=e.text;obdRaw.replace("\r"," ");obdRaw.replace("\n"," ");
-      dirty=true;
+      if(activePage==10)dirty=true;
     } else if(e.type==OBD_RPM || e.type==OBD_SPEED) {
       int value=e.number==UINT32_MAX ? -1 : static_cast<int>(e.number);
       if(e.type==OBD_RPM) {liveRpm=value;if(value>=0)rpmUpdated=millis();}
@@ -1279,7 +1336,7 @@ void processEvents() {
       trips.hold=0;
       alertManualPause=false;alertLastDataAt=millis();alertExpected=false;
       for(auto &v:realIndicators)indicatorClear(&v);
-      connectionExplicit=false;linkUp=true;peerName=e.device.name[0] ? e.device.name : "Serial Bluetooth / celular";
+      bootReconnect.active=0;connectionExplicit=false;linkUp=true;peerName=e.device.name[0] ? e.device.name : "Serial Bluetooth / celular";
       status(String("Conectado: ")+peerName);
       panelPage=0;obdStatus="Inicializando leitura automaticamente...";if(racing.enabled&&hmiV10)navigate("racing",16);else showPanel();
 
@@ -1304,7 +1361,7 @@ void processEvents() {
 void setup() {
   uiInit(&uiSession);activePage=-1;
   Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.17 / troca por toque longo.");
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.18 / conexao e diagnostico adaptativos.");
   Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   preferences.begin("ep-bt",false);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
@@ -1327,6 +1384,7 @@ void setup() {
   preferences.getString("pin","1234").toCharArray(pinCode,sizeof(pinCode));pinNumber=strtoul(pinCode,nullptr,10);
   jobs=xQueueCreate(3,sizeof(Job));events=xQueueCreate(48,sizeof(Event));
   if(!jobs || !events) {status("Falha de memoria das filas");return;}
+  reconnectBegin(&bootReconnect,millis(),preferences.getBool("bt_auto",true)&&preferences.getString("lastmac","").length()==17);
   delay(600);command("bkcmd=0");navigate("bluetooth",0);
   xTaskCreatePinnedToCore(radioWorker,"bluetooth",8192,nullptr,1,nullptr,0);
 }
@@ -1345,16 +1403,23 @@ void loop() {
      continue;
     }
    }
-   if(!parser.receiving()&&gestureByte(&touchGesture,c,panelVisible()||(replacementMode&&activePage==9),millis(),&direction)){
+   if(!parser.receiving()&&gestureByte(&touchGesture,c,panelVisible()||activePage==13||(replacementMode&&activePage==9),millis(),&direction)){
     if(panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignals)>6)handle(String("DO:")+String(uiSession.token)+":"+(direction>0?"UI:NEXT":"UI:PREV"));
     if(replacementMode&&activePage==9&&uiAction(&uiSession,uiSession.token)&&gesturePressPacket(&touchGesture))replacementAwaitPress=false;
-    if(touchGesture.longEvent&&uiAction(&uiSession,uiSession.token))openReplacement(touchGesture.tapX,touchGesture.tapY);
+    if(activePage==13&&(touchGesture.tapped||touchGesture.longEvent))diagnosticTap(touchGesture.tapX,touchGesture.tapY);
+    else if(touchGesture.longEvent&&uiAction(&uiSession,uiSession.token))openReplacement(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.tapped&&uiAction(&uiSession,uiSession.token))indicatorTap(touchGesture.tapX,touchGesture.tapY);
     continue;
    }
    if(parser.feed(c))handle(parser.value());
   }
+  if(reconnectExpired(&bootReconnect,millis())){
+   bootReconnect.active=0;cancelJob=true;pairReply=0;
+   status("Reconexao expirou. Selecione o adaptador Bluetooth.");navigate("bluetooth",0);
+  }
   processEvents();
+  static bool previousBusy=false;
+  if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();
   if(panelVisible()&&!indicatorOpen&&uiAction(&uiSession,uiSession.token)&&gestureHold(&touchGesture,millis()))openReplacement(touchGesture.tapX,touchGesture.tapY);
   if(uiSession.waiting&&millis()-uiSession.at>1400)navigate(UI_PAGES[uiSession.target],uiSession.target);

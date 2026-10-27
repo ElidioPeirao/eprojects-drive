@@ -77,5 +77,5 @@ for f in frames:
   checked+=1
  if f['label']=='OPEN' and f['signal'] in (0,7):examples.append(screen.copy())
 out=Image.new('RGB',(960,320));out.paste(examples[0],(0,0));out.paste(examples[1],(480,0));out.save(r/'assets/ESTATISTICAS_1_0_16_PREVIA.png')
-result={'actual_popup_frames':len(frames),'numeric_boxes_pixel_exact':checked,'signals':30,'text_rectangles_checked':textchecks,'unchanged_popup_repairs':repairs,'max_popup_frame_bytes':maxbytes,'native_parent_values_hidden':True,'preview_text_font':'approximation; numbers use actual HMI resources','result':'PASS'}
+result={'actual_popup_frames':len(frames),'numeric_boxes_pixel_exact':checked,'signals':31,'text_rectangles_checked':textchecks,'unchanged_popup_repairs':repairs,'max_popup_frame_bytes':maxbytes,'native_parent_values_hidden':True,'preview_text_font':'approximation; numbers use actual HMI resources','result':'PASS'}
 (r/'testes/estatisticas_ui_1_0_16.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps(result,indent=2))

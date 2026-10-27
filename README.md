@@ -1,70 +1,31 @@
-# EPROJECTS DRIVE
+# EPROJECTS DRIVE 1.0.18
 
-Painel automotivo com ESP32, Nextion e leitura OBD2 via adaptador Bluetooth.
+Firmware compilado, compativel com a IHM 1.0.14 ja instalada. Atualize SOMENTE o controlador. O estilo e os arquivos HMI/TFT existentes permanecem iguais. Os novos avisos e botoes usam desenhos e fontes da interface atual.
 
-**Versao do firmware: 1.0.17. Interface compativel: IHM 1.0.14.**
+## Instalar
 
-## Download e instalacao
+Extraia TODO o pacote. Execute GRAVAR_UNIDADE.cmd com a porta correta, por exemplo: GRAVAR_UNIDADE.cmd COM7. Para usar Arduino IDE, abra firmware/NextionBluetooth/NextionBluetooth.ino mantendo todos os .h e .cpp na mesma pasta. ESP32 Dev Module classico, core Espressif 3.3.2, Huge APP (3MB No OTA). Binarios prontos em instalacao/principal.
+Nao apague toda a flash nem grave merged.bin em uma unidade existente: isso evita perder os perfis e historicos. GRAVAR_UNIDADE usa somente os tres binarios apropriados. Nao e necessario compilar nem enviar o Nextion nesta revisao.
 
-O pacote pronto para extrair esta na release **v1.0.17** deste repositorio. Os binarios tambem estao em `instalacao/principal/`.
+## Alteracoes
 
-1. Extraia o pacote completo.
-2. Para atualizar uma unidade ja com a IHM 1.0.14, grave somente o firmware do ESP32.
-3. Para uma unidade nova, grave o firmware e instale `ihm/EPROJECTS_DRIVE_1_0_14.tft` no Nextion.
-4. No Arduino IDE: **ESP32 Dev Module**, core Espressif **3.3.2**, **Huge APP (3MB No OTA)**, porta USB correspondente ao aparelho.
+- Ao ligar com um adaptador salvo e reconexao automatica habilitada, mostra Conectando ao seu OBD2. Ao conectar, abre o painel. Sem aparelho salvo, mantem a tela Bluetooth. Ao completar cinco segundos sem conexao, retorna a tela Bluetooth e cancela a tentativa automatica. A biblioteca Bluetooth pode levar mais alguns segundos para encerrar a operacao de radio; uma conexao cancelada nao deve levar de volta ao painel.
+- Diagnostico atualiza textos somente quando mudam; as abas nao sao pintadas em cada resposta de sensor. Mantido o formato atual.
+- Apagar falhas: novo botao na parte superior esquerda de Diagnostico. Abre confirmacao explicando os efeitos. Exige ignicao ligada, motor desligado e resposta recente da ECU com RPM e velocidade em zero. Caso nao consiga confirmar essas condicoes, bloqueia. Envia Modo 04 uma unica vez; so considera confirmado com resposta positiva da ECU e reconsulta as falhas depois. Nao repete limpeza automaticamente apos timeout. Em Modo Teste, a limpeza e apenas simulada.
+- A limpeza atua na ECU, apaga codigos e dados de diagnostico e pode reiniciar os monitores de emissoes. Nao corrige o defeito; codigos permanentes dependem dos testes da ECU. Nao limpa ABS/airbag ou todos os modulos especificos da marca.
+- CAN aprende a quantidade de respostas completas tambem fora do Racing. So acelera apos observar respostas estaveis e retorna ao comando normal se o adaptador rejeitar ou devolver dados incompletos. Sensores sem dados recebem recuo de 2, 5 e 15 segundos, sem retirar as consultas dos demais. Temperaturas mantem intervalo maior. Nao ha promessa de uma frequencia fixa: ECU, protocolo e adaptador continuam limitando a leitura.
+- Inicializacao tolera a recusa de opcoes dispensaveis de formatacao. Comandos necessarios continuam exigidos. O monitor registra o comando recusado. Cabecalho diferencia inicio da leitura de ausencia de leitura, sem chamar todo erro de pausa.
+- PRESS. COMB. (PID 010A) e PRESS. RAIL (PID 0123) continuam em bar e dependem do suporte declarado pela ECU. Nao sao a mesma pressao.
+- PRESS. OLEO foi acrescentada ao catalogo e ao Modo Teste. Nao ha um PID generico de oleo implementado para todos os carros. Em modo real permanece indisponivel ate identificarmos e validarmos o PID especifico do veiculo. Nao usa a temperatura do oleo, MAP nem um valor simulado como pressao real.
+- Perfis e ordem existentes sao migrados mantendo o tamanho do registro persistido e os indices antigos. Configuracoes novas podem nao ser aceitas ao voltar a um firmware anterior.
 
-`GRAVAR_UNIDADE.cmd` usa COM6 por padrao e aceita outra porta como argumento: `GRAVAR_UNIDADE.cmd COM7`. Depende do Arduino CLI configurado em `ferramentas/arduino-cli.yaml`; ajuste os caminhos locais ao usar outro computador. Pelo Arduino IDE, abra o `.ino` mantendo todos os `.h` e `.cpp` na mesma pasta.
+## Ranger 3.2 e ELM327 azul
 
-### Envio da IHM por outro numero de COM
+As alteracoes de temporizacao ainda precisam ser testadas nas Ranger citadas (ano aproximado 2018). Sem registro de comunicacao nao e possivel atribuir a lentidao ao diesel, nem afirmar que o novo ELM327 esteja defeituoso. O DRIVE aceita Bluetooth classico SPP e BLE em modos separados. Se o Bluetooth conecta mas nao ha dados, confira no Monitor a identificacao, o primeiro comando recusado, o protocolo e a resposta da ECU. O nome/cor/versao anunciada do adaptador nao confirma a compatibilidade do seu firmware e circuito.
+Referencias: https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf e https://www.carscanner.info/choosing-obdii-adapter/
 
-O firmware DRIVE precisa estar instalado no novo ESP32 antes da liberacao. Feche Monitor Serial, Plotter e janelas de Upload.
+## Validacao
 
-`LIBERAR_ENVIO.cmd` lista as portas e pergunta qual usar. Tambem aceita `LIBERAR_ENVIO.cmd -Porta COM7`. Selecione a mesma porta no Nextion Editor e velocidade **115200**.
+18 programas C aprovados; funcoes reais clearFaults/timedRead e renderizacao do diagnostico executadas em C++ com transporte simulado; condicoes de bloqueio, respostas negativas, timeout sem reenviar Modo 04, confirmacao/cancelamento e isolamento do Modo Teste. Migracao de registros antigos, limite de cinco segundos e rollover verificados. 72.540 substituicoes; 384 linhas reais do seletor; seis layouts de pressao de oleo. Painel: 108 quadros / 373 regioes numericas. Popup: 160 quadros / 640 regioes numericas / 31 indicadores.
 
-Nao use erase flash nem merged.bin para atualizar unidades existentes: perfis e historicos sao persistidos na flash.
-
-## Funcionalidades da 1.0.17
-
-- Segurar um cartao por **2 segundos** abre a substituicao daquele indicador; escolher e tocar **Aplicar** salva no perfil e mantem a posicao.
-- Toque curto abre **Atual / Maximo / Minimo / Media**, com reset individual confirmado.
-- Arrastar alterna as paginas do painel, com ate 12 indicadores por perfil.
-- Sensores sem suporte confirmado ficam apagados e bloqueados para novas escolhas; a substituicao tambem impede duplicatas.
-- Mantidas as correcoes de digitos e decimais, repintura de valores constantes e navegacao/reconexao da 1.0.15.
-- Racing, shift lights, leitura de falhas, alertas, perfis, viagens, economia, manutencao, monitor e simulacao de teste.
-- Bancos de estatisticas reais e simuladas separados. A janela de estatisticas usa os recursos existentes da IHM; a versao da interface permanece 1.0.14.
-
-O suporte de cada sensor depende da ECU. As leituras e as medicoes estimadas por OBD ficam limitadas pela taxa de resposta do adaptador/veiculo. As estatisticas dos indicadores sao da conexao atual e usam apenas amostras validas.
-
-## Hardware do projeto
-
-- ESP32 classico, com Bluetooth classico e BLE; o firmware nao e destinado a ESP32-S2/S3/C3.
-- Nextion NX4832T035_011R, 480 x 320, 16 MB.
-- UART do display: TX do Nextion -> GPIO16; RX do Nextion <- GPIO17; GND comum. Respeite os niveis eletricos descritos em `Config.h`.
-- Adaptador em uso no projeto: USCAN PRO.
-
-## Estrutura
-
-| Pasta | Conteudo |
-|---|---|
-| `firmware/NextionBluetooth/` | Firmware Arduino completo |
-| `ihm/` | Fonte HMI, TFT compativel e projeto gerador |
-| `instalacao/principal/` | Firmware, bootloader e tabela de particoes compilados |
-| `ferramentas/` | Configuracao local e liberacao de envio |
-| `testes/` | Testes, harnesses e evidencias |
-| `assets/` | Recursos e previas de verificacao |
-
-## Validacao desta entrega
-
-- Compilacao Arduino CLI/core 3.3.2: **1.283.891 bytes de sketch**, **62.824 bytes globais**.
-- **17 programas de regressao aprovados**.
-- **70.200 substituicoes** verificadas, preservando ordem, perfil e capacidade.
-- Seletor/aplicacao reais em C++: **384 linhas** e casos de Aplicar/Voltar, pagina 2, suporte e persistencia.
-- Painel: **108 quadros / 373 regioes numericas** comparadas pixel a pixel.
-- Popup: **155 quadros / 620 regioes numericas** para os 30 indicadores.
-- Fontes compiladas, HMI/TFT e binarios conferidos; hashes em `MANIFESTO.json`.
-
-Os testes em software nao equivalem a validacao fisica no Nextion/veiculo. A validacao fisica completa desta revisao permanece pendente. Consulte `LEIA-ME_1_0_17.md` e `RELATORIO_1_0_17.md`.
-
-## Senha da unidade
-
-O firmware mantem a configuracao de acesso a atualizacao existente em `UpdateAccess.h`. Este repositorio contem a configuracao completa do projeto.
+Nenhum upload nem teste no carro foi feito nesta entrega. A validacao fisica de toque, reconexao, limpeza e desempenho permanece pendente. Nao e uma garantia de ausencia de bugs. Esta revisao nao implementa Wi-Fi, GitHub OTA ou cartao SD.

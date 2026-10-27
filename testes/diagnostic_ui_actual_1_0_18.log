@@ -1,0 +1,1 @@
+PASS: renderizadores reais; 100 redesenhos sem escrita repetida; alteracao de status e uma linha sem repintar abas; detalhe, confirmacao e load sem redesenho continuo.

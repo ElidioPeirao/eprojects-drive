@@ -23,7 +23,7 @@ String safeText(const String&v,unsigned n){return v.s.substr(0,n);}
 void saveExperience(){savedExperience=experience;++experienceSaves;}
 void persistSelection(){savedMask=selectedSignals;selectionSaveAt=0;profilesDirty=false;profilesSeal(&profileStore);++persisted;}
 void navigate(const String&,int page){activePage=page;touchGesture={};replacementHeading=false;for(auto&v:optionLabels)v="\x01";for(auto&v:optionChecks)v=-1;if(page!=9)replacementMode=false;}
-void showPanel(){++returns;unsigned ids[30],n=selectedList(ids);navigate("",session?2+std::min(6U,n-panelPage*6):0);}
+void showPanel(){++returns;unsigned ids[SIGNAL_COUNT],n=selectedList(ids);navigate("",session?2+std::min(6U,n-panelPage*6):0);}
 bool has(const std::string&v){return std::find(commands.begin(),commands.end(),v)!=commands.end();}
 '''
 a=s.index(' if(line=="SENS:APPLY"&&replacementMode){')+len(' if(line=="SENS:APPLY"&&replacementMode){')
@@ -53,7 +53,7 @@ int main(){
  replacementChoice=15;assert(selectedSignals==oldMask&&profileStore.slots[0].mask==oldMask&&!persisted&&!experienceSaves);
  replacementAwaitPress=false;applyReplacement();assert(!replacementMode&&activePage==8&&panelPage==1&&persisted==1&&experienceSaves==1);
  assert(savedMask==((oldMask&~(1UL<<6))|(1UL<<15))&&obd.mask==savedMask&&profileStore.slots[0].mask==savedMask&&profilesValid(&profileStore));
- unsigned ids[30];assert(selectedList(ids)==12&&ids[6]==15&&ids[5]==5&&ids[7]==7);assert(savedExperience.order[6]==15);
+ unsigned ids[SIGNAL_COUNT];assert(selectedList(ids)==12&&ids[6]==15&&ids[5]==5&&ids[7]==7);assert(savedExperience.order[6]==15);
  setup();oldMask=selectedSignals;openReplacement(40,110);replacementChoice=15;showPanel();assert(selectedSignals==oldMask&&!persisted&&!experienceSaves);
  setup();openReplacement(40,110);replacementChoice=15;pidAvailable&=~(1UL<<15);applyReplacement();assert(replacementMode&&!persisted&&selectedSignals==replacementMask);
  setup();openReplacement(40,110);replacementChoice=15;activeProfile=-1;applyReplacement();assert(!replacementMode&&!persisted);
@@ -62,7 +62,7 @@ int main(){
  std::cout<<"PASS: "<<checked<<" linhas reais do seletor; aplicar/cancelar, perfil, ordem, pagina 2 e suporte revalidado.\n";
 }
 '''
-p=t/'replacement_actual_1_0_17.cpp';p.write_text(prefix+'\n'+defs+'\n'+extra+'\n'+function('indicatorText')+'\n'+function('renderSelection')+'\n'+function('openReplacement')+'\n'+apply+'\n'+main,encoding='utf-8')
+p=t/'replacement_actual_1_0_17.cpp';p.write_text(prefix+'\n'+defs+'\n'+extra+'\n'+function('renderSelection')+'\n'+function('openReplacement')+'\n'+apply+'\n'+main,encoding='utf-8')
 env=os.environ.copy();env['PATH']=r'C:\msys64\ucrt64\bin;'+env['PATH']
 run=subprocess.run([r'C:\msys64\ucrt64\bin\g++.exe','-std=c++17','-O2',str(p),'-o',str(p.with_suffix('.exe'))],capture_output=True,text=True,env=env);assert run.returncode==0,run.stderr
 run=subprocess.run([str(p.with_suffix('.exe'))],capture_output=True,text=True,env=env);assert run.returncode==0,run.stderr

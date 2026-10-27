@@ -299,5 +299,17 @@
     "mul": 1,
     "div": 1,
     "offset": 0
+  },
+  {
+    "label": "PRESS. OLEO",
+    "unit": "bar",
+    "pid": null,
+    "bytes": 0,
+    "decimals": 2,
+    "mul": 1,
+    "div": 1,
+    "offset": 0,
+    "real_support": "requires verified vehicle-specific OEM PID; unavailable in real mode",
+    "test_support": true
   }
 ]

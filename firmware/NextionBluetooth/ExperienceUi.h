@@ -14,7 +14,7 @@ void saveAlertHistory(){
 }
 void loadExperience(){
  experienceInit(&experienceStore);ExperienceStore saved;
- if(preferences.getBytesLength("experience_v1")==sizeof(saved)){preferences.getBytes("experience_v1",&saved,sizeof(saved));if(experienceValid(&saved))experienceStore=saved;}
+ if(preferences.getBytesLength("experience_v1")==sizeof(saved)){preferences.getBytes("experience_v1",&saved,sizeof(saved));experienceLoad(&experienceStore,&saved);}
  alertHistoryInit(&alertHistory);AlertHistory past;
  if(preferences.getBytesLength("alerts_v1")==sizeof(past)){preferences.getBytes("alerts_v1",&past,sizeof(past));if(alertHistoryValid(&past))alertHistory=past;}
  for(unsigned i=0;i<alertHistory.count;++i)if(alertHistory.rows[i].active){alertHistory.rows[i].active=0;alertHistory.rows[i].uncertain=1;alertHistory.rows[i].reason=3;alertHistoryDirty=true;}

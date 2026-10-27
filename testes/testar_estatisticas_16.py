@@ -6,6 +6,7 @@ def function(name):
  a=re.search(r'void '+name+r'\([^;{]*\)\s*\{',s).start();return s[a:s.index('\n}\n',a)+3]
 prefix=(t/'panel_actual_1_0_15.cpp').read_text(encoding='utf-8').split('void drawDecimal(')[0]
 prefix=prefix.replace('unsigned ids[]={0,7,2,1,13,8};','unsigned ids[]={0,7,2,1,13,8,15,16,3,4,9,28};')
+prefix=prefix.replace('void indicatorText(unsigned,unsigned,unsigned,unsigned,const String&,uint16_t=65535,uint16_t=UI_CARD){}\n','')
 prefix+='''
 #include "../firmware/NextionBluetooth/IndicatorStats.h"
 IndicatorStats realIndicators[SIGNAL_COUNT]={},demoIndicators[SIGNAL_COUNT]={};
@@ -32,7 +33,7 @@ void emit(const char*label,bool reset=false){
  for(auto&c:commands)std::cout<<c<<"\n";
 }
 int main(){
- int32_t base[]={870,0,90,95,38,150,450,90,1420,1200,75,650,300,350,22,-70,10000,10,-20,400,500,700,50,-50,200,6000,6500,100,101,10};
+ int32_t base[]={870,0,90,95,38,150,450,90,1420,1200,75,650,300,350,22,-70,10000,10,-20,400,500,700,50,-50,200,6000,6500,100,101,10,350};
  activePage=8;amount=6;
  for(unsigned id=0;id<SIGNAL_COUNT;++id){
   indicatorId=id;indicatorOpen=true;indicatorDrawn=false;indicatorResetUntil=0;indicatorRepairAt=0;
@@ -78,4 +79,4 @@ assert 'if(panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignal
 demo=(r/'firmware/NextionBluetooth/DemoMode.h').read_text(encoding='utf-8')
 assert 'indicatorSample(&demoIndicators[i],demo.values[i],1);' in demo
 assert 'for(auto &v:demoIndicators)indicatorClear(&v);' in demo
-print(json.dumps({'actual_popup_frames':run.stdout.count('FRAME '),'all_signals':30,'reset_single_signal':True,'demo_isolated':True,'second_panel_page':True,'obd_keeps_running':True},indent=2))
+print(json.dumps({'actual_popup_frames':run.stdout.count('FRAME '),'all_signals':31,'reset_single_signal':True,'demo_isolated':True,'second_panel_page':True,'obd_keeps_running':True},indent=2))

@@ -33,6 +33,7 @@ std::vector<std::string> commands;unsigned bytes=0;
 void command(const String&s){commands.push_back(s.s);bytes+=s.length()+3;}
 void picture(unsigned x,unsigned y,unsigned id){assert(id<UI_RESOURCE_COUNT);assert(x+ASSET_SIZE[id][0]<=480&&y+ASSET_SIZE[id][1]<=320);command(String("pic ")+String(x)+","+String(y)+","+String(id));}
 void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
+void indicatorText(unsigned,unsigned,unsigned,unsigned,const String&,uint16_t=65535,uint16_t=UI_CARD){}
 void clearCaches(){navDrawn=false;panelRepairAt=0;for(auto&v:cardValues)v="\x01";for(auto&v:cardLabels)v="\x01";for(auto&v:cardUnits)v="\x01";}
 
 void drawDecimal(unsigned x,unsigned y,const DigitSet &g){
@@ -99,12 +100,12 @@ void renderPanel(){
   unsigned index=ids[panelPage*6+slot];const SignalDef &s=SIGNALS[index];
   String label=String(index);
   if(label!=cardLabels[slot]){
-   const UiBox &box=LABEL_BOXES[activePage-3][slot];picture(box.x,box.y,LABEL_PICS[activePage-3][slot][index]);cardLabels[slot]=label;
+   const UiBox &box=LABEL_BOXES[activePage-3][slot];if(index<30)picture(box.x,box.y,LABEL_PICS[activePage-3][slot][index]);else indicatorText(box.x,box.y,box.w,box.h,SIGNALS[index].label,65535,UI_CARD);cardLabels[slot]=label;
   }
   if(label!=cardUnits[slot]){
    const UiBox &box=UNIT_BOXES[activePage-3][slot];
    if(currentExperience().compact){command("fill "+String(box.x)+","+String(box.y)+","+String(box.w)+","+String(box.h)+","+String(UI_CARD));String name="tUnit"+String(slot);text(name.c_str(),SIGNALS[index].unit,16);command(name+".pco="+String(experienceAccent(currentExperience().accent)));command("vis "+name+",1");}
-   else picture(box.x,box.y,UNIT_PICS[activePage-3][slot][index]);
+   else picture(box.x,box.y,UNIT_PICS[activePage-3][slot][index<30?index:15]);
    cardUnits[slot]=label;
   }
   String value;bool numeric=false;
@@ -125,7 +126,7 @@ void renderPanel(){
 void frame(const char*label,bool reset=false){
  if(reset)clearCaches();commands.clear();bytes=0;renderPanel();assert(bytes<2600);
  std::cout<<"FRAME "<<activePage<<" "<<label<<" "<<reset<<"\n";
- unsigned ids[30];selectedList(ids);
+ unsigned ids[SIGNAL_COUNT];selectedList(ids);
  for(unsigned i=0;i<amount;++i){char b[24];unsigned id=ids[i];
   if(!(pidAvailable&(1UL<<id)))snprintf(b,sizeof(b),"SEM PID");
   else signalFormat(id,readings[id].value,b,sizeof(b));

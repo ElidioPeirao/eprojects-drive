@@ -145,7 +145,7 @@ void emit(const char*label,bool reset=false){
  for(auto&c:commands)std::cout<<c<<"\n";
 }
 int main(){
- int32_t base[]={870,0,90,95,38,150,450,90,1420,1200,75,650,300,350,22,-70,10000,10,-20,400,500,700,50,-50,200,6000,6500,100,101,10};
+ int32_t base[]={870,0,90,95,38,150,450,90,1420,1200,75,650,300,350,22,-70,10000,10,-20,400,500,700,50,-50,200,6000,6500,100,101,10,350};
  activePage=8;amount=6;
  for(unsigned id=0;id<SIGNAL_COUNT;++id){
   indicatorId=id;indicatorOpen=true;indicatorDrawn=false;indicatorResetUntil=0;indicatorRepairAt=0;

@@ -71,13 +71,14 @@ std::vector<std::string> commands;unsigned bytes=0;
 void command(const String&s){commands.push_back(s.s);bytes+=s.length()+3;}
 void picture(unsigned x,unsigned y,unsigned id){assert(id<UI_RESOURCE_COUNT);assert(x+ASSET_SIZE[id][0]<=480&&y+ASSET_SIZE[id][1]<=320);command(String("pic ")+String(x)+","+String(y)+","+String(id));}
 void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
+void indicatorText(unsigned,unsigned,unsigned,unsigned,const String&,uint16_t=65535,uint16_t=UI_CARD){}
 void clearCaches(){navDrawn=false;panelRepairAt=0;for(auto&v:cardValues)v="\x01";for(auto&v:cardLabels)v="\x01";for(auto&v:cardUnits)v="\x01";}
 '''.replace('struct Experience{bool compact=false;}experience;','struct Experience{bool compact=false;unsigned accent=0;}experience;')
 main=r'''
 void frame(const char*label,bool reset=false){
  if(reset)clearCaches();commands.clear();bytes=0;renderPanel();assert(bytes<2600);
  std::cout<<"FRAME "<<activePage<<" "<<label<<" "<<reset<<"\n";
- unsigned ids[30];selectedList(ids);
+ unsigned ids[SIGNAL_COUNT];selectedList(ids);
  for(unsigned i=0;i<amount;++i){char b[24];unsigned id=ids[i];
   if(!(pidAvailable&(1UL<<id)))snprintf(b,sizeof(b),"SEM PID");
   else signalFormat(id,readings[id].value,b,sizeof(b));

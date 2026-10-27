@@ -25,7 +25,7 @@ int main(void){
  assert(signalNext(0,0)==-1&&signalNext(3,0)==0&&signalNext(3,1)==1&&signalNext(3,2)==0);
  unsigned count=0;
  for(unsigned i=0;i<SIGNAL_COUNT;++i){
-  if(i==15)continue;
+  if(i==15||!SIGNALS[i].bytes)continue;
   unsigned max=SIGNALS[i].bytes==1?255:65535;
   for(unsigned raw=0;raw<=max;raw+=SIGNALS[i].bytes==1?1:257){
    char reply[32];snprintf(reply,sizeof(reply),SIGNALS[i].bytes==1?"41%02X%02X":"41%02X%04X",SIGNALS[i].pid,raw);

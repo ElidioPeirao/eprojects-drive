@@ -1,5 +1,5 @@
 test_card_replacement_1_0_17.c
-PASS: 70200 substituicoes; ordem e perfil preservados; suporte, duplicatas e toque de 2000ms.
+PASS: 72540 substituicoes; ordem e perfil preservados; suporte, duplicatas e toque de 2000ms.
 
 test_drive_1_0_10.c
 PASS 1.0.10: perfis, nomes, CRC, limite 12; viagens, lacunas, corte de energia, rollover, 20 registros; swipes; respostas ELM; prioridade Racing; bar e MAF.
@@ -20,7 +20,7 @@ test_indicator_stats_1_0_16.c
 PASS: 200000 amostras; 921600 coordenadas; 30 indicadores; isolamento, reset, sinais e gestos.
 
 test_panel_policy_1_0_15.c
-PASS: 640 casos de suporte/rota; MAP 0.90, turbo -0.90, RPM 870 e reparo/rollover.
+PASS: 656 casos de suporte/rota; MAP 0.90, turbo -0.90, RPM 870 e reparo/rollover.
 
 test_racing_v10.c
 PASS Racing: READY, 0-60/100/100-200, 1/8 e 1/4, melhor/ultimo, NVS, perda de dados, interpolacao, abortar e rollover.
@@ -30,6 +30,9 @@ PASS: senha, bloqueio, expiracao, uso unico, wrap; 65535 selecoes x lotes 1/6; p
 
 test_revision_1_0_14.c
 PASS: 120001 timestamps, leading zero, truncation, rearm preserving records, confirmed reset, expiry and millis wrap.
+
+test_revision_1_0_18.c
+PASS: migracao 1.0.17 preserva tamanho/ordem; oleo nao inventa PID; pressao em bar; reconexao 5s/rollover; recuo seletivo; ACK 44 e rejeicoes.
 
 test_shift_v11.c
 PASS V11: 0..8000 RPM, seis limites/histerese, falta de dados, 64 combinacoes de sinais Racing, CAN velocidade/RPM e fallback.

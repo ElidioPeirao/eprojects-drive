@@ -190,12 +190,12 @@ void ObdReader::sample(unsigned index,int32_t value,bool valid){
  if(index==7){bool good=valid&&baroValid&&millis()-baroAt<60000;sample(15,good?value-baroValue:0,good);}
 }
 bool ObdReader::timedRead(const char *cmd,String &reply,const unsigned *ids,unsigned count){
- int slot=count==2&&ids[0]==1&&ids[1]==0?2:count==1&&ids[0]==1?0:count==1&&ids[0]==0?1:-1;
- unsigned expected=slot>=0&&racingMode.load()&&metricProtocol.load()>=6&&metricProtocol.load()<=9?elmExpected(&fastPlans[slot]):0;
+ int slot=count==1?(int)ids[0]:count==2&&ids[0]==1&&ids[1]==0?SIGNAL_COUNT:-1;
+ unsigned expected=slot>=0&&metricProtocol.load()>=6&&metricProtocol.load()<=9?elmExpected(&fastPlans[slot]):0;
  char request[24];snprintf(request,sizeof(request),"%s",cmd);
  if(expected)snprintf(request,sizeof(request),"%s%X",cmd,expected);
  uint32_t began=millis();bool ok=read(request,reply,2500);
- if(expected&&(reply.indexOf('?')>=0||reply.indexOf("ERROR")>=0)){
+ if(expected&&(!ok||!elmCompleteResponses(reply.c_str(),ids,count))){
   fastPlans[slot].disabled=1;diagnosticLog.write("PERF","Contagem de respostas recusada; consulta normal restaurada.");
   if(synchronized){began=millis();ok=read(cmd,reply,2500);}
  }
@@ -219,6 +219,7 @@ void ObdReader::linkDown(){
 bool ObdReader::start() {
  running=false;availableMask=knownMask=0;publishCapabilities();
  for(unsigned i=0;i<SIGNAL_COUNT;++i)sample(i,0,false);
+ metricProtocol=0;memset(&backoff,0,sizeof(backoff));
  if(stopRequested||!prepareTransport())return false;
  String reply;info("Inicializando ELM327 automaticamente...");
  const char *init[]={"ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0"};
@@ -226,7 +227,11 @@ bool ObdReader::start() {
   if(i==0)synchronized=true;
   if(!read(init[i],reply,i==0?4000:2000)){stop("ELM sem resposta. Confira conexao e ignicao.");return false;}
   String check=reply;check.toUpperCase();
-  if(check.indexOf('?')>=0||check.indexOf("ERROR")>=0){stop("Comando ELM recusado pelo adaptador.");return false;}
+  if(check.indexOf('?')>=0||check.indexOf("ERROR")>=0){
+   diagnosticLog.format("ELM","Comando recusado: %s / %s",init[i],reply.c_str());
+   if(i==0||i==4||i==5){stop("ELM recusou inicializacao. Veja MONITOR.");return false;}
+   diagnosticLog.write("ELM","Opcao de formatacao recusada; usando parser compativel.");
+  }
   if(stopRequested)return false;
  }
  info("Consultando sensores disponiveis na ECU...");
@@ -272,7 +277,7 @@ bool ObdReader::start() {
  pollReset(&pollPlan);perfAt=millis();perfQueries=perfSamples=perfRtt=0;
  running=true;lastPoll=0;
  diagnosticLog.write("PERF",batchEnabled?"CAN: lotes de ate 6 PIDs; temperaturas a cada 2s.":"PIDs individuais sem atraso fixo; temperaturas a cada 2s.");
- info("LEITURA RAPIDA / temperaturas em intervalo maior");
+ info("Leitura ativa / adaptacao por resposta da ECU");
  return true;
 }
 void ObdReader::performance(unsigned samples,uint32_t elapsed){
@@ -298,11 +303,12 @@ void ObdReader::tick() {
   if(!synchronized&&!resync()){stop("ELM sem sincronismo na pressao atmosferica.");return;}lastPoll=millis();return;
  }
  if((requested&(1UL<<15))&&baroSupported)requested|=1UL<<7;
- uint32_t pollMask=((requested|2UL)&availableMask)&~(1UL<<15);
+ uint32_t readyMask=sensorReadyMask(&backoff,millis());
+ uint32_t pollMask=((requested|2UL)&availableMask&readyMask)&~(1UL<<15);
  unsigned ids[POLL_BATCH_MAX]={0};unsigned count=0;
  if(racingMode.load()){
-  count=racingChoose(availableMask,racePoll,batchEnabled,ids);
-  count=alertRacingPoll(&pollPlan,watchMask.load(),availableMask,millis(),racePoll++,batchEnabled,ids,count);
+  count=racingChoose(availableMask&readyMask,racePoll,batchEnabled,ids);
+  count=alertRacingPoll(&pollPlan,watchMask.load(),availableMask&readyMask,millis(),racePoll++,batchEnabled,ids,count);
  }else count=pollChoose(&pollPlan,pollMask,millis(),batchEnabled?6:1,ids);
  if(!count)return;
  String reply;bool ok=false,decoded=false;
@@ -314,7 +320,7 @@ void ObdReader::tick() {
   performance(decoded?count:0,millis()-began);
   if(decoded){
    uint32_t now=millis();
-   for(unsigned i=0;i<count;++i){sample(ids[i],values[i],true);pollMark(&pollPlan,ids[i],now);}
+   for(unsigned i=0;i<count;++i){sensorObserve(&backoff,ids[i],1,now);sample(ids[i],values[i],true);pollMark(&pollPlan,ids[i],now);}
    lastPoll=now;return;
   }
   // So usa lote quando a ECU devolve o conjunto completo sem ambiguidades.
@@ -327,9 +333,9 @@ void ObdReader::tick() {
  uint32_t began=millis();ok=timedRead(cmd,reply,&index,1);int32_t value=0;
  decoded=ok&&signalDecode(reply.c_str(),index,&value);
  performance(decoded?1:0,millis()-began);
- sample(index,value,decoded);pollMark(&pollPlan,index,millis());lastPoll=millis();
+ sensorObserve(&backoff,index,decoded,millis());sample(index,value,decoded);pollMark(&pollPlan,index,millis());lastPoll=millis();
  if(stopRequested){stop();return;}
- if(!ok&&!synchronized){stop("Timeout OBD. Retome pelo MENU.");return;}
+ if(!ok&&!synchronized&&!resync()){stop("Timeout OBD. Retome pelo MENU.");return;}
  if(!decoded)diagnosticLog.format("PID","%s sem dados nesta resposta.",SIGNALS[index].label);
 }
 
@@ -409,4 +415,27 @@ void ObdReader::diagnose(){
  if(!restored)info("Formato ELM nao restaurado. Retome leitura pelo MENU.");
  else info(running?"Diagnostico concluido; indicadores retomados.":"Diagnostico concluido; leitura de sensores parada.");
  dtcEvent(DTC_FINISH,0,restored?DTC_OK:DTC_ERROR,restored?"Consulta finalizada. Toque em um codigo para detalhes.":"Consulta encerrada. Confira MONITOR e retome leitura.");
+}
+
+// Mode 04 is sent once, only after an explicit UI confirmation and fresh ECU checks.
+void ObdReader::clearFaults(){
+ const bool resume=running;String reply;int rpm=-1,speed=-1;
+ if(!connected()||diagnosticCancel||stopRequested){dtcEvent(DTC_CLEAR_FINISH,0,DTC_ERROR,"Limpeza cancelada ou adaptador desconectado.");return;}
+ if(!running&&!start()){dtcEvent(DTC_CLEAR_FINISH,0,DTC_ERROR,"Nao foi possivel preparar a ECU.");return;}
+ running=false;info("Verificando motor desligado e veiculo parado...");
+ bool safe=read("010C",reply,3000)&&obdDecodeRpm(reply.c_str(),&rpm)&&rpm==0;
+ safe=safe&&read("010D",reply,3000)&&obdDecodeSpeed(reply.c_str(),&speed)&&speed==0;
+ if(!safe||diagnosticCancel||stopRequested){
+  running=resume&&!stopRequested&&connected()&&synchronized;
+  info(running?"Leitura retomada; limpeza bloqueada.":"Limpeza bloqueada; confira ignicao, motor e velocidade.");
+  dtcEvent(DTC_CLEAR_FINISH,0,DTC_ERROR,"Bloqueado: ECU deve confirmar RPM 0 e velocidade 0.");return;
+ }
+ diagnosticLog.write("DTC","Limpeza confirmada pelo usuario. Enviando modo 04 uma vez.");
+ DtcResult result={};bool ok=read("04",reply,10000);if(ok)dtcParse(reply.c_str(),4,0,&result);
+ bool accepted=ok&&result.positive&&!result.negative&&!result.malformed;
+ if(!synchronized)resync();
+ running=resume&&!stopRequested&&connected()&&synchronized;
+ info(running?"Leitura retomada apos limpeza.":"Limpeza encerrada; leitura pausada.");
+ dtcEvent(DTC_CLEAR_FINISH,0,accepted?DTC_OK:DTC_ERROR,accepted?"ECU confirmou limpeza. Reconsultando falhas...":"Sem confirmacao da ECU. Nenhuma repeticao automatica.");
+ if(accepted&&!stopRequested&&!diagnosticCancel)diagnose();
 }

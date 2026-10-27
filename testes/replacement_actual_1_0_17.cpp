@@ -38,11 +38,12 @@ std::vector<std::string> commands;unsigned bytes=0;
 void command(const String&s){commands.push_back(s.s);bytes+=s.length()+3;}
 void picture(unsigned x,unsigned y,unsigned id){assert(id<UI_RESOURCE_COUNT);assert(x+ASSET_SIZE[id][0]<=480&&y+ASSET_SIZE[id][1]<=320);command(String("pic ")+String(x)+","+String(y)+","+String(id));}
 void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
+void indicatorText(unsigned,unsigned,unsigned,unsigned,const String&,uint16_t=65535,uint16_t=UI_CARD){}
 void clearCaches(){navDrawn=false;panelRepairAt=0;for(auto&v:cardValues)v="\x01";for(auto&v:cardLabels)v="\x01";for(auto&v:cardUnits)v="\x01";}
 
 
-static const unsigned SELECT_ORDER[SIGNAL_COUNT]={0,1,2,3,4,8,6,5,7,15,9,13,16,28,10,11,12,14,17,18,19,20,21,22,23,24,25,26,27,29};
-static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL"};
+static const unsigned SELECT_ORDER[SIGNAL_COUNT]={0,1,2,3,4,8,6,5,7,15,9,13,16,28,10,11,12,14,17,18,19,20,21,22,23,24,25,26,27,29,30};
+static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 
 bool session=true,indicatorOpen=false,dirty=true,replacementMode=false,replacementHeading=false,replacementAwaitPress=false,profilesDirty=false;
 bool panelVisible(){return activePage>=3&&activePage<=8;}bool dataSession(){return session;}
@@ -56,12 +57,8 @@ String safeText(const String&v,unsigned n){return v.s.substr(0,n);}
 void saveExperience(){savedExperience=experience;++experienceSaves;}
 void persistSelection(){savedMask=selectedSignals;selectionSaveAt=0;profilesDirty=false;profilesSeal(&profileStore);++persisted;}
 void navigate(const String&,int page){activePage=page;touchGesture={};replacementHeading=false;for(auto&v:optionLabels)v="\x01";for(auto&v:optionChecks)v=-1;if(page!=9)replacementMode=false;}
-void showPanel(){++returns;unsigned ids[30],n=selectedList(ids);navigate("",session?2+std::min(6U,n-panelPage*6):0);}
+void showPanel(){++returns;unsigned ids[SIGNAL_COUNT],n=selectedList(ids);navigate("",session?2+std::min(6U,n-panelPage*6):0);}
 bool has(const std::string&v){return std::find(commands.begin(),commands.end(),v)!=commands.end();}
-
-void indicatorText(unsigned x,unsigned y,unsigned w,unsigned h,const String &value,uint16_t color=65535,uint16_t bg=UI_CARD){
- command("xstr "+String(x)+","+String(y)+","+String(w)+","+String(h)+",0,"+String(color)+","+String(bg)+",1,1,1,\""+safeText(value,38)+"\"");
-}
 
 void renderSelection(){
  if(replacementMode){
@@ -153,7 +150,7 @@ int main(){
  replacementChoice=15;assert(selectedSignals==oldMask&&profileStore.slots[0].mask==oldMask&&!persisted&&!experienceSaves);
  replacementAwaitPress=false;applyReplacement();assert(!replacementMode&&activePage==8&&panelPage==1&&persisted==1&&experienceSaves==1);
  assert(savedMask==((oldMask&~(1UL<<6))|(1UL<<15))&&obd.mask==savedMask&&profileStore.slots[0].mask==savedMask&&profilesValid(&profileStore));
- unsigned ids[30];assert(selectedList(ids)==12&&ids[6]==15&&ids[5]==5&&ids[7]==7);assert(savedExperience.order[6]==15);
+ unsigned ids[SIGNAL_COUNT];assert(selectedList(ids)==12&&ids[6]==15&&ids[5]==5&&ids[7]==7);assert(savedExperience.order[6]==15);
  setup();oldMask=selectedSignals;openReplacement(40,110);replacementChoice=15;showPanel();assert(selectedSignals==oldMask&&!persisted&&!experienceSaves);
  setup();openReplacement(40,110);replacementChoice=15;pidAvailable&=~(1UL<<15);applyReplacement();assert(replacementMode&&!persisted&&selectedSignals==replacementMask);
  setup();openReplacement(40,110);replacementChoice=15;activeProfile=-1;applyReplacement();assert(!replacementMode&&!persisted);

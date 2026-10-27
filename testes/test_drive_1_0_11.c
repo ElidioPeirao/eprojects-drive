@@ -67,21 +67,21 @@ int main(void){
  race=saved;realTrip=savedTrip;RaceStore restored;raceStore(&race,&restored);tripSeal(&realTrip);
  assert(!memcmp(&originalRace,&restored,sizeof(restored)));assert(!memcmp(&originalTrip,&realTrip.store,sizeof(originalTrip)));
  // Catalogo e suportes: os 30 bits nao mudam os indices persistidos anteriores.
- assert(SIGNAL_COUNT==30&&SIGNALS[0].pid==12&&SIGNALS[15].pid==11);
+ assert(SIGNAL_COUNT==31&&SIGNALS[0].pid==12&&SIGNALS[15].pid==11&&SIGNALS[30].bytes==0);
  int32_t value;char out[24];
  assert(signalDecode("41232710",16,&value)&&value==10000);signalFormat(16,value,out,sizeof(out));assert(!strcmp(out,"1000.0"));
  assert(signalDecode("410680",17,&value)&&value==0);assert(signalDecode("410600",17,&value)&&value==-1000);
  assert(signalDecode("413C1B58",25,&value)&&value==6600);signalFormat(25,value,out,sizeof(out));assert(!strcmp(out,"660.0"));
  assert(signalDecode("415E00C8",27,&value)&&value==1000);signalFormat(27,value,out,sizeof(out));assert(!strcmp(out,"10.00"));
  assert(signalDecode("413365",28,&value)&&value==101);signalFormat(28,value,out,sizeof(out));assert(!strcmp(out,"1.01"));
- uint32_t maps[3]={0xffffffff,0xffffffff,0xffffffff};assert(signalCapabilities(maps,7)==ALL_SIGNAL_MASK);
+ uint32_t maps[3]={0xffffffff,0xffffffff,0xffffffff};assert(signalCapabilities(maps,7)==(ALL_SIGNAL_MASK&~(1UL<<30)));
  maps[1]&=~(1UL<<13);assert(!(signalCapabilities(maps,7)&(1UL<<15)));assert(!(signalCapabilities(maps,7)&(1UL<<28)));
  // Amostras de mascaras de 30 sinais, incluindo grupos altos que nao existiam antes.
  for(unsigned trial=0;trial<2000;++trial){
   uint32_t mask=(nextRandom()&ALL_SIGNAL_MASK)|1;PollPlan plan;pollReset(&plan);uint32_t seen=0;
   for(uint32_t now=0;now<10000;now+=50){
    unsigned ids[6],n=pollChoose(&plan,mask,now,trial&1?6:1,ids);
-   for(unsigned i=0;i<n;++i){assert(ids[i]<30&&(mask&(1UL<<ids[i])));seen|=1UL<<ids[i];pollMark(&plan,ids[i],now);}
+   for(unsigned i=0;i<n;++i){assert(ids[i]<SIGNAL_COUNT&&(mask&(1UL<<ids[i])));seen|=1UL<<ids[i];pollMark(&plan,ids[i],now);}
   }assert((seen&mask)==mask);
  }
  printf("PASS 1.0.11: %u transicoes, ACK atrasado, pagina errada, assinatura, offline, rollover, frames nativos; simulacao e preservacao de stores; 30 sinais e 2000 mascaras largas.\n",transitions);

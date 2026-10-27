@@ -9,6 +9,7 @@
 #include "Signals.h"
 #include "PollPlan.h"
 #include "ElmTiming.h"
+#include "SensorBackoff.h"
 #include "AlertPoll.h"
 #include "DtcParser.h"
 #include "DiagnosticLog.h"
@@ -26,6 +27,7 @@ class ObdReader {
   void tick();
   void identify();
   void diagnose();
+  void clearFaults();
   void prepareDiagnostics(){diagnosticCancel=false;}
   void cancelDiagnostics(){diagnosticCancel=true;}
   void setRacing(bool enabled){racingMode=enabled;}
@@ -60,7 +62,8 @@ class ObdReader {
   void performance(unsigned,uint32_t);
   uint32_t lastPoll=0,lastResponseAt=0,lastDataAt=0,firstDataAt=0;
   std::atomic<uint32_t> metricRtt{0},metricQueries{0},metricErrors{0},metricProtocol{0};
-  ElmResponsePlan fastPlans[3]={};
+  ElmResponsePlan fastPlans[SIGNAL_COUNT+1]={};
+  SensorBackoff backoff={};
   bool baroSupported=false,baroValid=false;int32_t baroValue=0;uint32_t baroAt=0,baroAttempt=0;
   bool timedRead(const char *,String &,const unsigned *,unsigned);
   static ObdReader *instance;

@@ -27,6 +27,7 @@ static void dtcAdd(DtcResult *r,uint32_t ecu,uint16_t value){
 static void dtcPayload(DtcResult *r,uint32_t ecu,const uint8_t *p,unsigned n,unsigned service,int can){
  if(n>=3&&p[0]==0x7f&&p[1]==service){r->negative=1;if(p[2]==0x11||p[2]==0x12||p[2]==0x31)r->unsupported=1;return;}
  if(!n||p[0]!=(service+0x40))return;
+ if(service==4){++r->positive;return;}
  if(service==1){
   if(n<6||p[1]!=1){r->malformed=1;return;}
   r->milKnown=1;r->milOn|=!!(p[2]&128);r->reported+=p[2]&127;++r->positive;return;
