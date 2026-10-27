@@ -39,7 +39,7 @@ try {
  Start-Sleep -Seconds 5
  $resposta=$serialAtualizacao.ReadExisting()
  if($resposta -match 'Bloqueado|Erro salvando'){throw 'Atualizacao nao liberada. Confira senha e tela.'}
- if($resposta -notmatch 'ENVIO AUTORIZADO 1\.0\.(10|11|12|13|14|15|16|17|18)|PONTE AUTORIZADA V9'){throw 'O sistema nao confirmou a autorizacao. Confira a COM e a versao instalada.'}
+ if($resposta -notmatch 'ENVIO AUTORIZADO 1\.0\.(10|11|12|13|14|15|16|17|18|19)|PONTE AUTORIZADA V9'){throw 'O sistema nao confirmou a autorizacao. Confira a COM e a versao instalada.'}
  Write-Host 'Senha aceita. A porta sera liberada.'
  Write-Host "No Nextion Editor: Upload > $Porta > 115200 > Go."
  Write-Host 'Comece em ate 2 minutos. Aguarde o fim e confirme no display.'

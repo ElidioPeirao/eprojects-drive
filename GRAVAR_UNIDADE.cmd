@@ -2,7 +2,7 @@
 setlocal
 set "DRIVE_PORT=COM6"
 if not "%~1"=="" set "DRIVE_PORT=%~1"
-echo EPROJECTS DRIVE 1.0.18
+echo EPROJECTS DRIVE 1.0.19
 echo Feche Upload e Monitor Serial antes de continuar.
 echo Porta: %DRIVE_PORT%
 pause
@@ -10,6 +10,6 @@ pause
 if errorlevel 1 (
  echo Falha na gravacao. Consulte a mensagem acima.
 ) else (
- echo Firmware 1.0.18 enviado. Mantenha a IHM 1.0.14 ja instalada; nao precisa reenviar o display.
+ echo Firmware 1.0.19 enviado. Mantenha a IHM 1.0.14 ja instalada; nao precisa reenviar o display.
 )
 pause

@@ -78,7 +78,7 @@ int main(){
  for(int i=0;i<100;++i)renderDtcDesign();assert(commands.empty());
  dtcStatus="Novo resultado";renderDtcDesign();assert(commands.size()==2&&commands[0].find("tStatus.txt=")==0);commands.clear();
  dtcGroups[0].count=1;dtcGroups[0].entries[0].value=0x0300;renderDtcDesign();assert(commands.size()==5);for(auto&x:commands)assert(x.find("fill ")==std::string::npos);commands.clear();
- activePage=14;for(auto&x:dtcShown)x="\x01";renderDtcDesign();assert(commands.size()==8);commands.clear();renderDtcDesign();assert(commands.empty());
+ activePage=14;for(auto&x:dtcShown)x="\x01";renderDtcDesign();assert(commands.size()==9);commands.clear();renderDtcDesign();assert(commands.empty());
  renderDtcModal();assert(commands.size()>=10&&commands[0]=="tsw 255,0");commands.clear();renderDtcModal();assert(commands.empty());
  renderLoading();assert(commands.size()>=7&&commands[0]=="tsw 255,0");commands.clear();renderLoading();assert(commands.empty());
  activePage=13;uiSession.compatible=1;uiSession.active=13;uiSession.token=1;
@@ -98,7 +98,7 @@ for name,source in [('obd_actual_1_0_18',obd),('diagnostic_ui_actual_1_0_18',ui)
  run=subprocess.run([str(p.with_suffix('.exe'))],capture_output=True,text=True,env=env);assert run.returncode==0,run.stdout+run.stderr
  print(run.stdout.strip());(t/(name+'.log')).write_text(run.stdout,encoding='utf-8');results[name]='PASS'
 # The new DTC action is coordinate driven; old native actions remain behind a modal guard.
-assert 'if(page==13)wire("sendxy=1");' in s
+assert 'if(page==13||page==14)wire("sendxy=1");' in s
 assert s.index(' if(dtcClearModal)return;')<s.index(' if(line=="DTC:READ")')
 assert 'sensorReadyMask(&backoff,millis())' in ob
 assert 'racingMode.load()&&metricProtocol' not in func(ob,'ObdReader::timedRead')

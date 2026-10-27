@@ -51,7 +51,8 @@ void renderDtcDesign(){
   int cut=description.length()>51?description.lastIndexOf(' ',51):description.length();if(cut<1)cut=51;
   dtcText("tDesc1",description.substring(0,cut),1);
   dtcText("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",2);
-  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);return;
+  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);
+  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,UI_ACCENT);dtcShown[4]="drawn";}return;
  }
  const auto &g=dtcGroups[dtcTab];unsigned pages=max(1U,(g.count+2)/3);if(dtcPage>=pages)dtcPage=pages-1;
  dtcText("tStatus",dtcBusy?dtcStatus:dtcStatus.length()?dtcStatus:dtcStateLabel(g.state),0,38066);
@@ -111,7 +112,7 @@ int main(){
  for(int i=0;i<100;++i)renderDtcDesign();assert(commands.empty());
  dtcStatus="Novo resultado";renderDtcDesign();assert(commands.size()==2&&commands[0].find("tStatus.txt=")==0);commands.clear();
  dtcGroups[0].count=1;dtcGroups[0].entries[0].value=0x0300;renderDtcDesign();assert(commands.size()==5);for(auto&x:commands)assert(x.find("fill ")==std::string::npos);commands.clear();
- activePage=14;for(auto&x:dtcShown)x="\x01";renderDtcDesign();assert(commands.size()==8);commands.clear();renderDtcDesign();assert(commands.empty());
+ activePage=14;for(auto&x:dtcShown)x="\x01";renderDtcDesign();assert(commands.size()==9);commands.clear();renderDtcDesign();assert(commands.empty());
  renderDtcModal();assert(commands.size()>=10&&commands[0]=="tsw 255,0");commands.clear();renderDtcModal();assert(commands.empty());
  renderLoading();assert(commands.size()>=7&&commands[0]=="tsw 255,0");commands.clear();renderLoading();assert(commands.empty());
  activePage=13;uiSession.compatible=1;uiSession.active=13;uiSession.token=1;

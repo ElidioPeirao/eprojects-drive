@@ -2,12 +2,14 @@
 RaceEngine demoSavedRace={};TripHistory demoSavedTrips={};
 uint32_t demoRequestedAt=0,demoSampleAt=0;bool demoSaved=false;
 void demoDiagnostics(){
+ invalidateFreeze();
  for(auto &g:dtcGroups){g.count=0;g.state=DTC_OK;}
  dtcGroups[0].count=1;dtcGroups[0].entries[0].value=0x0300;strcpy(dtcGroups[0].entries[0].ecu,"SIMULADO");
  dtcGroups[1].count=1;dtcGroups[1].entries[0].value=0x0108;strcpy(dtcGroups[1].entries[0].ecu,"SIMULADO");
  dtcBusy=false;dtcMilKnown=true;dtcMilOn=true;dtcReported=1;dtcPage=0;dtcStatus="SIMULACAO. Nenhuma consulta ao veiculo.";dirty=true;
 }
 void stopDemo(){
+ invalidateFreeze();
  demoRequested=false;demoFaultRule=-1;raceZeroDisplay=false;raceDeleteConfirm.armed=0;
  if(demoActive.exchange(false)){
   demo.active=0;
@@ -55,6 +57,7 @@ bool handleDemo(const String &line){
 }
 void serviceDemo(){
  if(demoRequested&&radioQuiescent&&!busy){
+  invalidateFreeze();
   // A confirmacao vem do estado fisico do radio, nao apenas do cache da interface.
   if(linkUp){linkUp=false;if(trips.active){tripFinish(&trips,1);tripDirty=true;}}
   // Snapshot somente depois que a sessao real foi encerrada e os eventos drenados.

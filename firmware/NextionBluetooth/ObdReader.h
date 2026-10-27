@@ -12,6 +12,7 @@
 #include "SensorBackoff.h"
 #include "AlertPoll.h"
 #include "DtcParser.h"
+#include "FreezeFrame.h"
 #include "DiagnosticLog.h"
 #include <esp_gattc_api.h>
 
@@ -28,6 +29,7 @@ class ObdReader {
   void identify();
   void diagnose();
   void clearFaults();
+  void freezeFrame(const Job &job);
   void prepareDiagnostics(){diagnosticCancel=false;}
   void cancelDiagnostics(){diagnosticCancel=true;}
   void setRacing(bool enabled){racingMode=enabled;}
@@ -54,6 +56,7 @@ class ObdReader {
   bool synchronized=true,diagnosing=false;
   std::atomic<bool> diagnosticCancel{false};
   bool dtcEvent(EventType,unsigned,uint32_t,const char*,bool valid=false);
+  bool freezeEvent(EventType,uint32_t,unsigned,uint32_t,const char*,bool valid=false);
   std::atomic<uint32_t> selectedMask{DEFAULT_SIGNAL_MASK},watchMask{0};
   uint32_t availableMask=0,knownMask=0;
   std::atomic<bool> racingMode{false};unsigned racePoll=0;

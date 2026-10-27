@@ -1,31 +1,40 @@
-# EPROJECTS DRIVE 1.0.18
+# EPROJECTS DRIVE 1.0.19 — Freeze Frame
 
-Firmware compilado, compativel com a IHM 1.0.14 ja instalada. Atualize SOMENTE o controlador. O estilo e os arquivos HMI/TFT existentes permanecem iguais. Os novos avisos e botoes usam desenhos e fontes da interface atual.
+Firmware compilado para ESP32 classico, compativel com a IHM 1.0.14 ja instalada. Atualize SOMENTE o ESP32. A interface atual, seus arquivos HMI/TFT e o estilo foram preservados; a tela de dados gravados usa fontes e comandos existentes.
+
+## Como usar
+
+1. Conecte o adaptador ao carro e abra Diagnostico.
+2. Toque Ler falhas e aguarde o resultado.
+3. Abra um codigo e toque Freeze Frame / dados da falha.
+4. Aguarde a consulta. Proximos percorre tres paginas de cinco campos; Anterior volta. Voltar retorna ao detalhe. Cancelar encerra uma consulta em andamento. Consultar, na primeira pagina, faz uma nova leitura.
+
+Sao dados que a ECU guardou no momento da falha, nao valores ao vivo. Os campos cobertos sao rotacao, velocidade, temperatura do motor, carga, borboleta, MAP absoluto, MAF, pressao de combustivel, pressao do rail, tensao da ECU, temperatura de admissao, STFT B1, LTFT B1, pressao atmosferica e temperatura do oleo. Cada campo depende do que foi gravado e disponibilizado pelo veiculo. --- significa nao gravado ou nao recebido; zero e apresentado somente quando recebido como medicao valida. Pressoes usam bar conforme o catalogo atual.
+
+## Compatibilidade e limites
+
+- Implementado o Freeze Frame OBD2 generico, servico 02, frame padrao 00. Nao inclui registros adicionais especificos de montadoras nem snapshots UDS.
+- A ECU pode ter apenas um registro para uma das falhas. O sistema consulta primeiro o codigo dono do frame e confere sua origem. Se o registro pertencer a outra falha, informa qual codigo e nao apresenta seus valores como se fossem da falha selecionada.
+- CAN 11/29 bits usa o endereco da ECU da lista de DTCs. Em protocolos antigos, o registro e aceito apenas quando a resposta permite identificar uma unica ECU com aquele codigo. Origens ambiguas sao recusadas.
+- Usa os mapas de suporte do proprio Mode 02. Nunca completa campos ausentes usando dados ao vivo. Valores sao publicados apenas depois de conferir novamente que o registro continua pertencendo ao mesmo codigo.
+- A consulta usa a tarefa de comunicacao. A interface permanece responsiva; as consultas normais de sensores cedem o canal e sao retomadas ao concluir/cancelar, se estavam ativas. Uma falha na restauracao do adaptador deixa a leitura pausada e e informada no Monitor.
+- Em Modo Teste, Ler falhas cria a falha P0300 com um registro ilustrativo. A outra falha simulada permite testar ausencia de registro. Nao ha comunicacao real nem persistencia de dados simulados.
+- O registro consultado fica apenas na sessao atual em RAM. Nao e um historico permanente. Nova consulta de DTCs, troca de conexao, entrada/saida do modo teste e limpeza de falhas invalidam a copia. A limpeza OBD2 pode apagar o Freeze Frame da propria ECU.
+- A consulta de Freeze Frame apenas le dados e ajusta o formato do adaptador. Nao envia o comando de apagar falhas.
 
 ## Instalar
 
-Extraia TODO o pacote. Execute GRAVAR_UNIDADE.cmd com a porta correta, por exemplo: GRAVAR_UNIDADE.cmd COM7. Para usar Arduino IDE, abra firmware/NextionBluetooth/NextionBluetooth.ino mantendo todos os .h e .cpp na mesma pasta. ESP32 Dev Module classico, core Espressif 3.3.2, Huge APP (3MB No OTA). Binarios prontos em instalacao/principal.
-Nao apague toda a flash nem grave merged.bin em uma unidade existente: isso evita perder os perfis e historicos. GRAVAR_UNIDADE usa somente os tres binarios apropriados. Nao e necessario compilar nem enviar o Nextion nesta revisao.
+Extraia TODO o pacote. Use GRAVAR_UNIDADE.cmd com a porta correta, por exemplo GRAVAR_UNIDADE.cmd COM7. Os binarios prontos estao em instalacao/principal. Para Arduino IDE, abra firmware/NextionBluetooth/NextionBluetooth.ino mantendo todos os .h e .cpp juntos. ESP32 Dev Module classico, core Espressif 3.3.2, Huge APP (3MB No OTA).
+Nao apague toda a flash nem use merged.bin em uma unidade existente; o utilitario usa os tres binarios apropriados e preserva a area de configuracoes. Nao e necessario compilar ou reenviar o Nextion nesta revisao.
 
-## Alteracoes
-
-- Ao ligar com um adaptador salvo e reconexao automatica habilitada, mostra Conectando ao seu OBD2. Ao conectar, abre o painel. Sem aparelho salvo, mantem a tela Bluetooth. Ao completar cinco segundos sem conexao, retorna a tela Bluetooth e cancela a tentativa automatica. A biblioteca Bluetooth pode levar mais alguns segundos para encerrar a operacao de radio; uma conexao cancelada nao deve levar de volta ao painel.
-- Diagnostico atualiza textos somente quando mudam; as abas nao sao pintadas em cada resposta de sensor. Mantido o formato atual.
-- Apagar falhas: novo botao na parte superior esquerda de Diagnostico. Abre confirmacao explicando os efeitos. Exige ignicao ligada, motor desligado e resposta recente da ECU com RPM e velocidade em zero. Caso nao consiga confirmar essas condicoes, bloqueia. Envia Modo 04 uma unica vez; so considera confirmado com resposta positiva da ECU e reconsulta as falhas depois. Nao repete limpeza automaticamente apos timeout. Em Modo Teste, a limpeza e apenas simulada.
-- A limpeza atua na ECU, apaga codigos e dados de diagnostico e pode reiniciar os monitores de emissoes. Nao corrige o defeito; codigos permanentes dependem dos testes da ECU. Nao limpa ABS/airbag ou todos os modulos especificos da marca.
-- CAN aprende a quantidade de respostas completas tambem fora do Racing. So acelera apos observar respostas estaveis e retorna ao comando normal se o adaptador rejeitar ou devolver dados incompletos. Sensores sem dados recebem recuo de 2, 5 e 15 segundos, sem retirar as consultas dos demais. Temperaturas mantem intervalo maior. Nao ha promessa de uma frequencia fixa: ECU, protocolo e adaptador continuam limitando a leitura.
-- Inicializacao tolera a recusa de opcoes dispensaveis de formatacao. Comandos necessarios continuam exigidos. O monitor registra o comando recusado. Cabecalho diferencia inicio da leitura de ausencia de leitura, sem chamar todo erro de pausa.
-- PRESS. COMB. (PID 010A) e PRESS. RAIL (PID 0123) continuam em bar e dependem do suporte declarado pela ECU. Nao sao a mesma pressao.
-- PRESS. OLEO foi acrescentada ao catalogo e ao Modo Teste. Nao ha um PID generico de oleo implementado para todos os carros. Em modo real permanece indisponivel ate identificarmos e validarmos o PID especifico do veiculo. Nao usa a temperatura do oleo, MAP nem um valor simulado como pressao real.
-- Perfis e ordem existentes sao migrados mantendo o tamanho do registro persistido e os indices antigos. Configuracoes novas podem nao ser aceitas ao voltar a um firmware anterior.
-
-## Ranger 3.2 e ELM327 azul
-
-As alteracoes de temporizacao ainda precisam ser testadas nas Ranger citadas (ano aproximado 2018). Sem registro de comunicacao nao e possivel atribuir a lentidao ao diesel, nem afirmar que o novo ELM327 esteja defeituoso. O DRIVE aceita Bluetooth classico SPP e BLE em modos separados. Se o Bluetooth conecta mas nao ha dados, confira no Monitor a identificacao, o primeiro comando recusado, o protocolo e a resposta da ECU. O nome/cor/versao anunciada do adaptador nao confirma a compatibilidade do seu firmware e circuito.
-Referencias: https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf e https://www.carscanner.info/choosing-obdii-adapter/
+Mantidas as funcoes e correcoes da 1.0.18, inclusive reconexao, diagnostico com atualizacao por mudanca, limpeza geral confirmada, recuo de sensores sem dados e catalogo de pressoes. Pressao de oleo real continua pendente de comandos OEM verificados; sua entrada de catalogo/modo teste nao equivale a suporte real. Esta revisao nao implementa limpeza individual, GitHub OTA ou cartao SD.
 
 ## Validacao
 
-18 programas C aprovados; funcoes reais clearFaults/timedRead e renderizacao do diagnostico executadas em C++ com transporte simulado; condicoes de bloqueio, respostas negativas, timeout sem reenviar Modo 04, confirmacao/cancelamento e isolamento do Modo Teste. Migracao de registros antigos, limite de cinco segundos e rollover verificados. 72.540 substituicoes; 384 linhas reais do seletor; seis layouts de pressao de oleo. Painel: 108 quadros / 373 regioes numericas. Popup: 160 quadros / 640 regioes numericas / 31 indicadores.
+19 programas C aprovados. Parser testado com CAN 11/29 bits, resposta legada do manual ECUsim, mapas, ECU/DTC/frame incorretos, negativa, duplicatas e truncamentos. Leitor real FreezeReader.cpp executado em C++ com transporte simulado: 15 valores, dados parciais/ausentes, registro alterado, cancelamento, desligamento da leitura, desconexao e restauracao de formato/estado. UI real FreezeUi.h e consumidor real de eventos executados: tres paginas, zeros/decimais, mensagens antigas ignoradas, isolamento simulado, cancelamento/voltar, fila cheia e recuperacao sem travar a consulta. Verificacao visual: 51 retangulos sem sobreposicao; previa usa fonte aproximada da fonte compilada 0.
 
-Nenhum upload nem teste no carro foi feito nesta entrega. A validacao fisica de toque, reconexao, limpeza e desempenho permanece pendente. Nao e uma garantia de ausencia de bugs. Esta revisao nao implementa Wi-Fi, GitHub OTA ou cartao SD.
+Tambem repetidos os testes de diagnostico/limpeza, 72.540 substituicoes, 384 linhas do seletor, seis layouts do indicador de oleo, painel (108 quadros / 373 regioes numericas) e estatisticas (160 quadros / 640 regioes numericas / 31 indicadores). Fontes compilados comparados antes do empacotamento; binarios e ZIP verificados por SHA-256.
+
+Nenhum upload nem teste no veiculo foi feito nesta entrega. Permanecem pendentes a validacao fisica no Nextion/ECU/adaptador e a medicao de desempenho na Ranger. Testes em software nao garantem ausencia de bugs.
+
+Referencias tecnicas: servico 02 e limites de Freeze Frame no manual Snap-on: https://www.snapon.com/DiagnosticsManuals/Help/OBDII/Content/Common/Help%20Topics/OBD/OBDII%20Service%20Modes.htm ; exemplo legado da secao 5.4 do ECUsim: https://www.scantool.net/static/documentation/ecusim/ecusim-pm.pdf

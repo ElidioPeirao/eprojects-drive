@@ -1,0 +1,1 @@
+PASS: leitor real FreezeReader; CAN 11/29 e legado, 15 valores, codigo/ECU/frame errados, ausencia, parcial, registro substituido, cancelamento/stop/desconexao, restauracao ATH0/ATS0 e estado anterior; somente comandos de leitura.

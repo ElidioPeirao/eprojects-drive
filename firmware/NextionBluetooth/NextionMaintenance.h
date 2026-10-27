@@ -90,7 +90,7 @@ inline void request(Preferences &prefs,HardwareSerial &h,uint32_t target=115200,
  if(prefs.putBool("nxconfirm",false)!=1 || prefs.putUInt("nxrate",target)!=4 || prefs.putBool("nxpermit",true)!=1 || prefs.putBool("nxbridge",true)!=1){
   Serial.println("Erro salvando modo ponte.");return;
  }
- Serial.printf("ENVIO AUTORIZADO 1.0.18: Editor COM USB / %lu.\n",(unsigned long)target);
+ Serial.printf("ENVIO AUTORIZADO 1.0.19: Editor COM USB / %lu.\n",(unsigned long)target);
  Serial.println("Feche Monitor Serial. Aguarde a tela Pronto. Apos envio confirme na IHM.");
  Serial.flush();delay(150);ESP.restart();
 }
@@ -218,7 +218,7 @@ inline void uploadTrace(Preferences &prefs){
  }
 }
 inline void diagnose(HardwareSerial &h) {
- Serial.println("\n=== TESTE DE VELOCIDADES 1.0.18 ===");
+ Serial.println("\n=== TESTE DE VELOCIDADES 1.0.19 ===");
  const uint32_t rates[]={9600,19200,38400,57600,115200};
  for(uint32_t rate:rates){
   bool ok=speed(h,rate);
@@ -228,7 +228,7 @@ inline void diagnose(HardwareSerial &h) {
  Serial.println("=== FIM DIAG ===");
 }
 inline void probe(HardwareSerial &h) {
- Serial.println("\n=== TESTE DE COMUNICACAO 1.0.18 ===");
+ Serial.println("\n=== TESTE DE COMUNICACAO 1.0.19 ===");
  const uint32_t rates[]={9600,19200,38400,57600,115200};
  uint32_t found=0;
  for(uint32_t rate:rates){

@@ -1,19 +1,21 @@
 {
-  "version": "1.0.18",
+  "version": "1.0.19",
   "ui_version": "1.0.14",
   "hmi_tft_changed": false,
   "firmware_compiled": true,
   "installed": false,
   "hardware_validated": false,
-  "oil_pressure_real_implemented": false,
-  "oil_pressure_catalog_and_test": true,
-  "fuel_pressure_standard_pids": [
-    "010A",
-    "0123"
-  ],
-  "dtc_clear_requires_confirmation": true,
-  "dtc_clear_mode": "04",
-  "dtc_clear_requires_fresh_rpm_and_speed_zero": true,
+  "freeze_frame": {
+    "service": "02",
+    "frame": "00",
+    "fields": 15,
+    "pages": 3,
+    "requires_matching_ecu_and_dtc": true,
+    "live_data_fallback": false,
+    "persists_across_reboot": false,
+    "mode_test_isolated": true,
+    "individual_dtc_clear_implemented": false
+  },
   "regressions": {
     "test_card_replacement_1_0_17.c": 0,
     "test_drive_1_0_10.c": 0,
@@ -21,6 +23,7 @@
     "test_dtc.c": 0,
     "test_experience_1_0_12.c": 0,
     "test_fleet_1_0_14.c": 0,
+    "test_freeze_frame_1_0_19.c": 0,
     "test_indicator_stats_1_0_16.c": 0,
     "test_panel_policy_1_0_15.c": 0,
     "test_racing_v10.c": 0,
@@ -34,11 +37,22 @@
     "test_upload_protocols.c": 0,
     "test_upload_v7.c": 0
   },
+  "freeze_actual": {
+    "freeze_reader_actual_1_0_19": "PASS",
+    "freeze_ui_actual_1_0_19": "PASS"
+  },
+  "freeze_visual": {
+    "pages": 3,
+    "text_rectangles_checked": 51,
+    "no_overlap": true,
+    "max_frame_bytes": 994,
+    "text_preview_font": "approximation of compiled font 0",
+    "result": "PASS"
+  },
   "diagnostic_actual": {
     "obd_actual_1_0_18": "PASS",
     "diagnostic_ui_actual_1_0_18": "PASS"
   },
-  "replacement_cases": 72540,
   "panel": {
     "actual_cpp_frames": 108,
     "numeric_boxes_pixel_exact": 373,
@@ -59,18 +73,18 @@
     "preview_text_font": "approximation; numbers use actual HMI resources",
     "result": "PASS"
   },
-  "compiled_headers_cpp_match": 47,
+  "compiled_headers_cpp_match": 50,
   "build": {
     "core": "esp32 3.3.2",
     "fqbn": "esp32:esp32:esp32:PartitionScheme=huge_app",
-    "sketch_bytes": 1290415,
-    "global_bytes": 63800
+    "sketch_bytes": 1299927,
+    "global_bytes": 64152
   },
   "compiled_files": [
     {
       "file": "instalacao/principal/NextionBluetooth.ino.bin",
-      "bytes": 1290560,
-      "sha256": "bd4ab07964e3b63436959c8e0bcb0f8e78ada40e51ca10536442aa518400085e"
+      "bytes": 1300080,
+      "sha256": "f54f7355f0aad9f79f8d1ffd3ab00beb8e3f570a07107882418af8d8c4bd5a3f"
     },
     {
       "file": "instalacao/principal/NextionBluetooth.ino.bootloader.bin",
@@ -97,31 +111,34 @@
     "firmware/NextionBluetooth/ConnectionFlow.h": "780c57b3e506672b04ef227ff0292c70079e46dcfd8b90f51d01e1e62610e683",
     "firmware/NextionBluetooth/DecimalMark.h": "869213f30d9b9a6d6bcaaf0260a591e8c4148e3319285d9aa95aba319f6ba0c0",
     "firmware/NextionBluetooth/DemoEngine.h": "ed885045d0b976026b45774ed4a29fd2282e46cdf620900514290551dbe35db7",
-    "firmware/NextionBluetooth/DemoMode.h": "e6f09b81a7bd8d6a8aa36ead9df13d5c93e31c919b999666b1745926603cf980",
+    "firmware/NextionBluetooth/DemoMode.h": "a4cc9d2f60ce6900834ce1e1e99ad9051e10e5c97158d367d94d61ee0521e02a",
     "firmware/NextionBluetooth/DiagnosticLog.cpp": "faf9e6857c611bb80d24a16a3559290da038d4b371ecf72a6ad49a3b20d60483",
     "firmware/NextionBluetooth/DiagnosticLog.h": "d26b47ee1a18ca6878a09d338dac335c539e331cb70891e704ddc7eda54b0233",
     "firmware/NextionBluetooth/DriveFeatures.h": "5ac44335337eb9a569f8b4e00f788eecdd5b4d55e4bd245bcf397dcef27c20ae",
     "firmware/NextionBluetooth/DtcParser.h": "a172366fa00fc49226b5a9cb45d39a2ba30f4fc40a1064d0e3ecfc2b66a9a91e",
     "firmware/NextionBluetooth/Economy.h": "2d60fec9c2640582040b56972664cc268e77a546eb828ec1591ab23e3631755d",
     "firmware/NextionBluetooth/ElmTiming.h": "8b0d65749e83d0dade683326b47655c7050f7811069b7764dd760a20ffd2a992",
-    "firmware/NextionBluetooth/ExperienceUi.h": "40d7df822c960b7e8e550f92d0a2d48ccbbad71fe09157f00554864ecc6587b2",
+    "firmware/NextionBluetooth/ExperienceUi.h": "7bcb363616fd76bc5cfc8167f52f09a0fea8785885107fcf8583d759f88d23e4",
     "firmware/NextionBluetooth/FleetCalendar.h": "05a79d98aa71a9aa4652785dd2cc975e5e84ecd76951d8304d34b2b58e1297ea",
     "firmware/NextionBluetooth/FleetNumbers.h": "efb9811a10646af1ffb5142dc2f44b79cbbfafdce5c29ed652aaee027b8634ac",
     "firmware/NextionBluetooth/FleetUi.h": "9c5a2d7732eeae4b17fd41c63d733b0871aad1367a6da2393939e1d979d6b9d2",
+    "firmware/NextionBluetooth/FreezeFrame.h": "340ff61c89817053d7654a45b4439da8c46c55229b47e8f04578e56a71443654",
+    "firmware/NextionBluetooth/FreezeReader.cpp": "9e46b34dc2c788bb92bb9aecd08439dabec3194f584b9c7e4783c5712c1f4ffc",
+    "firmware/NextionBluetooth/FreezeUi.h": "bf1812c86a64a7fd3772df9e4494fd35bb9d020891d04aa3cf22963eb7d3ff5a",
     "firmware/NextionBluetooth/HmiControl.h": "d603d9a62d5385d2486cef9073bf9225e0f626e9f3f1ae09bd9102bb1de80bf7",
     "firmware/NextionBluetooth/HmiGesture.h": "4a0d3f88ca206e5da79606599d824d3f73b65b46b6b0a0ce3e09a63f2338d0c5",
     "firmware/NextionBluetooth/IndicatorStats.h": "073e8476cd51235e23a158481b6033518dd007c58433567a99d4209f460ab8a9",
-    "firmware/NextionBluetooth/NextionBluetooth.ino": "5e8e0c09b56dd1d4960d13dcc5ac8c9c8b8fa06cbf1a25a22a1a97c38e5a09ac",
-    "firmware/NextionBluetooth/NextionMaintenance.h": "f6e0cc3bde6e8cd2165022033c48fdf77082351b1de9209824dc4e09868ee839",
+    "firmware/NextionBluetooth/NextionBluetooth.ino": "6e734626a131fe49ed97e7272a48d3828c027e5d6aaba790d16952bb5678631c",
+    "firmware/NextionBluetooth/NextionMaintenance.h": "1b25d109dd245ba036d6e8552d1c50276e101d685f332c88db544929de390c9a",
     "firmware/NextionBluetooth/ObdParser.h": "e839a52727a90f928482bb11554747833b27c9c1d5355a4eed08a388d67e896d",
     "firmware/NextionBluetooth/ObdReader.cpp": "7266102f19141010d88dd421e3f5966deec726434b92acfed92720b4bf5172a7",
-    "firmware/NextionBluetooth/ObdReader.h": "4152447c34475223392f262750f1974f419ff94e00e35546ef718ea695ba080d",
+    "firmware/NextionBluetooth/ObdReader.h": "bc43bf5a34bbf4077b0144280e8372f1b55de1a6bc2c7fe8d722d65c2cdbcaf5",
     "firmware/NextionBluetooth/PanelExperience.h": "d4eaa752a06b3b9208b0a96e39a91c9e608bdc3497287479ecfbd4569ac3784c",
     "firmware/NextionBluetooth/PanelPolicy.h": "182ff4af3d5ff6a164ec9ba50224a3d81e4b0484b13f0bd39e5f7132a6902d28",
     "firmware/NextionBluetooth/PanelProfiles.h": "74148e25cf9b78e49d450d470e748df6ec41dd01415b4063ee413b55c2c86d28",
     "firmware/NextionBluetooth/PanelUi.h": "10629fa4bc4e56dfe45918d93d9e3d9cc249d041a138b5ea133c66ba9c8c604d",
     "firmware/NextionBluetooth/PollPlan.h": "5da3ae6eda01c1d475964ab117ccd8350bdce9fd555829cf417cac4de48b5e84",
-    "firmware/NextionBluetooth/Product.h": "99492a307666e588cc4e7ba1de77a1496c1a9b9bd7114fc18a986c2c5f249468",
+    "firmware/NextionBluetooth/Product.h": "9d05340c5577845a30ae72e2f9785807d9cf8742ee1795608fef9949df7c9eb2",
     "firmware/NextionBluetooth/Protocol.h": "8c4ad8657567d381e6d90b0991eaa9ab71893a863bf4012ec228e92917c23a0e",
     "firmware/NextionBluetooth/RaceDisplay.h": "584a262b13b03316f42a8f01dcc690983cacbd4cd6a6d4a81bbcce8b6f772e92",
     "firmware/NextionBluetooth/RaceEngine.h": "51bbd6bbbebb1393978e82fa4d555c1967372a173324f4e6ef2d9887106e04df",
@@ -131,7 +148,7 @@
     "firmware/NextionBluetooth/ShiftLights.h": "e9a1d7683779ba945d6feb95d47e519b3ec8d7468d6953d69adf021cbbd8b605",
     "firmware/NextionBluetooth/Signals.h": "a86df53362c3469bb85a9ee6b8b7689f8aeb73f7b8fc18f2a08b85521d759286",
     "firmware/NextionBluetooth/TripHistory.h": "78c5b8655ae6a25e62c5e81851893262d59be19b2b7e9b458e277b102637ab09",
-    "firmware/NextionBluetooth/Types.h": "da21cc00f327971be26781f34a445651d49b78f1b6f53b8fe92672022f0ba2f5",
+    "firmware/NextionBluetooth/Types.h": "111ceaadacd274957beb12023bed9a92ec8e6ed4eb51a1c87ffba69ccdfcc019",
     "firmware/NextionBluetooth/UiSession.h": "b8d79b8ff0f021a7a3eb5a330a52cc3bc5e157b52e45c3652bb121ab9b26da7f",
     "firmware/NextionBluetooth/UpdateAccess.h": "0f720cfb9e61db71c08361737d0c1ad1dfdb0b06a91c8791568f00582f8a895f",
     "firmware/NextionBluetooth/UploadAck.h": "c9e44e165f3620bfaa9fda7dc543b8fa73b3b063063f54522a3fab42174259f3",
@@ -140,7 +157,7 @@
     "firmware/NextionBluetooth/UsbBaud.h": "4e9efedabf531459614c98e51ac851b3dc43be4ad0a77f5b3662d5e90c558c7a"
   },
   "utility_sha256": {
-    "GRAVAR_UNIDADE.cmd": "55da406d265f2f62b3aab234777b25232d943966ffe14da0b3f306a1d048dfd0",
-    "ferramentas/preparar_envio.ps1": "fe9dc90f7bd03445042c6706acaf9f7cf277bdc900928e32baaf103ec93e903b"
+    "GRAVAR_UNIDADE.cmd": "ed6f8b44b3998ae5b3cc47f2088271b5e79d7850415be4922f2c52a0f0ccd023",
+    "ferramentas/preparar_envio.ps1": "6d7d64030a772cbb1a06bf929f9fb0c5800321b8a36047da5f04eb20dad9fd63"
   }
 }

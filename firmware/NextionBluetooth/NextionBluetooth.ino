@@ -55,8 +55,9 @@ int deviceCount = 0, offset = 0, selected = -1, activePage = 0;
 bool linkUp = false, dirty = true;
 BootReconnect bootReconnect={};
 String dtcShown[24];int dtcTabShown=-1;
-bool dtcClearModal=false,dtcModalPainted=false;
+bool dtcClearModal=false,dtcModalPainted=false,freezeOpen=false,freezeBusy=false;
 void renderLoading();void renderDtcModal();void diagnosticTap(int,int);
+void renderFreeze();void freezeTap(int,int);void startFreeze();void invalidateFreeze();void resetFreezePaint();
 void enqueue(JobType type,const Device *device=nullptr);
 String statusText = "Inicializando sistema...", peerName = "Nenhum dispositivo conectado";
 uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
@@ -216,6 +217,7 @@ void showPanel();
 static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 bool panelVisible(){return activePage>=3&&activePage<=8;}
 void resetUi(){
+ resetFreezePaint();
  bootReconnect.painted=0;dtcModalPainted=false;dtcTabShown=-1;for(auto &v:dtcShown)v="\x01";
  experienceChrome=previewDecorated=false;bannerShown="";for(auto &v:experienceShown)v="\x01";for(auto &v:experienceColors)v=0;
  shiftShown=-1;arcShown=-1;designHeaderShown="";cfgShownMode=cfgShownSSP=-1;cfgShownPin="";cfgInfoShown="";
@@ -230,6 +232,7 @@ unsigned selectedList(unsigned *out){
  return experienceList(&currentExperience(),selectedSignals,out);
 }
 void navigate(const String &name,int id){
+ if(freezeOpen){if(freezeBusy)obd.cancelDiagnostics();freezeOpen=false;}
  indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
  int target=uiRoute(id,dataSession());
  if(target!=9)replacementMode=false;
@@ -583,6 +586,15 @@ unsigned dtcTab=0,dtcPage=0,dtcSelected=0;
 bool dtcBusy=false,dtcMilKnown=false,dtcMilOn=false;
 unsigned dtcReported=0;
 String dtcStatus="Conecte o OBD2 e toque LER FALHAS.";
+FreezeSnapshot frozen={};uint32_t freezeRequest=0;bool freezePainted=false;
+unsigned freezePage=0;String freezeStatus="",freezeShown[15];
+void resetFreezePaint(){freezePainted=false;for(auto &v:freezeShown)v="\x01";}
+void invalidateFreeze(){
+ if(freezeBusy)obd.cancelDiagnostics();
+ ++freezeRequest;if(!freezeRequest)++freezeRequest;
+ freezeReset(&frozen,freezeRequest,0,0,0);freezeBusy=false;freezeOpen=false;freezePainted=false;
+}
+
 const char *dtcKinds[]={"CONFIRMADOS","PENDENTES","PERMANENTES"};
 const char *dtcStateLabel(unsigned state){
  switch(state){
@@ -713,7 +725,8 @@ void renderDtcDesign(){
   int cut=description.length()>51?description.lastIndexOf(' ',51):description.length();if(cut<1)cut=51;
   dtcText("tDesc1",description.substring(0,cut),1);
   dtcText("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",2);
-  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);return;
+  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);
+  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,UI_ACCENT);dtcShown[4]="drawn";}return;
  }
  const auto &g=dtcGroups[dtcTab];unsigned pages=max(1U,(g.count+2)/3);if(dtcPage>=pages)dtcPage=pages-1;
  dtcText("tStatus",dtcBusy?dtcStatus:dtcStatus.length()?dtcStatus:dtcStateLabel(g.state),0,38066);
@@ -768,6 +781,7 @@ void diagnosticTap(int x,int y){
  enqueue(CLEAR_DTC);navigate("diagnostico",13);
 }
 
+#include "FreezeUi.h"
 #include "DriveFeatures.h"
 #include "ExperienceUi.h"
 #include "FleetUi.h"
@@ -875,6 +889,8 @@ void radioWorker(void *) {
         obd.prepareStart();obd.identify();
       } else if(job.type==START_OBD) {
         obd.start();
+      } else if(job.type==READ_FREEZE) {
+        obd.freezeFrame(job);
       } else if(job.type==CLEAR_DTC) {
         obd.clearFaults();
       } else if(job.type==READ_DTC) {
@@ -916,6 +932,7 @@ void render() {
   dirty=false;lastRender=millis();return;
  }
  if(hmiV12&&activePage==0&&bootReconnect.active){renderLoading();dirty=false;lastRender=millis();return;}
+ if(hmiV12&&activePage==14&&freezeOpen){renderFreeze();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==13&&dtcClearModal){renderDtcModal();dirty=false;lastRender=millis();return;}
  if(hmiV12){designHeader();renderExperienceHeader();}
  if(hmiV12&&activePage>=33){renderFleet();dirty=false;lastRender=millis();return;}
@@ -986,7 +1003,7 @@ void handle(String line) {
   String ps=line.substring(6,sep),ts=line.substring(sep+1);int page=ps.toInt();uint32_t token=strtoul(ts.c_str(),nullptr,10);
   if(ps!=String(page)||ts!=String(token))return;
   if(page==0&&token==0&&uiSession.token){uiSession.permit=0;connectionExplicit=false;navigate("bluetooth",0);return;}
-  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");if(page==13)wire("sendxy=1");dirty=true;}
+  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");if(page==13||page==14)wire("sendxy=1");dirty=true;}
   return;
  }
  if(line.startsWith("PAGE:")){
@@ -1002,6 +1019,7 @@ void handle(String line) {
   if(ts!=String(token)||!uiAction(&uiSession,token))return;
   line=line.substring(sep+1);
  }else if(hmiV12)return; // A IHM atual sempre identifica a origem do toque.
+ if(freezeOpen)return;
  if(dtcClearModal)return;
  if(bootReconnect.active)return;
  if(replacementMode&&replacementAwaitPress)return;
@@ -1099,6 +1117,7 @@ void handle(String line) {
  }
  if(line=="UI:DTC"){navigate("diagnostico",13);return;}
  if(line=="DTC:READ"){
+  if(!dtcBusy)invalidateFreeze();
   if(demoActive){demoDiagnostics();return;}
   if(dtcBusy){obd.cancelDiagnostics();dtcStatus="Cancelando consulta...";dirty=true;return;}
   if(!linkUp){dtcStatus="Conecte o OBD2 na tela Bluetooth.";dirty=true;return;}
@@ -1266,9 +1285,20 @@ void processEvents() {
     if(e.type==CONNECT_FAILED){
       bool loading=bootReconnect.active;bootReconnect.active=0;status(e.text);
       if(loading)navigate("bluetooth",0);
+    }else if(e.type==FF_BEGIN||e.type==FF_VALUE||e.type==FF_FINISH){
+      if(e.at!=freezeRequest||frozen.simulated)continue;
+      if(e.type==FF_BEGIN){frozen.state=FF_READING;freezeStatus=e.text;}
+      else if(e.type==FF_VALUE){if(e.detail<FF_FIELD_COUNT&&e.valid){frozen.values[e.detail]=(int32_t)e.number;frozen.valid|=1UL<<e.detail;}}
+      else{freezeBusy=false;frozen.state=e.detail;frozen.ecu=e.number;freezeStatus=e.text;
+       if(e.detail!=FF_OK&&e.detail!=FF_PARTIAL)frozen.valid=0;
+       alertLastDataAt=millis();alertExpected=false;
+      }
+      if(freezeOpen)dirty=true;
     }else if(e.type==DTC_CLEAR_FINISH){
+      invalidateFreeze();
       dtcBusy=false;dtcStatus=e.text;alertLastDataAt=millis();alertExpected=false;dirty=true;
     }else if(e.type==DTC_BEGIN){
+      invalidateFreeze();
       if(racing.enabled)raceInvalidate(&racing,1);
       pauseAlerts();dtcBusy=true;dtcMilKnown=false;dtcReported=0;dtcPage=0;
       for(auto &g:dtcGroups){g.count=0;g.state=DTC_READING;}
@@ -1327,6 +1357,7 @@ void processEvents() {
       else {liveSpeed=value;if(value>=0)speedUpdated=millis();}
       dirty=true;
     } else if(e.type==LINK_UP) {
+      invalidateFreeze();
       if(e.device.mac[0]){
        preferences.putString("lastmac",e.device.mac);
        preferences.putString("lastname",e.device.name);
@@ -1341,6 +1372,7 @@ void processEvents() {
       panelPage=0;obdStatus="Inicializando leitura automaticamente...";if(racing.enabled&&hmiV10)navigate("racing",16);else showPanel();
 
     } else if(e.type==LINK_DOWN) {
+      invalidateFreeze();
       for(auto &g:dtcGroups){g.count=0;g.state=DTC_UNREAD;}dtcMilKnown=false;dtcStatus="Adaptador desconectado. Reconecte para consultar.";
       if(trips.active){tripFinish(&trips,1);tripDirty=true;}trips.hold=0;lastSpeedEventAt=speedPeriod=0;
       connectionExplicit=false;linkUp=false;peerName="Nenhum dispositivo conectado";
@@ -1361,7 +1393,7 @@ void processEvents() {
 void setup() {
   uiInit(&uiSession);activePage=-1;
   Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.18 / conexao e diagnostico adaptativos.");
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.19 / Freeze Frame OBD2.");
   Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   preferences.begin("ep-bt",false);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
@@ -1403,10 +1435,11 @@ void loop() {
      continue;
     }
    }
-   if(!parser.receiving()&&gestureByte(&touchGesture,c,panelVisible()||activePage==13||(replacementMode&&activePage==9),millis(),&direction)){
+   if(!parser.receiving()&&gestureByte(&touchGesture,c,panelVisible()||activePage==13||activePage==14||(replacementMode&&activePage==9),millis(),&direction)){
     if(panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignals)>6)handle(String("DO:")+String(uiSession.token)+":"+(direction>0?"UI:NEXT":"UI:PREV"));
     if(replacementMode&&activePage==9&&uiAction(&uiSession,uiSession.token)&&gesturePressPacket(&touchGesture))replacementAwaitPress=false;
-    if(activePage==13&&(touchGesture.tapped||touchGesture.longEvent))diagnosticTap(touchGesture.tapX,touchGesture.tapY);
+    if(activePage==14&&(touchGesture.tapped||touchGesture.longEvent))freezeTap(touchGesture.tapX,touchGesture.tapY);
+    else if(activePage==13&&(touchGesture.tapped||touchGesture.longEvent))diagnosticTap(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.longEvent&&uiAction(&uiSession,uiSession.token))openReplacement(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.tapped&&uiAction(&uiSession,uiSession.token))indicatorTap(touchGesture.tapX,touchGesture.tapY);
     continue;
@@ -1418,6 +1451,7 @@ void loop() {
    status("Reconexao expirou. Selecione o adaptador Bluetooth.");navigate("bluetooth",0);
   }
   processEvents();
+  finishFreezeIfIdle();
   static bool previousBusy=false;
   if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();
