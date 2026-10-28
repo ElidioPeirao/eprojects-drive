@@ -1,4 +1,0 @@
-prints "@DO:",0
-prints tAck.txt,0
-prints ":CONNECT",0
-printh 0A

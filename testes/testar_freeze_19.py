@@ -113,6 +113,7 @@ int xQueueSend(void*,const Job*j,unsigned){if(!queueAccept)return 0;sent=*j;++qu
 struct MockObd{unsigned cancelled=0;void cancelDiagnostics(){++cancelled;}void prepareStart(){}void prepareDiagnostics(){}}obd;
 UiSession uiSession={};int activePage=14;
 std::vector<std::string>commands;unsigned frameBytes=0;
+uint16_t themeAccent(){return UI_ACCENT;}
 void command(const String&s){commands.push_back(s.s);frameBytes+=s.length()+3;}
 String safeText(const String&s,unsigned n){return s.s.substr(0,n);}
 void indicatorText(unsigned x,unsigned y,unsigned w,unsigned h,const String&s,uint16_t c=65535,uint16_t bg=UI_CARD){assert(x+w<=480&&y+h<=320);command("xstr "+String(x)+","+String(y)+","+String(w)+","+String(h)+",0,"+String(c)+","+String(bg)+",1,1,1,\""+safeText(s,38)+"\"");}

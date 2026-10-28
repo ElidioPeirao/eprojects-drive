@@ -13,6 +13,7 @@
 #include "ObdReader.h"
 #include "Signals.h"
 #include "PanelUi.h"
+#include "ThemeUi.h"
 #include "DiagnosticLog.h"
 #include "NextionMaintenance.h"
 #include "RaceEngine.h"
@@ -118,6 +119,10 @@ String fleetInput="",fleetNumTitle="",fleetNumHelp="",fleetHint="";
 uint32_t fleetWatchMask();bool fleetHeader(String &,uint16_t &);bool handleFleet(const String &);
 void saveFleet();
 PanelExperience &currentExperience();
+const PanelExperience &visibleExperience();
+int themeSent=-1;
+unsigned themeIndex(){return visibleExperience().accent<4?visibleExperience().accent:0;}
+uint16_t themeAccent(){return experienceAccent(themeIndex());}
 void saveProfiles();void saveExperience();void pauseAlerts();
 void cloneExperience(unsigned,unsigned);void resetExperienceSlot(unsigned);
 void demoAlterAlerts();bool demoAlertsFreeze();
@@ -248,8 +253,10 @@ void navigate(const String &name,int id){
  if(target==15&&!updateAccess.active)target=18;
  if(target==2&&!pairing)target=0;
  if(target!=12&&target!=15)updateClear(&updateAccess);
+ unsigned nextTheme=styleEditing&&target>=30&&target<=32?styleDraft.accent:currentExperience().accent;
  uiRequest(&uiSession,target,millis());activePage=-1;renderFrame=false;touchGesture={};
  resetUi();dirty=true;
+ if(hmiV12){themeSent=nextTheme;wire("theme="+String(nextTheme));}
  wire("navid="+String(uiSession.token));wire("page "+String(UI_PAGES[target]));
 }
 void showPanel(){
@@ -269,13 +276,13 @@ void persistSelection(){
  selectionSaveAt=0;
  if(profilesDirty){saveProfiles();profilesDirty=false;}
 }
-void picture(unsigned x,unsigned y,unsigned id){if(id>=UI_RESOURCE_COUNT||x+ASSET_SIZE[id][0]>480||y+ASSET_SIZE[id][1]>320){frameAborted=true;return;}command("pic "+String(x)+","+String(y)+","+String(id));}
+void picture(unsigned x,unsigned y,unsigned id){if(id<THEME_BASE_COUNT)id=THEME_PICS[themeIndex()][id];if(id>=UI_RESOURCE_COUNT||x+ASSET_SIZE[id][0]>480||y+ASSET_SIZE[id][1]>320){frameAborted=true;return;}command("pic "+String(x)+","+String(y)+","+String(id));}
 void drawDecimal(unsigned x,unsigned y,const DigitSet &g){
  DecimalMark m=decimalMarkGeometry(g.dot,g.h);
  command("fill "+String(x)+","+String(y)+","+String(g.dot)+","+String(g.h)+","+String(UI_CARD));
- command("fill "+String(x+m.x)+","+String(y+m.y)+","+String(m.w)+","+String(m.h)+",65535");
- command("line "+String(x+m.x+m.w-1)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY)+",65535");
- command("line "+String(x+m.x+m.w-2)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY-1)+",65535");
+ command("fill "+String(x+m.x)+","+String(y+m.y)+","+String(m.w)+","+String(m.h)+","+String(themeAccent()));
+ command("line "+String(x+m.x+m.w-1)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY)+","+String(themeAccent()));
+ command("line "+String(x+m.x+m.w-2)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY-1)+","+String(themeAccent()));
 }
 void drawNumber(unsigned slot,const String &value){
  unsigned layout=activePage-3;
@@ -321,7 +328,7 @@ void renderPanel(){
  if(repair)panelRepairAt=millis();
  // Painel sem barras decorativas: foco no valor, nome e unidade.
  if(!navDrawn){
-  // Uma unica fonte visual por regiao: nomes/unidades/valores em bitmap.
+  // Uma unica fonte visual por regiao: nomes/unidades nativos, valores em sprites.
   // Ocultar todos os componentes vem antes de repintar qualquer cartao.
   for(unsigned slot=0;slot<count;++slot){
    command("vis tLabel"+String(slot)+",0");command("vis tUnit"+String(slot)+",0");command("vis tV"+String(slot)+",0");
@@ -335,12 +342,21 @@ void renderPanel(){
   unsigned index=ids[panelPage*6+slot];const SignalDef &s=SIGNALS[index];
   String label=String(index);
   if(label!=cardLabels[slot]){
-   const UiBox &box=LABEL_BOXES[activePage-3][slot];if(index<30)picture(box.x,box.y,LABEL_PICS[activePage-3][slot][index]);else indicatorText(box.x,box.y,box.w,box.h,SIGNALS[index].label,65535,UI_CARD);cardLabels[slot]=label;
+   const UiBox &box=LABEL_BOXES[activePage-3][slot];indicatorText(box.x,box.y,box.w,box.h,SHORT_LABELS[index],42260,UI_CARD);cardLabels[slot]=label;
   }
   if(label!=cardUnits[slot]){
    const UiBox &box=UNIT_BOXES[activePage-3][slot];
-   if(currentExperience().compact){command("fill "+String(box.x)+","+String(box.y)+","+String(box.w)+","+String(box.h)+","+String(UI_CARD));String name="tUnit"+String(slot);text(name.c_str(),SIGNALS[index].unit,16);command(name+".pco="+String(experienceAccent(currentExperience().accent)));command("vis "+name+",1");}
-   else picture(box.x,box.y,UNIT_PICS[activePage-3][slot][index<30?index:15]);
+   indicatorText(box.x,box.y,box.w,box.h,SIGNALS[index].unit,65535,UI_CARD);
+   if(!currentExperience().compact&&(index==2||index==3||index==4||index==8)){
+    unsigned x=box.x+box.w-15,y=box.y+(box.h-14)/2;
+    if(index==8){
+     command("draw "+String(x)+","+String(y+3)+","+String(x+11)+","+String(y+11)+","+String(themeAccent()));
+     command("fill "+String(x+12)+","+String(y+5)+",2,4,"+String(themeAccent()));
+    }else{
+     command("draw "+String(x+4)+","+String(y)+","+String(x+8)+","+String(y+9)+","+String(themeAccent()));
+     command("cirs "+String(x+6)+","+String(y+10)+",3,"+String(themeAccent()));
+    }
+   }
    cardUnits[slot]=label;
   }
   String value;bool numeric=false;
@@ -384,8 +400,8 @@ void renderIndicator(){
  if(!indicatorDrawn){
   unsigned count=activePage-2;
   for(unsigned i=0;i<count;++i){command("vis tV"+String(i)+",0");command("vis tLabel"+String(i)+",0");command("vis tUnit"+String(i)+",0");}
-  command("fill 12,44,456,226,"+String(UI_BG));command("draw 12,44,467,269,"+String(UI_ACCENT));
-  indicatorText(22,49,390,25,def.label,UI_ACCENT,UI_BG);indicatorText(432,49,28,25,"X",65535,UI_BG);
+  command("fill 12,44,456,226,"+String(UI_BG));command("draw 12,44,467,269,"+String(themeAccent()));
+  indicatorText(22,49,390,25,def.label,themeAccent(),UI_BG);indicatorText(432,49,28,25,"X",65535,UI_BG);
   command("line 20,77,459,77,"+String(UI_LINE));
   for(unsigned i=0;i<4;++i){
    command("fill "+String(x[i])+","+String(y[i])+",214,68,"+String(UI_CARD));
@@ -394,7 +410,7 @@ void renderIndicator(){
    indicatorShown[i]="\x01";
   }
   command("draw 20,235,137,264,"+String(UI_LINE));indicatorText(22,239,114,22,"Voltar");
-  indicatorText(146,239,188,22,demoActive?"MODO TESTE":"Sessao atual",demoActive?UI_ACCENT:38066,UI_BG);
+  indicatorText(146,239,188,22,demoActive?"MODO TESTE":"Sessao atual",demoActive?themeAccent():38066,UI_BG);
   indicatorResetShown="";indicatorDrawn=true;
  }
  String values[4];char buffer[32];
@@ -409,7 +425,7 @@ void renderIndicator(){
   UiBox box={(uint16_t)(x[i]+7),(uint16_t)(y[i]+23),200,42};indicatorNumber(box,values[i]);indicatorShown[i]=values[i];
  }
  String reset=indicatorResetUntil?"Confirmar":"Zerar";
- if(reset!=indicatorResetShown){command("fill 342,235,118,30,"+String(UI_ACCENT));indicatorText(344,239,114,22,reset,UI_BG,UI_ACCENT);indicatorResetShown=reset;}
+ if(reset!=indicatorResetShown){command("fill 342,235,118,30,"+String(themeAccent()));indicatorText(344,239,114,22,reset,UI_BG,themeAccent());indicatorResetShown=reset;}
  indicatorDrawAt=millis();
 }
 void indicatorTap(int x,int y){
@@ -695,7 +711,7 @@ void designArc(unsigned index){
 void renderConfigDesign(){
  if(cfgShownMode!=cfgMode){
   const char *names[2]={"tClassic","tBle"};unsigned xs[2]={244,12};
-  for(unsigned i=0;i<2;++i){bool on=cfgMode==(int)i;uint16_t fill=on?UI_ACCENT:UI_CARD;
+  for(unsigned i=0;i<2;++i){bool on=cfgMode==(int)i;uint16_t fill=on?themeAccent():UI_CARD;
    command("fill "+String(xs[i]+1)+",81,224,35,"+String(fill));
    command(String(names[i])+".bco="+String(fill));command(String(names[i])+".pco="+String(on?UI_BG:65535));
    text(names[i],i?"BLE":"Classico",16);
@@ -703,7 +719,7 @@ void renderConfigDesign(){
  }
  static const char *pins[3]={"1234","0000","123456"};
  if(cfgShownPin!=cfgPin){
-  for(unsigned i=0;i<3;++i){bool on=cfgPin==pins[i];unsigned x=22+i*148;uint16_t fill=on?UI_ACCENT:UI_CARD;
+  for(unsigned i=0;i<3;++i){bool on=cfgPin==pins[i];unsigned x=22+i*148;uint16_t fill=on?themeAccent():UI_CARD;
    command("fill "+String(x+1)+",158,136,31,"+String(fill));
    String name="tPin"+String(i);command(name+".bco="+String(fill));command(name+".pco="+String(on?UI_BG:65535));text(name.c_str(),pins[i],8);
   }cfgShownPin=cfgPin;
@@ -718,8 +734,8 @@ void renderConnectionDesign(){
  text("tConnect",dataSession()?"Painel":"Conectar",12);
  for(int row=0;row<4;++row){
   int index=offset+row;unsigned y=78+row*45;bool exists=index<deviceCount,chosen=exists&&selected==index;
-  command("draw 10,"+String(y)+",469,"+String(y+39)+","+String(chosen?UI_ACCENT:UI_LINE));
-  command("cirs 26,"+String(y+18)+",5,"+String(chosen?UI_ACCENT:UI_CARD));
+  command("draw 10,"+String(y)+",469,"+String(y+39)+","+String(chosen?themeAccent():UI_LINE));
+  command("cirs 26,"+String(y+18)+",5,"+String(chosen?themeAccent():UI_CARD));
   String n="tN"+String(row),m="tM"+String(row);
   text(n.c_str(),exists?devices[index].name:"---",32);
   String detail=exists?String(radioMode==LOW_ENERGY?"BLE":"SPP")+" / "+devices[index].rssi+" dBm":"";
@@ -739,7 +755,7 @@ void renderDtcDesign(){
   dtcText("tDesc1",description.substring(0,cut),1);
   dtcText("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",2);
   dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);
-  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,UI_ACCENT);dtcShown[4]="drawn";}return;
+  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,themeAccent());dtcShown[4]="drawn";}return;
  }
  const auto &g=dtcGroups[dtcTab];unsigned pages=max(1U,(g.count+2)/3);if(dtcPage>=pages)dtcPage=pages-1;
  dtcText("tStatus",dtcBusy?dtcStatus:dtcStatus.length()?dtcStatus:dtcStateLabel(g.state),0,38066);
@@ -747,11 +763,11 @@ void renderDtcDesign(){
  dtcText("tPager",String(dtcPage+1)+"/"+String(pages),2,38066);
  dtcText("tRun",dtcBusy?"Cancelar":"Ler falhas",3,UI_BG);
  if(dtcShown[4]=="\x01"){
-  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,88,29,"Apagar",UI_BG,UI_ACCENT);indicatorText(110,45,92,29,"KM",UI_BG,UI_ACCENT);dtcShown[4]="drawn";
+  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,88,29,"Apagar",UI_BG,themeAccent());indicatorText(110,45,92,29,"KM",UI_BG,themeAccent());dtcShown[4]="drawn";
  }
  if(dtcTabShown!=(int)dtcTab){
   static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
-  for(unsigned i=0;i<3;++i){unsigned x=12+i*154;uint16_t fill=i==dtcTab?UI_ACCENT:UI_CARD;
+  for(unsigned i=0;i<3;++i){unsigned x=12+i*154;uint16_t fill=i==dtcTab?themeAccent():UI_CARD;
    command("fill "+String(x+1)+",83,146,31,"+String(fill));
    String name="tTab"+String(i);command(name+".bco="+String(fill));command(name+".pco="+String(i==dtcTab?UI_BG:65535));text(name.c_str(),tabs[i],18);
   }dtcTabShown=dtcTab;
@@ -765,22 +781,22 @@ void renderDtcDesign(){
 void renderLoading(){
  if(bootReconnect.painted)return;
  command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
- indicatorText(20,35,440,42,"EPROJECTS DRIVE",UI_ACCENT,UI_BG);
+ indicatorText(20,35,440,42,"EPROJECTS DRIVE",themeAccent(),UI_BG);
  indicatorText(20,116,440,36,"Conectando ao seu OBD2...",65535,UI_BG);
  indicatorText(20,161,440,28,"Reconexao automatica",38066,UI_BG);
- command("fill 100,222,280,5,"+String(UI_ACCENT));bootReconnect.painted=1;
+ command("fill 100,222,280,5,"+String(themeAccent()));bootReconnect.painted=1;
 }
 void renderDtcModal(){
  if(dtcModalPainted)return;
  command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
- indicatorText(15,20,450,35,"APAGAR FALHAS",UI_ACCENT,UI_BG);
+ indicatorText(15,20,450,35,"APAGAR FALHAS",themeAccent(),UI_BG);
  indicatorText(15,67,450,26,"Ignicao ligada / motor desligado",65535,UI_BG);
  indicatorText(15,101,450,24,"Apaga DTCs e dados congelados.",65535,UI_BG);
  indicatorText(15,130,450,24,"Reinicia monitores de emissao.",64512,UI_BG);
  indicatorText(15,158,450,24,"Nao corrige a causa do defeito.",38066,UI_BG);
  indicatorText(15,184,450,24,"Permanentes dependem da propria ECU.",38066,UI_BG);
  indicatorText(20,220,210,44,"Cancelar",65535,UI_CARD);
- indicatorText(250,220,210,44,"Confirmar",UI_BG,UI_ACCENT);dtcModalPainted=true;
+ indicatorText(250,220,210,44,"Confirmar",UI_BG,themeAccent());dtcModalPainted=true;
 }
 void diagnosticTap(int x,int y){
  if(activePage!=13||!uiAction(&uiSession,uiSession.token))return;
@@ -944,11 +960,12 @@ void enqueue(JobType type,const Device *device) {
 }
 void render() {
  if(hmiV12&&!uiCanDraw(&uiSession))return;
- if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.0.14. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
+ if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.0. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
  if(!hmiV12&&activePage!=0&&activePage!=1&&activePage!=12&&activePage!=15){
-  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.0.14 pelo menu Atualizar.",56);
+  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.0 pelo menu Atualizar.",56);
   dirty=false;lastRender=millis();return;
  }
+ if(hmiV12&&themeSent!=(int)themeIndex()){navigate(UI_PAGES[activePage],activePage);return;}
  if(hmiV12&&activePage==0&&bootReconnect.active){renderLoading();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==13&&kilometerOpen){renderKilometers();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==14&&freezeOpen){renderFreeze();dirty=false;lastRender=millis();return;}
@@ -1011,9 +1028,9 @@ void render() {
 
 void handle(String line) {
  if(line.startsWith("HMI:")){
-  if(line=="HMI:1014:"+String(UI_SIGNATURE)){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
+  if(line=="HMI:1100:"+String(UI_SIGNATURE)){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
   hmiV12=false;uiSession.compatible=0;
-  if(line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
+  if(line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
   else if(line=="HMI:12"||line=="HMI:1010"){hmiV9=hmiV10=hmiLegacyDesign=true;}
   return;
  }
@@ -1421,7 +1438,7 @@ void processEvents() {
 void setup() {
   uiInit(&uiSession);activePage=-1;
   Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.0.20 / quilometragem e datas identificadas.");
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.1.0 / quilometragem e datas identificadas.");
   Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   preferences.begin("ep-bt",false);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.

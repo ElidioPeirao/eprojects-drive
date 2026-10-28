@@ -1,9 +1,0 @@
-# Arquivos de compilacao locais
-ferramentas/build/
-**/__pycache__/
-*.pyc
-testes/*.exe
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db

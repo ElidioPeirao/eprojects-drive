@@ -43,6 +43,7 @@ String kilometerShown[14],kilometerStatus="";void*jobs=(void*)1;bool accept=true
 int xQueueSend(void*,const Job*j,unsigned){if(!accept)return 0;sent=*j;++queued;return 1;}
 struct Obd{unsigned cancelled=0;void cancelDiagnostics(){++cancelled;}void prepareStart(){}void prepareDiagnostics(){}}obd;
 UiSession uiSession={};int activePage=13;std::vector<std::string>commands;unsigned bytes=0;
+uint16_t themeAccent(){return UI_ACCENT;}
 void command(const String&s){commands.push_back(s.s);bytes+=s.length()+3;}
 void indicatorText(unsigned x,unsigned y,unsigned w,unsigned h,const String&s,uint16_t c=65535,uint16_t bg=UI_CARD){assert(x+w<=480&&y+h<=320);command("xstr "+String(x)+","+String(y)+","+String(w)+","+String(h)+",0,"+String(c)+","+String(bg)+",1,1,1,\""+s.s.substr(0,38)+"\"");}
 void navigate(const String&,int page){activePage=page;kilometerOpen=false;}

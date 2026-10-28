@@ -59,7 +59,7 @@ void renderDrive(){
    driveText(n.c_str(),p.name[0]?String(p.name):"Espaco livre",1+row*3);
    n="tPM"+String(row);driveText(n.c_str(),p.name[0]?String(signalCount(p.mask))+" indicadores":"Salve um novo painel",2+row*3);
    n="tPF"+String(row);driveText(n.c_str(),i==activeProfile?"EM USO":i==profileSelected?"SELECIONADO":"",3+row*3);
-   unsigned y=80+row*47;command("draw 12,"+String(y)+",468,"+String(y+41)+","+String(i==profileSelected?UI_ACCENT:UI_LINE));
+   unsigned y=80+row*47;command("draw 12,"+String(y)+",468,"+String(y+41)+","+String(i==profileSelected?themeAccent():UI_LINE));
   }
   driveText("tProfileHint",profileHint.length()?profileHint:"Escolher indicadores",12);
  }else if(activePage==22){

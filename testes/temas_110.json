@@ -1,0 +1,10 @@
+{
+  "themes": 4,
+  "pages_per_theme": 40,
+  "action_handlers_preserved": 347,
+  "shift_lamps_preserved": true,
+  "panel_frames": 432,
+  "numeric_regions_pixel_exact": 1492,
+  "max_frame_bytes": 1260,
+  "result": "PASS"
+}

@@ -3,7 +3,7 @@
 enum {EXPERIENCE_SLOTS=PROFILE_MAX+1,EXPERIENCE_FREE=PROFILE_MAX};
 typedef struct {AlertRule alerts[ALERT_COUNT];uint16_t shiftRpm;uint8_t accent,day,night,nightMode,compact,order[SIGNAL_COUNT];uint8_t reserved[2];} PanelExperience;
 typedef struct {uint32_t magic,version;PanelExperience slots[EXPERIENCE_SLOTS];uint32_t checksum;} ExperienceStore;
-static uint16_t experienceAccent(unsigned index){static const uint16_t colors[]={64512,14047,2016,65535};return colors[index<4?index:0];}
+static uint16_t experienceAccent(unsigned index){static const uint16_t colors[]={64448,14047,2016,65535};return colors[index<4?index:0];}
 static void experienceAppearanceDefaults(PanelExperience *p){p->accent=0;p->day=100;p->night=30;p->nightMode=p->compact=0;p->shiftRpm=6000;for(unsigned i=0;i<SIGNAL_COUNT;++i)p->order[i]=i;}
 static void experienceDefaults(PanelExperience *p){memset(p,0,sizeof(*p));alertDefaults(p->alerts);experienceAppearanceDefaults(p);}
 static int experienceEntryValid(const PanelExperience *p){

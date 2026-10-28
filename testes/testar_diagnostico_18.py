@@ -66,6 +66,7 @@ unsigned dtcTab=0,dtcPage=0,dtcSelected=0;String dtcStatus="Concluido",dtcShown[
 BootReconnect bootReconnect={};UiSession uiSession={};
 const char*dtcStateLabel(unsigned){return "Consulta concluida";}String dtcDescription(unsigned){return "Defeito registrado";}
 std::vector<std::string>commands;
+uint16_t themeAccent(){return UI_ACCENT;}
 void command(const String&s){commands.push_back(s.s);}void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}
 String safeText(const String&v,unsigned n){return v.s.substr(0,n);}
 bool dirty=false,demoActive=false,linkUp=true,busy=false,kilometerOpen=false;void kilometerTap(int,int){}void startKilometers(){}unsigned autoStartAt=0,queued=0;

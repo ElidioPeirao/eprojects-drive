@@ -1,0 +1,26 @@
+[
+  {
+    "actual_cpp_frames": 14,
+    "pixel_exact": "PASS",
+    "lost_leading_zero_repaired": true,
+    "native_clock_hidden": true
+  },
+  {
+    "actual_cpp_frames": 14,
+    "pixel_exact": "PASS",
+    "lost_leading_zero_repaired": true,
+    "native_clock_hidden": true
+  },
+  {
+    "actual_cpp_frames": 14,
+    "pixel_exact": "PASS",
+    "lost_leading_zero_repaired": true,
+    "native_clock_hidden": true
+  },
+  {
+    "actual_cpp_frames": 14,
+    "pixel_exact": "PASS",
+    "lost_leading_zero_repaired": true,
+    "native_clock_hidden": true
+  }
+]

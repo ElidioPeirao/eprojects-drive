@@ -4,6 +4,7 @@ r=Path(__file__).resolve().parent.parent;t=r/'testes';s=(r/'firmware/NextionBlue
 def function(name):
  a=re.search(r'void '+name+r'\([^;{]*\)\s*\{',s).start();return s[a:s.index('\n}\n',a)+3]
 prefix=(t/'panel_actual_1_0_15.cpp').read_text(encoding='utf-8').split('void drawDecimal(')[0]
+prefix=re.sub(r'^static const char \*SHORT_LABELS.*$', '',prefix,flags=re.M)
 prefix='#include "../firmware/NextionBluetooth/CardReplacement.h"\n#include "../firmware/NextionBluetooth/HmiGesture.h"\n#include "../firmware/NextionBluetooth/IndicatorStats.h"\n'+prefix
 prefix=prefix.replace('struct Experience{bool compact=false;unsigned accent=0;}experience;','PanelExperience experience;')
 prefix=prefix.replace('Experience&currentExperience(){return experience;}uint16_t experienceAccent(unsigned){return UI_ACCENT;}','PanelExperience&currentExperience(){return experience;}')

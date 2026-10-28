@@ -1,5 +1,0 @@
-hb++
-if(hb==6)
-{
-tLog.txt="Sistema sem resposta"
-}

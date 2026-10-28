@@ -1,29 +1,42 @@
-# EPROJECTS DRIVE 1.0.20 - KM e datas identificadas
+# EPROJECTS DRIVE 1.1.0
 
-Firmware compilado para ESP32 classico, compativel com a IHM 1.0.14. Atualize SOMENTE o controlador: os arquivos HMI/TFT e o estilo atual foram preservados. Manual completo: output/pdf/Manual_EPROJECTS_DRIVE_1_0_20.pdf (31 paginas, indice clicavel).
+Nova interface para Nextion NX4832T035_011, 480 x 320. Atualize o controlador E a IHM: esta versão muda os recursos gráficos e seu contrato com o firmware.
 
-## Novidades
+## O que mudou
 
-- Diagnostico > KM: consulta os totais 01A6 e 22F4A6 (CAN), separando as distancias 0131 (desde limpeza) e 0121 (com MIL). Cada linha preserva ECU e servico de origem. Totais e parciais ficam em grupos distintos. Zero so aparece como valor recebido. Consulta cancelavel e com restauracao da leitura anterior; nao altera a quilometragem da ECU nem o odometro manual da agenda.
-- A consulta alcanca as ECUs que responderem a esses servicos pelo canal atual. NAO implementa varredura OEM universal de painel, ABS, airbag, cambio ou todos os modulos do carro. Quando nao houver resposta, informa a ausencia de dados pelos servicos consultados, sem concluir que o carro nao armazena o valor em outro protocolo.
-- Diferencas de leitura sao informacoes para conferencia, nao prova automatica de adulteracao. Dois servicos da mesma ECU nao equivalem a dois modulos independentes.
-- Freeze Frame passou a ter quatro paginas. A quarta mostra a origem das datas, Visto pelo DRIVE e KM do evento quando a ECU responder ao pedido Mode 02 A6 da falha/ECU corretas. Nunca usa o odometro atual como KM do evento.
-- Visto pelo DRIVE usa a data manual confirmada em Manutencao > Veiculo > Data atual. Associa a primeira observacao com data valida ao codigo/ECU na sessao, sem inventar uma data para o periodo em que o aparelho estava desligado. Confirme a data a cada partida; ela nao e um RTC independente.
-- A data/hora ORIGINAL da falha por decodificacoes OEM ainda NAO foi implementada. O protocolo generico da tela nao fornece esse campo universalmente; a interface identifica Sem dado generico. Visto pelo DRIVE nao deve ser interpretado como Ocorrido em.
-- DTCs, Freeze Frame, KM e observacoes de data continuam em RAM por sessao. Trocar/desligar a conexao ou entrar/sair do teste descarta essas copias; nao foi criado um arquivo permanente de laudos.
-- Modo Teste inclui quilometragens ilustrativas e registros de falha. Nao envia esses valores ao carro nem mistura as respostas reais com a simulacao.
+- Interface escura com cartões, ícones e menu principal de oito atalhos.
+- Quatro cores de destaque por perfil: laranja, azul, verde e branco. Botões, ícones decorativos e números acompanham a escolha em Ajustes > Aparência. As cores de aviso, conexão e luzes de troca mantêm seu significado.
+- Os seis tamanhos de painel continuam disponíveis, com até 12 indicadores em duas páginas. Toque para estatísticas; segure por 2 segundos para substituir o indicador.
+- Racing mantém Histórico, Rearmar, Zerar, Monitor e Sair. O cronômetro conserva o zero inicial e a vírgula.
+- Preservados: conexão automática, perfis, alertas, viagens, economia, manutenção, diagnóstico, Freeze Frame, consulta de KM, modo teste e atualização por senha.
+- As capacidades OBD são as da 1.0.20. A atualização visual não adiciona sensores que o carro não fornece. Pressão de óleo permanece sem implementação real genérica; a demonstração não comprova suporte do veículo.
 
-## Instalar
+## Instalação
 
-Extraia TODO o pacote. Execute GRAVAR_UNIDADE.cmd COM7 com a porta real do aparelho; o utilitario depende do Arduino CLI configurado neste ambiente. Alternativa: abra firmware/NextionBluetooth/NextionBluetooth.ino no Arduino IDE mantendo TODOS os .h e .cpp juntos. ESP32 Dev Module classico, core Espressif 3.3.2, Huge APP (3MB No OTA). Binarios em instalacao/principal.
-Nao apague toda a flash nem use merged.bin em unidades existentes para preservar perfis/historicos. Nao e necessario reenviar a IHM 1.0.14. LIBERAR_ENVIO aceita o numero atual da COM; mantenha Monitor Serial fechado durante upload.
+1. Extraia TODO o ZIP. Não abra o .ino diretamente de dentro do arquivo compactado.
+2. Feche Monitor Serial e qualquer Upload aberto. Confira a COM atual.
+3. Grave o firmware 1.1.0 com GRAVAR_UNIDADE.cmd (informe a COM) ou pelo Arduino IDE: ESP32 Dev Module clássico, Espressif 3.3.2, Huge APP (3MB No OTA). Mantenha todos os .h e .cpp na pasta NextionBluetooth.
+4. Na tela antiga, Ajustes > Atualizar continua acessível. Se a tela não responder, execute LIBERAR_ENVIO.cmd e informe a COM e sua senha. Não foi criado acesso sem senha.
+5. Abra ihm/EPROJECTS_DRIVE_1_1_0.HMI no Nextion Editor. Compile e envie pela mesma COM, a 115200, com a ponte autorizada. Feche o Monitor Serial. Mantenha a alimentação durante todo o envio.
+6. Ao terminar, confirme a atualização na tela. Confira 1.1.0 na Central do Sistema e teste os quatro temas em Aparência.
 
-## Preservado
+Não apague toda a flash: perfis, configurações e históricos usam os formatos anteriores. O pacote não solicita instalação nem apaga dados automaticamente. O utilitário GRAVAR_UNIDADE depende do Arduino CLI já configurado neste computador; em outro computador, use o Arduino IDE configurado.
 
-Painel adaptativo, perfis, estatisticas, troca por toque longo, Racing e shift lights, leituras, recuo de sensores sem dados, Freeze Frame, limpeza geral confirmada, alertas, aparencia, viagens, economia, manutencao, central e monitor. Pressao de oleo real permanece dependente de PID OEM ainda nao implementado; catalogo/modo teste nao significam suporte real. Limpeza individual de DTC, Wi-Fi/OTA e cartao externo nao foram adicionados.
+## Verificação
 
-## Validacao
+Firmware compilado: 1.313.259 bytes de programa (41% da partição de 3 MB), 69.448 bytes de variáveis globais (21%). Isso não mede o pico de memória dinâmica durante uso.
 
-20 programas C aprovados. Leitores reais e UIs de KM/Freeze Frame executados em C++ com transporte simulado, incluindo CAN 11/29 e legado, fontes/zeros/decimais, respostas ausentes, cancelamento, timeout, estado anterior e isolamento de simulacao. Fonte, unidade e classificacao total/parcial verificadas. Datas sao confirmadas por ECU/codigo/sessao; nao retroagem ao evento. Regressao de painel, popup, perfis e substituicao repetida. Manual renderizado e revisado; 31 paginas com limites de texto e indice/links verificados. Hashes e correspondencia dos fontes compilados conferidos.
+20 testes de regressão em C; testes de leitores e telas de DTC, Freeze Frame e KM; troca de cartões/perfis e estatísticas. Quatro temas: 432 quadros de painel, 1.492 regiões numéricas comparadas pixel a pixel e 56 quadros de cronômetro. Contrato de 347 manipuladores de eventos preservado. 341 áreas de toque verificadas sem sobreposição entre botões.
 
-Nenhum upload nem teste no veiculo foi feito nesta entrega. Compatibilidade fisica e desempenho especifico em cada carro/adaptador permanecem pendentes. Nao ha garantia de ausencia de bugs ou de leitura de todos os modulos.
+A compilação oficial da IHM e os hashes dos arquivos estão registrados no MANIFESTO.json. Teste físico desta versão no aparelho e no veículo ainda pendente. Não há garantia de ausência absoluta de bugs.
+
+## Arquivos
+
+- firmware/NextionBluetooth: código-fonte completo.
+- instalacao/principal: binários do controlador.
+- ihm: projeto da IHM; o TFT compilado será incluído ao concluir a compilação oficial.
+- assets/tema0 a tema3: prévias renderizadas do projeto, com valores ilustrativos.
+- output/pdf/Guia_DRIVE_1_1_0.pdf: guia visual de instalação e personalização.
+- testes e MANIFESTO.json: evidências e integridade da entrega.
+
+O manual funcional 1.0.20 é mantido como referência, com imagens do estilo anterior. Use este guia para as novidades visuais e a instalação 1.1.0.

@@ -62,12 +62,14 @@ uint32_t clockMs=100,panelRepairAt=0,pidKnown=ALL_SIGNAL_MASK,pidAvailable=ALL_S
 uint32_t millis(){return clockMs;}
 String cardValues[6],cardLabels[6],cardUnits[6];
 struct SensorValue{int32_t value=0;bool valid=true;}readings[SIGNAL_COUNT];
+static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 struct Experience{bool compact=false;}experience;
 Experience&currentExperience(){return experience;}uint16_t experienceAccent(unsigned){return UI_ACCENT;}
 // Replica apenas a forma da configuracao; os algoritmos renderizados sao extraidos do .ino.
 struct Config{bool compact=false;unsigned accent=0;}config;
 unsigned selectedList(unsigned*out){unsigned ids[]={0,7,2,1,13,8};for(unsigned i=0;i<amount;++i)out[i]=ids[i];return amount;}
 std::vector<std::string> commands;unsigned bytes=0;
+uint16_t themeAccent(){return UI_ACCENT;}
 void command(const String&s){commands.push_back(s.s);bytes+=s.length()+3;}
 void picture(unsigned x,unsigned y,unsigned id){assert(id<UI_RESOURCE_COUNT);assert(x+ASSET_SIZE[id][0]<=480&&y+ASSET_SIZE[id][1]<=320);command(String("pic ")+String(x)+","+String(y)+","+String(id));}
 void text(const char*n,const String&s,unsigned){command(String(n)+".txt=\""+s+"\"");}

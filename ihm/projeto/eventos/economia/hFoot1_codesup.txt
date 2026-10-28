@@ -1,4 +1,0 @@
-prints "@DO:",0
-prints tAck.txt,0
-prints ":FLEET:FOOT:1",0
-printh 0A

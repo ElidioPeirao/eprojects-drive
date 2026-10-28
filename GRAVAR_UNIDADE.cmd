@@ -1,8 +1,9 @@
 @echo off
 setlocal
-set "DRIVE_PORT=COM6"
+set "DRIVE_PORT=%~1"
+if "%~1"=="" set /p "DRIVE_PORT=Informe a porta atual (exemplo COM7): "
 if not "%~1"=="" set "DRIVE_PORT=%~1"
-echo EPROJECTS DRIVE 1.0.20
+echo EPROJECTS DRIVE 1.1.0
 echo Feche Upload e Monitor Serial antes de continuar.
 echo Porta: %DRIVE_PORT%
 pause
@@ -10,6 +11,6 @@ pause
 if errorlevel 1 (
  echo Falha na gravacao. Consulte a mensagem acima.
 ) else (
- echo Firmware 1.0.20 enviado. Mantenha a IHM 1.0.14 ja instalada; nao precisa reenviar o display.
+ echo Firmware 1.1.0 enviado. Atualize tambem a IHM para 1.1.0 conforme o LEIA-ME_1_1_0.md.
 )
 pause

@@ -193,7 +193,7 @@ bool handleExperience(const String &line){
   if(line=="STYLE:ORDER"){orderPage=0;unsigned ids[SIGNAL_COUNT];unsigned n=experienceList(&styleDraft,selectedSignals,ids);orderSelected=n?ids[0]:-1;navigate("ordem",32);return true;}
   if(line=="STYLE:SAVE"){if(experienceEntryValid(&styleDraft)){currentExperience()=styleDraft;saveExperience();styleEditing=false;styleAppliedBrightness=-1;shiftShown=-1;shiftLevelShown=0;navigate("ajustes",18);}return true;}
   if(activePage==30){
-   if(line=="STYLE:COLOR")styleDraft.accent=(styleDraft.accent+1)%4;
+   if(line=="STYLE:COLOR"){styleDraft.accent=(styleDraft.accent+1)%4;navigate("aparencia",30);return true;}
    else if(line=="STYLE:MODE")styleDraft.nightMode=!styleDraft.nightMode;
    else if(line=="STYLE:DENSITY")styleDraft.compact=!styleDraft.compact;
    else if(line=="STYLE:DAY:+")styleDraft.day=min(100,(int)styleDraft.day+10);

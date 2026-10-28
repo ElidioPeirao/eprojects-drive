@@ -1,4 +1,0 @@
-prints "@DO:",0
-prints tAck.txt,0
-prints ":PROFILE:SPACE",0
-printh 0A

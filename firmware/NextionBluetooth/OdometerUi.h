@@ -28,7 +28,7 @@ void renderKilometers(){
  if(!kilometerOpen||activePage!=13)return;
  if(!kilometerPainted){
   command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
-  indicatorText(12,5,456,30,"QUILOMETRAGEM / CONSULTA",UI_ACCENT,UI_BG);
+  indicatorText(12,5,456,30,"QUILOMETRAGEM / CONSULTA",themeAccent(),UI_BG);
   indicatorText(12,278,456,24,"Outros modulos OEM nao consultados.",38066,UI_BG);kilometerPainted=true;
  }
  kilometerText(0,12,35,456,24,kilometerPartial?"DISTANCIAS PARCIAIS / NAO E ODOMETRO":"ODOMETROS TOTAIS / POR ORIGEM",38066);
@@ -47,7 +47,7 @@ void renderKilometers(){
  kilometerText(10,12,220,105,44,kilometerBusy?"Cancelar":"Consultar",65535,UI_CARD);
  kilometerText(11,129,220,105,44,"Voltar",65535,UI_CARD);
  kilometerText(12,246,220,105,44,kilometerPartial?"Totais":"Parciais",65535,UI_CARD);
- kilometerText(13,363,220,105,44,String(kilometerPage+1)+"/"+String(pages)+" >",UI_BG,UI_ACCENT);
+ kilometerText(13,363,220,105,44,String(kilometerPage+1)+"/"+String(pages)+" >",UI_BG,themeAccent());
 }
 void kilometerTap(int x,int y){
  if(!kilometerOpen||activePage!=13||!uiAction(&uiSession,uiSession.token)||y<220||y>=264)return;

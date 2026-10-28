@@ -1,5 +1,0 @@
-hb++
-if(hb==6)
-{
-tStatus.txt="Sistema sem resposta"
-}

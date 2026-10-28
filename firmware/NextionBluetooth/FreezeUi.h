@@ -34,7 +34,7 @@ void renderFreeze(){
  if(!freezeOpen||activePage!=14)return;
  if(!freezePainted){
   command("tsw 255,0");command("vis 255,0");command("fill 0,0,480,320,"+String(UI_BG));
-  indicatorText(12,5,456,30,"FREEZE FRAME / DADOS GRAVADOS",UI_ACCENT,UI_BG);
+  indicatorText(12,5,456,30,"FREEZE FRAME / DADOS GRAVADOS",themeAccent(),UI_BG);
 
   freezePainted=true;
  }
@@ -56,7 +56,7 @@ void renderFreeze(){
  }
  freezeText(11,12,220,140,44,freezeBusy?"Cancelar":freezePage?"Anterior":"Consultar",65535,UI_CARD);
  freezeText(12,164,220,140,44,"Voltar",65535,UI_CARD);
- freezeText(13,316,220,152,44,String(freezePage+1)+"/4 Proximos",UI_BG,UI_ACCENT);
+ freezeText(13,316,220,152,44,String(freezePage+1)+"/4 Proximos",UI_BG,themeAccent());
 }
 void freezeTap(int x,int y){
  if(activePage!=14||!uiAction(&uiSession,uiSession.token))return;

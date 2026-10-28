@@ -1,1 +1,0 @@
-PASS: funcoes reais clearFaults/timedRead; motor ligado, movimento, desconhecido, ACK, negativo, timeout sem repetir 04, cancelamento, retomada, contagem CAN fora do Racing, varias ECUs, recuo de clone e legado.
