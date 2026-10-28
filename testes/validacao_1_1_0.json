@@ -11,6 +11,6 @@
   "value_cases": 2562,
   "navigation": "controller + token + READY + physical page",
   "simulation": "marked / transport stopped / real stores preserved",
-  "HMI_compile": "PENDING",
+  "HMI_compile": "COMPILED",
   "hardware_test": "PENDING"
 }

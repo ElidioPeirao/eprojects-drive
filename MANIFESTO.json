@@ -2,7 +2,7 @@
   "version": "1.1.0",
   "ui_version": "1.1.0",
   "firmware_compiled": true,
-  "tft_compiled": false,
+  "tft_compiled": true,
   "installed": false,
   "hardware_validated": false,
   "firmware_program_bytes": 1313259,
@@ -27,7 +27,7 @@
     "value_cases": 2562,
     "navigation": "controller + token + READY + physical page",
     "simulation": "marked / transport stopped / real stores preserved",
-    "HMI_compile": "PENDING",
+    "HMI_compile": "COMPILED",
     "hardware_test": "PENDING"
   },
   "themes_tests": {
@@ -155,6 +155,15 @@
     "Suporte OBD preservado da 1.0.20; nao ha novos sensores implementados nesta entrega.",
     "Avisos/conexao/luzes de troca preservam cores semanticas."
   ],
+  "nextion_compile": {
+    "evidence": "User screenshot: Compile Successful! 0 Errors, 1 Warnings; exact matching output file found in Editor work directory",
+    "errors": 0,
+    "warnings": 1,
+    "warning": "numero.tNumClear overlaps hNumClear (visible text and intentional touch area, not two touch targets)",
+    "bytes": 15928792,
+    "sha256": "bc8079fc0380cea0212bccb4d12060f19f677e205326f2895ee169f25bd6bbe7",
+    "source_path": "C:\\Users\\Elidi\\AppData\\Roaming\\Nextion Editor\\work\\a-20261027224415108\\output\\EPROJECTS_DRIVE_1_1_0.tft"
+  },
   "compiled_files": [
     {
       "file": "instalacao/principal/NextionBluetooth.ino.bin",
@@ -170,6 +179,11 @@
       "file": "instalacao/principal/NextionBluetooth.ino.partitions.bin",
       "bytes": 3072,
       "sha256": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
+    },
+    {
+      "file": "ihm/EPROJECTS_DRIVE_1_1_0.tft",
+      "bytes": 15928792,
+      "sha256": "bc8079fc0380cea0212bccb4d12060f19f677e205326f2895ee169f25bd6bbe7"
     }
   ],
   "source_sha256": {

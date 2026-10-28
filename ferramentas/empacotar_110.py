@@ -9,6 +9,7 @@ if args.tft:
 complete=tft.exists()
 manifest={'version':'1.1.0','ui_version':'1.1.0','firmware_compiled':True,'tft_compiled':complete,'installed':False,'hardware_validated':False,'firmware_program_bytes':1313259,'global_variables_bytes':69448,'partition':'huge_app 3MB no OTA','themes':['laranja','azul','verde','branco'],'ui':json.loads((r/'testes/validacao_1_1_0.json').read_text()),'themes_tests':json.loads((r/'testes/temas_110.json').read_text()),'racing_tests':json.loads((r/'testes/racing_110.json').read_text()),'regressions':json.loads((r/'testes/resumo_testes_1_0_15.json').read_text()),'source_build_match':json.loads((r/'testes/fontes_compiladas_110.json').read_text()),'limitations':['Validacao fisica no aparelho/veiculo pendente.','Suporte OBD preservado da 1.0.20; nao ha novos sensores implementados nesta entrega.','Avisos/conexao/luzes de troca preservam cores semanticas.']}
 manifest['ui']['HMI_compile']='COMPILED' if complete else 'PENDING'
+manifest['nextion_compile']=json.loads((r/'testes/compilacao_nextion_110.json').read_text(encoding='utf-8')) if complete else None
 manifest['compiled_files']=[]
 for p in sorted((r/'instalacao/principal').glob('*.bin'))+([tft] if complete else []):
  manifest['compiled_files'].append({'file':p.relative_to(r).as_posix(),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
