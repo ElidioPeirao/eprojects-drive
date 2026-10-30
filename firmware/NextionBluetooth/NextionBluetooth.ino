@@ -15,6 +15,7 @@
 #include "PanelUi.h"
 #include "ThemeUi.h"
 #include "DiagnosticLog.h"
+#include "PcTelemetry.h"
 #include "NextionMaintenance.h"
 #include "RaceEngine.h"
 #include "ShiftLights.h"
@@ -64,7 +65,7 @@ void enqueue(JobType type,const Device *device=nullptr);
 String statusText = "Inicializando sistema...", peerName = "Nenhum dispositivo conectado";
 uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
 CommandParser parser;
-UiSession uiSession={};HmiControl hmiControl={};
+String pcUiObserved="";UiSession uiSession={};HmiControl hmiControl={};
 bool renderFrame=false,frameAborted=false;unsigned frameBytes=0;
 int settingsReturn=0;uint32_t lastNavRetry=0;
 std::atomic<bool> demoRequested{false},demoActive{false},radioQuiescent{false};
@@ -960,9 +961,9 @@ void enqueue(JobType type,const Device *device) {
 }
 void render() {
  if(hmiV12&&!uiCanDraw(&uiSession))return;
- if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.0. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
+ if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.3. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
  if(!hmiV12&&activePage!=0&&activePage!=1&&activePage!=12&&activePage!=15){
-  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.0 pelo menu Atualizar.",56);
+  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.3 pelo menu Atualizar.",56);
   dirty=false;lastRender=millis();return;
  }
  if(hmiV12&&themeSent!=(int)themeIndex()){navigate(UI_PAGES[activePage],activePage);return;}
@@ -1027,10 +1028,10 @@ void render() {
 }
 
 void handle(String line) {
- if(line.startsWith("HMI:")){
-  if(line=="HMI:1100:"+String(UI_SIGNATURE)){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
+ if(line.startsWith("HMI:")){int end=line.indexOf(':',4);String version=line.substring(4,end>4?end:line.length());unsigned code=version.toInt();if(code>=1000&&code<10000)pcUiObserved=String(code/1000)+"."+String((code/100)%10)+"."+String(code%100);else pcUiObserved=version;
+  if(line=="HMI:1103:"+String(UI_SIGNATURE)){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
   hmiV12=false;uiSession.compatible=0;
-  if(line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
+  if(line.startsWith("HMI:1100:")||line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
   else if(line=="HMI:12"||line=="HMI:1010"){hmiV9=hmiV10=hmiLegacyDesign=true;}
   return;
  }
@@ -1313,6 +1314,8 @@ void handle(String line) {
   }
 }
 
+#include "PcService.h"
+
 void processEvents() {
   Event e;
   while(xQueueReceive(events,&e,0)==pdTRUE) {
@@ -1372,6 +1375,7 @@ void processEvents() {
         indicatorSample(&realIndicators[index],(int32_t)e.number,e.valid);
         readings[index].value=(int32_t)e.number;readings[index].valid=e.valid;
         if(e.valid)readings[index].at=e.at?e.at:millis();
+        pcSample(index,(int32_t)e.number,e.valid,e.at?e.at:millis());
         if(index==1){
          uint32_t at=e.at?e.at:millis();
          if(e.valid){if(lastSpeedEventAt)speedPeriod=at-lastSpeedEventAt;lastSpeedEventAt=at;}
@@ -1437,8 +1441,8 @@ void processEvents() {
 }
 void setup() {
   uiInit(&uiSession);activePage=-1;
-  Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.1.0 / quilometragem e datas identificadas.");
+  Serial.setRxBufferSize(16384);Serial.setTxBufferSize(4096);Serial.begin(115200);
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE " PRODUCT_VERSION " / DRIVE Studio USB.");
   Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   preferences.begin("ep-bt",false);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
@@ -1466,7 +1470,7 @@ void setup() {
   xTaskCreatePinnedToCore(radioWorker,"bluetooth",8192,nullptr,1,nullptr,0);
 }
 void loop() {
-  NxMaintenance::console(preferences,Hmi);
+  NxMaintenance::console(preferences,Hmi,pcCommand);
   if(!jobs || !events)return;
   while(Hmi.available()){
    uint8_t c=Hmi.read();int direction=0,physical=-1;
@@ -1539,5 +1543,6 @@ void loop() {
   }
   if(millis()-lastHeartbeat>=2000) {command("hb=0");lastHeartbeat=millis();}
   if(restartAt && static_cast<int32_t>(millis()-restartAt)>=0)ESP.restart();
+  pcTick();
   delay(2);
 }

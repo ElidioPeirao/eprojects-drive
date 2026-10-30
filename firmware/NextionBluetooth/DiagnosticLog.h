@@ -7,6 +7,7 @@ class DiagnosticLog {
   void write(const char *tag,const char *message);
   void format(const char *tag,const char *fmt,...);
   void clear();
+  bool nextAfter(uint32_t after,char out[WIDTH],uint32_t &seq,uint32_t &lost);
   uint32_t revision();
   void snapshot(uint32_t requestedEnd,char out[ROWS][WIDTH],uint32_t &actualEnd,uint32_t &oldest,uint32_t &newest);
  private:
