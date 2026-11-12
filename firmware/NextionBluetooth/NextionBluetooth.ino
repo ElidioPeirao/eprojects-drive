@@ -6,6 +6,8 @@
 #include <BLESecurity.h>
 #include <Preferences.h>
 #include <atomic>
+#include <esp_heap_caps.h>
+#include <esp_system.h>
 #include "Config.h"
 #include "ConnectionFlow.h"
 #include "Protocol.h"
@@ -15,10 +17,13 @@
 #include "PanelUi.h"
 #include "ThemeUi.h"
 #include "DiagnosticLog.h"
+#include "PcTelemetry.h"
 #include "NextionMaintenance.h"
 #include "RaceEngine.h"
 #include "ShiftLights.h"
 #include "Product.h"
+#include "SdUpdateEntry.h"
+#include "SerialMemory.h"
 #include "PanelProfiles.h"
 #include "TripHistory.h"
 #include "HmiGesture.h"
@@ -51,6 +56,8 @@ std::atomic<int> pairReply(-1);
 std::atomic<uint32_t> pinNumber(1234);
 RadioMode radioMode = CLASSIC;
 bool useSSP = false, radioOK = false;
+std::atomic<bool> radioBootDone{false};bool recorderBootStarted=false;
+void bootMemory(const char *stage){Serial.printf("BOOT %s: heap=%lu largest=%lu min=%lu\n",stage,(unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT),(unsigned long)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT),(unsigned long)ESP.getMinFreeHeap());}
 char pinCode[7] = "1234";
 Device devices[MAX_DEVICES] = {};
 int deviceCount = 0, offset = 0, selected = -1, activePage = 0;
@@ -64,7 +71,7 @@ void enqueue(JobType type,const Device *device=nullptr);
 String statusText = "Inicializando sistema...", peerName = "Nenhum dispositivo conectado";
 uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
 CommandParser parser;
-UiSession uiSession={};HmiControl hmiControl={};
+String pcUiObserved="";UiSession uiSession={};HmiControl hmiControl={};
 bool renderFrame=false,frameAborted=false;unsigned frameBytes=0;
 int settingsReturn=0;uint32_t lastNavRetry=0;
 std::atomic<bool> demoRequested{false},demoActive{false},radioQuiescent{false};
@@ -181,7 +188,7 @@ bool initializeRadio() {
     SerialBT.onConfirmRequest([](uint32_t n){requestPair(n);});
     SerialBT.onKeyRequest([](){SerialBT.respondPasskey(pinNumber.load());});
     SerialBT.onAuthComplete([](bool ok){post(EV_STATUS,ok ? "Pareamento classico concluido" : "PIN ou pareamento recusado");});
-    if(!SerialBT.begin(LOCAL_BT_NAME,true,false)) return false;
+    if(!SerialBT.begin(LOCAL_BT_NAME,true,true)) return false;
     if(!useSSP) SerialBT.setPin(pinCode,strlen(pinCode));
   } else {
     BLEDevice::init(LOCAL_BT_NAME);
@@ -202,6 +209,9 @@ unsigned panelPage=0,selectorPage=0;
 struct SensorValue {int32_t value=0;uint32_t at=0;bool valid=false;};
 SensorValue readings[SIGNAL_COUNT];
 IndicatorStats realIndicators[SIGNAL_COUNT]={},demoIndicators[SIGNAL_COUNT]={};
+extern bool recordingUiOpen;
+bool recordingTouchPage();bool recordingTap(int,int);bool recorderCommand(const String&);bool recorderPcSend();
+void recordingRender();void recordingRenderHeader();bool recordingNeedsFrame();bool recordingSwipe(int);
 bool indicatorOpen=false,indicatorDrawn=false;unsigned indicatorId=0;
 uint32_t indicatorDrawAt=0,indicatorRepairAt=0,indicatorResetUntil=0;
 String indicatorShown[4],indicatorResetShown="";
@@ -223,6 +233,8 @@ void showPanel();
 static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 bool panelVisible(){return activePage>=3&&activePage<=8;}
 void resetUi(){
+ // Recorder overlay is closed by navigation; persisted recordings continue.
+
  resetKilometerPaint();resetFreezePaint();
  bootReconnect.painted=0;dtcModalPainted=false;dtcTabShown=-1;for(auto &v:dtcShown)v="\x01";
  experienceChrome=previewDecorated=false;bannerShown="";for(auto &v:experienceShown)v="\x01";for(auto &v:experienceColors)v=0;
@@ -240,7 +252,7 @@ unsigned selectedList(unsigned *out){
 void navigate(const String &name,int id){
  if(kilometerOpen){if(kilometerBusy)obd.cancelDiagnostics();kilometerOpen=false;}
  if(freezeOpen){if(freezeBusy)obd.cancelDiagnostics();freezeOpen=false;}
- indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
+ recordingUiOpen=false;indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
  int target=uiRoute(id,dataSession());
  if(target!=9)replacementMode=false;
  if(panelConnectionRedirect(target,dataSession(),connectionExplicit)){showPanel();return;}
@@ -818,6 +830,7 @@ void diagnosticTap(int x,int y){
 #include "ExperienceUi.h"
 #include "FleetUi.h"
 #include "DemoMode.h"
+#include "RecorderUi.h"
 
 void openReplacement(int x,int y){
  if(!panelVisible()||indicatorOpen||replacementMode||!dataSession())return;
@@ -832,8 +845,10 @@ void openReplacement(int x,int y){
 }
 
 void radioWorker(void *) {
+  bootMemory("antes do radio");
   obd.begin(events);
   radioOK=initializeRadio();
+  bootMemory(radioOK?"radio pronto":"radio falhou");if(!radioOK)radioBootDone=true;
   post(EV_STATUS,radioOK ? "Pronto. Toque BUSCAR para listar aparelhos." : "Falha ao iniciar o radio Bluetooth");
   if(!radioOK)post(CONNECT_FAILED,"Radio indisponivel");
   if(radioOK){Job first={};first.type=SCAN;
@@ -847,7 +862,7 @@ void radioWorker(void *) {
     preferences.putBool("resume_bt",false);
    }
    busy=true;xQueueSend(jobs,&first,0);}
-  bool wasConnected=false;bool firstJob=true;
+  bool wasConnected=false;bool firstJob=true;Device recoveryPeer={};
   for(;;) {
     if(demoActive||demoRequested){
      autoStartAt=0;obd.requestStop();
@@ -858,7 +873,7 @@ void radioWorker(void *) {
      wasConnected=false;Job discarded;while(xQueueReceive(jobs,&discarded,0)==pdTRUE){}
      disconnectRequested=false;busy=false;pairing=false;
      bool stillConnected=radioOK&&(radioMode==CLASSIC?SerialBT.connected(0):bleClient&&bleClient->isConnected());
-     radioQuiescent=!stillConnected;
+     radioQuiescent=!stillConnected;radioBootDone=true;
      vTaskDelay(pdMS_TO_TICKS(10));continue;
     }
     radioQuiescent=false;
@@ -867,14 +882,16 @@ void radioWorker(void *) {
       if(!radioOK) {post(EV_STATUS,"Radio indisponivel; reinicie o sistema");busy=false;continue;}
       if(job.type==SCAN) {
         bool connected=radioMode==CLASSIC ? SerialBT.connected(0) : bleClient->isConnected();
-        if(connected) {post(EV_STATUS,"Desconecte antes de iniciar nova busca");busy=false;continue;}
+        if(connected) {post(EV_STATUS,"Desconecte antes de iniciar nova busca");busy=false;radioBootDone=true;continue;}
         post(EV_STATUS,"Buscando aparelhos por 10 segundos...");
         if(radioMode==CLASSIC) {
           // Reinicia SPP apos uma conexao: evita o cache de descoberta da biblioteca.
-          SerialBT.end(); vTaskDelay(pdMS_TO_TICKS(150));
-          if(useSSP) SerialBT.enableSSP(true,true); else SerialBT.disableSSP();
-          radioOK=SerialBT.begin(LOCAL_BT_NAME,true,false);
-          if(!useSSP) SerialBT.setPin(pinCode,strlen(pinCode));
+          if(!firstJob){
+           SerialBT.end(); vTaskDelay(pdMS_TO_TICKS(150));
+           if(useSSP) SerialBT.enableSSP(true,true); else SerialBT.disableSSP();
+           radioOK=SerialBT.begin(LOCAL_BT_NAME,true,true);
+           if(!useSSP) SerialBT.setPin(pinCode,strlen(pinCode));
+          }
           SerialBT.discoverClear();
           bool ok=radioOK && SerialBT.discoverAsync([](BTAdvertisedDevice *d){
             Device result={};
@@ -893,7 +910,9 @@ void radioWorker(void *) {
         }
         post(SCAN_END,cancelJob ? "Busca cancelada" : "Busca concluida. Selecione um aparelho.");
       } else if(job.type==CONNECT) {
-        if(job.automatic&&cancelJob.load()){post(CONNECT_FAILED,"Reconexao automatica expirou. Toque BUSCAR.");busy=false;firstJob=false;continue;}
+        if(job.automatic&&cancelJob.load()){post(CONNECT_FAILED,"Reconexao automatica expirou. Toque BUSCAR.");busy=false;firstJob=false;radioBootDone=true;continue;}
+        recoveryPeer=job.device;obd.selectPeer(job.device.mac);
+        bootMemory("antes conectar");
         post(EV_STATUS,"Conectando... aguarde o pareamento.");
         bool ok=false;
         if(radioMode==CLASSIC) {
@@ -902,7 +921,8 @@ void radioWorker(void *) {
         } else {
           ok=bleClient->connect(BLEAddress(String(job.device.mac)),job.device.addrType,job.automatic?5000:CONNECT_TIMEOUT_MS);
         }
-        if(cancelJob.load() && ok) {
+        bootMemory(ok?"conexao pronta":"conexao falhou");
+        if((cancelJob.load()||disconnectRequested.load()||demoActive.load()||demoRequested.load()) && ok) {
           if(radioMode==CLASSIC) SerialBT.disconnect(); else bleClient->disconnect();
           ok=false;
         }
@@ -932,7 +952,7 @@ void radioWorker(void *) {
       } else if(job.type==STOP_OBD) {
         obd.stop();
       }
-      firstJob=false;busy=false;
+      firstJob=false;busy=false;radioBootDone=true;
     }
     bool now=radioOK && (radioMode==CLASSIC ? SerialBT.connected(0) : bleClient->isConnected());
     if(wasConnected && !now) {obd.linkDown();post(LINK_DOWN,"Conexao perdida ou encerrada");}
@@ -948,11 +968,27 @@ void radioWorker(void *) {
       autoStartAt=0;busy=true;obd.prepareStart();obd.start();busy=false;
     }
     obd.tick();
+    if(obd.takeReconnectRequest()&&!busy.load()&&!disconnectRequested.load()&&!cancelJob.load()&&!demoActive.load()&&!demoRequested.load()){
+      bool idle=false;if(!busy.compare_exchange_strong(idle,true))continue;
+      autoStartAt=0;
+      if(recoveryPeer.mac[0]){
+        // One retry only: the failed batch stays disabled for this peer. A
+        // subsequent single-PID failure stops normally without another retry.
+        diagnosticLog.write("PERF","Reconexao unica: lote bloqueado para este adaptador.");
+        if(radioMode==CLASSIC)SerialBT.disconnect();else if(bleClient)bleClient->disconnect();
+        obd.linkDown();wasConnected=false;post(LINK_DOWN,"Recuperando adaptador em modo individual...");
+        uint32_t settle=millis();
+        while(millis()-settle<1500&&!cancelJob.load()&&!disconnectRequested.load()&&!demoActive.load()&&!demoRequested.load())vTaskDelay(pdMS_TO_TICKS(25));
+        if(cancelJob.load()||disconnectRequested.load()||demoActive.load()||demoRequested.load()){busy=false;continue;}
+        Job retry={};retry.type=CONNECT;retry.device=recoveryPeer;
+        if(xQueueSend(jobs,&retry,0)!=pdTRUE){busy=false;post(EV_STATUS,"Fila ocupada. Reconecte o adaptador pelo menu.");}
+      }else {busy=false;post(EV_STATUS,"Lote bloqueado. Reconecte o adaptador pelo menu.");}
+    }
   }
 }
 void enqueue(JobType type,const Device *device) {
-  if(busy.load()) {status("Operacao em andamento. Aguarde ou cancele.");return;}
   if(demoActive||demoRequested){status("Modo Teste: operacao real bloqueada.");return;}
+  bool idle=false;if(!busy.compare_exchange_strong(idle,true)) {status("Operacao em andamento. Aguarde ou cancele.");return;}
   Job job={};job.type=type;if(device)job.device=*device;
   cancelJob=false;
   busy=true;
@@ -960,17 +996,18 @@ void enqueue(JobType type,const Device *device) {
 }
 void render() {
  if(hmiV12&&!uiCanDraw(&uiSession))return;
- if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.0. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
+ if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.3. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
  if(!hmiV12&&activePage!=0&&activePage!=1&&activePage!=12&&activePage!=15){
-  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.0 pelo menu Atualizar.",56);
+  text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.3 pelo menu Atualizar.",56);
   dirty=false;lastRender=millis();return;
  }
  if(hmiV12&&themeSent!=(int)themeIndex()){navigate(UI_PAGES[activePage],activePage);return;}
  if(hmiV12&&activePage==0&&bootReconnect.active){renderLoading();dirty=false;lastRender=millis();return;}
+ if(hmiV12&&recordingUiOpen){recordingRender();dirty=recordingNeedsFrame();lastRender=millis();return;}
  if(hmiV12&&activePage==13&&kilometerOpen){renderKilometers();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==14&&freezeOpen){renderFreeze();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==13&&dtcClearModal){renderDtcModal();dirty=false;lastRender=millis();return;}
- if(hmiV12){designHeader();renderExperienceHeader();}
+ if(hmiV12){designHeader();renderExperienceHeader();recordingRenderHeader();}
  if(hmiV12&&activePage>=33){renderFleet();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage>=26){renderExperience();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage>=20&&activePage<=25){renderDrive();dirty=false;lastRender=millis();return;}
@@ -1027,10 +1064,10 @@ void render() {
 }
 
 void handle(String line) {
- if(line.startsWith("HMI:")){
-  if(line=="HMI:1100:"+String(UI_SIGNATURE)){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
+ if(line.startsWith("HMI:")){int end=line.indexOf(':',4);String version=line.substring(4,end>4?end:line.length());unsigned code=version.toInt();if(code>=1000&&code<10000)pcUiObserved=String(code/1000)+"."+String((code/100)%10)+"."+String(code%100);else pcUiObserved=version;
+  if(line=="HMI:2100:"+String(UI_SIGNATURE)||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
   hmiV12=false;uiSession.compatible=0;
-  if(line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
+  if(line.startsWith("HMI:1100:")||line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
   else if(line=="HMI:12"||line=="HMI:1010"){hmiV9=hmiV10=hmiLegacyDesign=true;}
   return;
  }
@@ -1039,7 +1076,7 @@ void handle(String line) {
   String ps=line.substring(6,sep),ts=line.substring(sep+1);int page=ps.toInt();uint32_t token=strtoul(ts.c_str(),nullptr,10);
   if(ps!=String(page)||ts!=String(token))return;
   if(page==0&&token==0&&uiSession.token){uiSession.permit=0;connectionExplicit=false;navigate("bluetooth",0);return;}
-  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");if(page==13||page==14)wire("sendxy=1");dirty=true;}
+  if(uiConfirm(&uiSession,page,token)){activePage=page;resetUi();if(replacementMode&&page==9)wire("sendxy=1");if(page==13||page==14||recordingTouchPage())wire("sendxy=1");recordingHeader="";dirty=true;}
   return;
  }
  if(line.startsWith("PAGE:")){
@@ -1055,6 +1092,7 @@ void handle(String line) {
   if(ts!=String(token)||!uiAction(&uiSession,token))return;
   line=line.substring(sep+1);
  }else if(hmiV12)return; // A IHM atual sempre identifica a origem do toque.
+ if(recordingUiOpen)return;
  if(kilometerOpen)return;
  if(freezeOpen)return;
  if(dtcClearModal)return;
@@ -1200,6 +1238,16 @@ void handle(String line) {
   }
   dirty=true;return;
  }
+ if(line=="UPDATE:WIFI"){
+  if(activePage!=12||!updateConsume(&updateAccess,millis()))return;
+  if(!Recorder::beforeUpdate()){status("Finalize a gravacao antes de atualizar.");return;}
+  if(selectionSaveAt)persistSelection();
+  pauseAlerts();saveAlertHistory();saveFleet();saveExperience();saveProfiles();saveTrips();
+  preferences.putBool("resume_bt",true);
+  if(raceSavedRevision!=racing.revision)saveRacing();
+  if(!enterSdUpdater()){status("Instalacao inicial Wi-Fi requer pacote completo por USB.");dirty=true;}
+  return;
+ }
  if(line=="UPDATE:START"){
   if(activePage!=12||!updateConsume(&updateAccess,millis())){
    diagnosticLog.write("ACESSO","Preparacao de envio sem senha bloqueada.");return;
@@ -1313,6 +1361,9 @@ void handle(String line) {
   }
 }
 
+#include "PcService.h"
+#include "RecorderPc.h"
+
 void processEvents() {
   Event e;
   while(xQueueReceive(events,&e,0)==pdTRUE) {
@@ -1372,6 +1423,7 @@ void processEvents() {
         indicatorSample(&realIndicators[index],(int32_t)e.number,e.valid);
         readings[index].value=(int32_t)e.number;readings[index].valid=e.valid;
         if(e.valid)readings[index].at=e.at?e.at:millis();
+        pcSample(index,(int32_t)e.number,e.valid,e.at?e.at:millis());
         if(index==1){
          uint32_t at=e.at?e.at:millis();
          if(e.valid){if(lastSpeedEventAt)speedPeriod=at-lastSpeedEventAt;lastSpeedEventAt=at;}
@@ -1437,12 +1489,15 @@ void processEvents() {
 }
 void setup() {
   uiInit(&uiSession);activePage=-1;
-  Serial.setRxBufferSize(16384);Serial.begin(115200);
-  diagnosticLog.write("BOOT","EPROJECTS DRIVE 1.1.0 / quilometragem e datas identificadas.");
-  Hmi.setRxBufferSize(8192);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
+  {Preferences meta;if(meta.begin("drive-ota",false)){if(meta.getString("fwVersion","")!=PRODUCT_VERSION)meta.putString("fwVersion",PRODUCT_VERSION);meta.end();}}
   preferences.begin("ep-bt",false);
-  // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
   bool permit=preferences.getBool("nxpermit",false);
+  SerialMemory buffers=serialMemory(permit,preferences.getBool("nxbridge",false),preferences.getBool("nxconfirm",false));
+  Serial.setRxBufferSize(buffers.usbRx);Serial.setTxBufferSize(buffers.usbTx);Serial.begin(115200);
+  Serial.printf("\nDRIVE " PRODUCT_VERSION " reset=%u\n",(unsigned)esp_reset_reason());bootMemory("inicio setup");
+  diagnosticLog.write("BOOT","EPROJECTS DRIVE " PRODUCT_VERSION " / DRIVE Studio USB.");
+  Hmi.setRxBufferSize(buffers.hmiRx);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
+  // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
   if(permit&&preferences.getBool("nxconfirm",false))NxMaintenance::completed(Hmi,preferences);
   if(permit&&preferences.getBool("nxbridge",false))NxMaintenance::bridge(Hmi,preferences);
   preferences.putBool("nxbridge",false);preferences.putBool("nxconfirm",false);preferences.putBool("nxpermit",false);
@@ -1461,12 +1516,15 @@ void setup() {
   preferences.getString("pin","1234").toCharArray(pinCode,sizeof(pinCode));pinNumber=strtoul(pinCode,nullptr,10);
   jobs=xQueueCreate(3,sizeof(Job));events=xQueueCreate(48,sizeof(Event));
   if(!jobs || !events) {status("Falha de memoria das filas");return;}
+  // Start the filesystem task after the Bluetooth controller/host initialized.
+  // Avoid flash mount/format IPC and storage allocations during radio startup.
+  NxMaintenance::beforeUpload=Recorder::beforeUpdate;
   reconnectBegin(&bootReconnect,millis(),preferences.getBool("bt_auto",true)&&preferences.getString("lastmac","").length()==17);
   delay(600);command("bkcmd=0");navigate("bluetooth",0);
-  xTaskCreatePinnedToCore(radioWorker,"bluetooth",8192,nullptr,1,nullptr,0);
+  if(xTaskCreatePinnedToCore(radioWorker,"bluetooth",8192,nullptr,1,nullptr,0)!=pdPASS){radioBootDone=true;status("Memoria insuficiente para iniciar o radio");}
 }
 void loop() {
-  NxMaintenance::console(preferences,Hmi);
+  NxMaintenance::console(preferences,Hmi,pcCommand);
   if(!jobs || !events)return;
   while(Hmi.available()){
    uint8_t c=Hmi.read();int direction=0,physical=-1;
@@ -1480,10 +1538,12 @@ void loop() {
      continue;
     }
    }
-   if(!parser.receiving()&&gestureByte(&touchGesture,c,panelVisible()||activePage==13||activePage==14||(replacementMode&&activePage==9),millis(),&direction)){
-    if(panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignals)>6)handle(String("DO:")+String(uiSession.token)+":"+(direction>0?"UI:NEXT":"UI:PREV"));
+   if(!parser.receiving()&&gestureByte(&touchGesture,c,(recordingUiOpen||recordingTouchPage())?2:(panelVisible()||activePage==13||activePage==14||(replacementMode&&activePage==9)),millis(),&direction)){
+    if(recordingUiOpen&&direction&&uiAction(&uiSession,uiSession.token))recordingSwipe(direction);
+    if(!recordingUiOpen&&panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignals)>6)handle(String("DO:")+String(uiSession.token)+":"+(direction>0?"UI:NEXT":"UI:PREV"));
     if(replacementMode&&activePage==9&&uiAction(&uiSession,uiSession.token)&&gesturePressPacket(&touchGesture))replacementAwaitPress=false;
-    if(activePage==14&&(touchGesture.tapped||touchGesture.longEvent))freezeTap(touchGesture.tapX,touchGesture.tapY);
+    if((touchGesture.tapped||touchGesture.longEvent)&&uiAction(&uiSession,uiSession.token)&&recordingTap(touchGesture.tapX,touchGesture.tapY)){}
+    else if(activePage==14&&(touchGesture.tapped||touchGesture.longEvent))freezeTap(touchGesture.tapX,touchGesture.tapY);
     else if(activePage==13&&(touchGesture.tapped||touchGesture.longEvent))diagnosticTap(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.longEvent&&uiAction(&uiSession,uiSession.token))openReplacement(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.tapped&&uiAction(&uiSession,uiSession.token))indicatorTap(touchGesture.tapX,touchGesture.tapY);
@@ -1496,11 +1556,15 @@ void loop() {
    status("Reconexao expirou. Selecione o adaptador Bluetooth.");navigate("bluetooth",0);
   }
   processEvents();
+  if(radioBootDone.load()&&!recorderBootStarted){recorderBootStarted=true;bootMemory("antes REC");Recorder::begin();bootMemory("apos REC");}
   finishFreezeIfIdle();finishKilometersIfIdle();
   static bool previousBusy=false;
   if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();
-  if(panelVisible()&&!indicatorOpen&&uiAction(&uiSession,uiSession.token)&&gestureHold(&touchGesture,millis()))openReplacement(touchGesture.tapX,touchGesture.tapY);
+  Recorder::tick();
+  static uint32_t recStateRev=0,recViewRev=0,recGraphRev=0;
+  if(recStateRev!=Recorder::cached.revision||recViewRev!=Recorder::cachedView.revision||recGraphRev!=Recorder::cachedGraph.revision){recGraphRev=Recorder::cachedGraph.revision;recStateRev=Recorder::cached.revision;recViewRev=Recorder::cachedView.revision;dirty=true;}
+  if(!recordingUiOpen&&panelVisible()&&!indicatorOpen&&uiAction(&uiSession,uiSession.token)&&gestureHold(&touchGesture,millis()))openReplacement(touchGesture.tapX,touchGesture.tapY);
   if(uiSession.waiting&&millis()-uiSession.at>1400)navigate(UI_PAGES[uiSession.target],uiSession.target);
   if(uiSession.probe&&millis()-uiSession.probeAt>400){uiSession.probe=0;uiSession.permit=0;}
   if(raceDeleteExpired(&raceDeleteConfirm,millis())){raceDeleteConfirm.armed=0;dirty=true;}
@@ -1538,6 +1602,7 @@ void loop() {
    }else if(hmiLegacyDesign)render();
   }
   if(millis()-lastHeartbeat>=2000) {command("hb=0");lastHeartbeat=millis();}
-  if(restartAt && static_cast<int32_t>(millis()-restartAt)>=0)ESP.restart();
+  if(restartAt && static_cast<int32_t>(millis()-restartAt)>=0&&Recorder::beforeUpdate())ESP.restart();
+  pcTick();
   delay(2);
 }

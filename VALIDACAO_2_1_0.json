@@ -1,0 +1,67 @@
+{
+  "status": "candidato de teste - nao gravado no aparelho",
+  "firmware": "2.1.0",
+  "ui": "2.1.0",
+  "partitionLayout": "esp32-classic-recovery-v1",
+  "partitions": [
+    [
+      "nvs",
+      36864,
+      20480,
+      1,
+      2
+    ],
+    [
+      "otadata",
+      57344,
+      8192,
+      1,
+      0
+    ],
+    [
+      "rescue",
+      65536,
+      1310720,
+      0,
+      0
+    ],
+    [
+      "drive",
+      1376256,
+      1835008,
+      0,
+      16
+    ],
+    [
+      "spiffs",
+      3211264,
+      917504,
+      1,
+      130
+    ],
+    [
+      "coredump",
+      4128768,
+      65536,
+      1,
+      3
+    ]
+  ],
+  "firmwareBytes": 1391216,
+  "recoveryBytes": 1173776,
+  "tftBytes": 15866692,
+  "checks": [
+    "duas compilacoes",
+    "fontes vs build",
+    "limites reais de particao",
+    "identidade e paginas IHM",
+    "policy host tests",
+    "PowerShell syntax"
+  ],
+  "pending": [
+    "teste SD/Wi-Fi/Nextion fisico",
+    "teste queda de energia",
+    "cadastro token local",
+    "publicacao release compativel"
+  ]
+}

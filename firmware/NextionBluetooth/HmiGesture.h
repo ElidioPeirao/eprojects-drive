@@ -13,12 +13,12 @@ static int gestureByte(HmiGesture *g,uint8_t c,int panel,uint32_t now,int *direc
  if(g->packet[6]!=255||g->packet[7]!=255||g->packet[8]!=255){g->pressed=0;return 1;}
  int x=(g->packet[1]<<8)|g->packet[2],y=(g->packet[3]<<8)|g->packet[4];
  if(!panel||g->packet[5]>1){g->pressed=0;return 1;}
- if(g->packet[5]){g->pressed=x<480&&y>=40&&y<270;g->x=g->lastX=x;g->y=g->lastY=y;g->began=now;g->dragAt=now;g->moved=0;g->longFired=0;return 1;}
+ if(g->packet[5]){g->pressed=x<480&&(panel==2?(y>=0&&y<320):(y>=40&&y<270));g->x=g->lastX=x;g->y=g->lastY=y;g->began=now;g->dragAt=now;g->moved=0;g->longFired=0;return 1;}
  if(g->pressed){
   g->pressed=0;
   // Alguns Basic zeram as coordenadas no Release: usa a ultima posicao capturada a 50 ms.
   if(g->dragAt!=g->began&&now-g->dragAt<=250){x=g->lastX;y=g->lastY;}
-  if(x>=480||y<40||y>=270)return 1;
+  if(x>=480||(panel==2?(y<0||y>=320):(y<40||y>=270)))return 1;
   int dx=x-g->x,dy=y-g->y;uint32_t elapsed=now-g->began;
   if(g->longFired)return 1;
   if(!g->moved&&elapsed>=2000&&abs(dx)<=16&&abs(dy)<=16){g->longFired=g->longEvent=1;g->tapX=g->x;g->tapY=g->y;return 1;}

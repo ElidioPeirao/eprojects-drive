@@ -1,44 +1,111 @@
-# EPROJECTS DRIVE 1.1.0
+# DRIVE 2.1.0 — Wi-Fi e microSD (candidato de teste)
 
-Nova interface para Nextion NX4832T035_011, 480 x 320. Atualize o controlador E a IHM: esta versão muda os recursos gráficos e seu contrato com o firmware.
+O DRIVE Studio nao foi modificado. Esta entrega altera o controlador e acrescenta
+um botao na tela Atualizacoes da IHM. As telas Wi-Fi e instalacao sao desenhadas
+pelo atualizador de recuperacao no proprio Nextion.
 
-## O que mudou
+## Estado da entrega
 
-- Interface escura com cartões, ícones e menu principal de oito atalhos.
-- Quatro cores de destaque por perfil: laranja, azul, verde e branco. Botões, ícones decorativos e números acompanham a escolha em Ajustes > Aparência. As cores de aviso, conexão e luzes de troca mantêm seu significado.
-- Os seis tamanhos de painel continuam disponíveis, com até 12 indicadores em duas páginas. Toque para estatísticas; segure por 2 segundos para substituir o indicador.
-- Racing mantém Histórico, Rearmar, Zerar, Monitor e Sair. O cronômetro conserva o zero inicial e a vírgula.
-- Preservados: conexão automática, perfis, alertas, viagens, economia, manutenção, diagnóstico, Freeze Frame, consulta de KM, modo teste e atualização por senha.
-- As capacidades OBD são as da 1.0.20. A atualização visual não adiciona sensores que o carro não fornece. Pressão de óleo permanece sem implementação real genérica; a demonstração não comprova suporte do veículo.
+Compilacao do painel e recuperador, verificacao de tamanho/particoes e testes de
+validacao estao incluidos. A IHM foi compilada manualmente pelo proprietario.
+Ainda sao necessarios testes fisicos de Wi-Fi, SD, transferencia Nextion e cortes
+de energia. Compilacao bem-sucedida nao equivale a esses testes de bancada.
 
-## Instalação
+## Primeira instalacao
 
-1. Extraia TODO o ZIP. Não abra o .ino diretamente de dentro do arquivo compactado.
-2. Feche Monitor Serial e qualquer Upload aberto. Confira a COM atual.
-3. Grave o firmware 1.1.0 com GRAVAR_UNIDADE.cmd (informe a COM) ou pelo Arduino IDE: ESP32 Dev Module clássico, Espressif 3.3.2, Huge APP (3MB No OTA). Mantenha todos os .h e .cpp na pasta NextionBluetooth.
-4. Na tela antiga, Ajustes > Atualizar continua acessível. Se a tela não responder, execute LIBERAR_ENVIO.cmd e informe a COM e sua senha. Não foi criado acesso sem senha.
-5. Abra ihm/EPROJECTS_DRIVE_1_1_0.HMI no Nextion Editor. Compile e envie pela mesma COM, a 115200, com a ponte autorizada. Feche o Monitor Serial. Mantenha a alimentação durante todo o envio.
-6. Ao terminar, confirme a atualização na tela. Confira 1.1.0 na Central do Sistema e teste os quatro temas em Aparência.
+Esta versao usa DUAS aplicacoes: recuperador em 0x10000 e painel em 0x150000.
+Ela NAO e um ZIP de atualizacao do Studio atual e NAO deve ser enviada pelo botao
+Enviar padrao do Arduino IDE. Esse botao usa 0x10000 e substituiria o recuperador.
+As fontes podem ser abertas e compiladas normalmente; a instalacao deve respeitar
+os enderecos do pacote.
 
-Não apague toda a flash: perfis, configurações e históricos usam os formatos anteriores. O pacote não solicita instalação nem apaga dados automaticamente. O utilitário GRAVAR_UNIDADE depende do Arduino CLI já configurado neste computador; em outro computador, use o Arduino IDE configurado.
+1. Preserve uma copia dos logs importantes antes de qualquer migracao.
+2. Instale a IHM EPROJECTS_DRIVE_2_1_0.tft pelo procedimento Nextion ja utilizado.
+3. Feche Studio, Monitor Serial e janelas de envio.
+4. Execute no PowerShell: `& .\ferramentas\INSTALAR_INICIAL_USB.ps1 -Port COM5`.
+   Ajuste a porta se necessario. A alimentacao deve permanecer estavel durante
+   esta PRIMEIRA instalacao USB; a recuperacao SD protege as instalacoes futuras.
+5. Com a tela do recuperador aberta, execute
+   `& .\ferramentas\CADASTRAR_TOKEN.ps1 -Port COM5` e cole o token quando solicitado.
+   A entrada fica oculta. Use token GitHub fine-grained com Contents: Read-only
+   somente para ElidioPeirao/eprojects-drive. Nao envie o token pelo chat.
+6. Coloque um microSD FAT32 no modulo, selecione o Wi-Fi 2,4 GHz, informe a senha
+   pelo teclado da tela e procure versoes compativeis publicadas no GitHub.
 
-## Verificação
+Alternativa se ainda nao houver uma IHM funcional: primeiro instale o controlador
+pelo USB, cadastre o token pelo USB e use o recuperador para baixar uma release
+compativel que contenha a IHM. O recuperador usa fontes ja existentes na IHM
+atual; se ela estiver completamente corrompida, recupere inicialmente o TFT pelo
+metodo serial/cartao do fabricante. Esta primeira recuperacao nao e prometida sem
+uma fonte de texto valida no display.
 
-Firmware compilado: 1.313.259 bytes de programa (41% da partição de 3 MB), 69.448 bytes de variáveis globais (21%). Isso não mede o pico de memória dinâmica durante uso.
+## Uso normal
 
-20 testes de regressão em C; testes de leitores e telas de DTC, Freeze Frame e KM; troca de cartões/perfis e estatísticas. Quatro temas: 432 quadros de painel, 1.492 regiões numéricas comparadas pixel a pixel e 56 quadros de cronômetro. Contrato de 347 manipuladores de eventos preservado. 341 áreas de toque verificadas sem sobreposição entre botões.
+Ajustes -> Atualizacao -> senha -> Buscar Wi-Fi. O painel para durante a
+manutencao; Bluetooth nao e mantido conectado enquanto Wi-Fi/instalacao rodam.
+Ao confirmar o fim, o sistema reinicia e tenta reconectar ao adaptador salvo.
+Token e Wi-Fi ficam na NVS, nao nas fontes, logs ou arquivos do cartao. NVS nao
+esta criptografada nesta entrega; acesso fisico especializado pode recuperar
+segredos. Nao sao ativados eFuses nem bloqueios irreversiveis.
 
-IHM compilada no Nextion Editor: 0 erros e 1 aviso de sobreposição entre o texto Limpar e sua área de toque. A compilação e os hashes dos arquivos estão registrados no MANIFESTO.json. Teste físico desta versão no aparelho e no veículo ainda pendente. Não há garantia de ausência absoluta de bugs.
+## Queda de energia e erros
 
-## Arquivos
+- Download interrompido: arquivo .part nunca e instalado; na proxima ligacao o
+  download e refeito, aproveitando arquivos completos cujo SHA-256 confere.
+- Todos os arquivos sao baixados e verificados antes de alterar qualquer tela.
+- A selecao de boot permanece no recuperador enquanto a instalacao esta pendente.
+- TFT interrompido: tentativa de reenvio completo desde o inicio, sem depender do
+  menu ou senha da IHM. Ligue ESP e Nextion juntos apos uma queda; a confirmacao
+  dos blocos tem timeout. Nem todo estado de falha do Nextion foi testado ainda.
+- Firmware interrompido: o recuperador nao e sobrescrito; a proxima inicializacao
+  regrava o painel a partir do arquivo completo do cartao.
+- Falha persistente: uma tentativa por inicializacao, seguida de erro/repeticao
+  manual; nao ha reinicio infinito automatico. O erro tambem aparece no USB.
+- Cartao retirado/corrompido: nao ha promessa de recuperar arquivos que deixaram
+  de existir. Recoloque o cartao correto ou use a recuperacao USB.
+- Nao e permitido abrir um painel antigo depois de comecar a modificar a IHM.
+- A chave pode expirar/revogar; recadastre pelo mesmo script USB.
 
-- firmware/NextionBluetooth: código-fonte completo.
-- instalacao/principal: binários do controlador.
-- ihm: projeto da IHM; TFT compilado incluído (15.928.792 bytes; 0 erros no Editor).
-- assets/tema0 a tema3: prévias renderizadas do projeto, com valores ilustrativos.
-- output/pdf/Guia_DRIVE_1_1_0.pdf: guia visual de instalação e personalização.
-- testes e MANIFESTO.json: evidências e integridade da entrega.
+## Publicacao de versoes no GitHub
 
-O manual funcional 1.0.20 é mantido como referência, com imagens do estilo anterior. Use este guia para as novidades visuais e a instalação 1.1.0.
+Somente releases compativeis com o layout `esp32-classic-recovery-v1` devem ser
+oferecidas. ZIPs antigos Huge APP nao sao instalaveis por este fluxo.
+Cada release precisa de tres assets: firmware.bin, EPROJECTS_DRIVE_2_1_0.tft
+(ou nome correspondente) e drive-ota.json. O manifesto contem URLs de assets API,
+tamanho e SHA-256. O arquivo ferramentas/criar_manifesto_ota.py gera o manifesto
+a partir do JSON da release depois de enviar os dois binarios. Nao coloque o
+token dentro do manifesto. Enquanto uma release compativel nao for publicada,
+a tela exibira que nao ha versoes disponiveis; as releases antigas nao bastam.
+O recuperador lista ate dez releases compativeis nas quinze releases mais recentes.
 
-Correção do liberador: o reconhecimento da mensagem ENVIO AUTORIZADO aceita também a versão 1.1.0. A autorização na tela Atualizar continua necessária; LIBERAR_ENVIO é a alternativa pelo USB com senha.
+## Hardware e layout
+
+microSD: GND->GND; MISO->19; CLK->18; MOSI->23; CS->27; 3.3V->3V3.
+Nextion: RX do ESP16, TX do ESP17, UART115200. Modelo NX4832T035_011.
+NVS mantida em 0x9000/0x5000, SPIFFS mantido em 0x310000/0xe0000 e
+coredump em 0x3f0000/0x10000. Nunca use erase-flash para atualizacao normal.
+Nao envie bootloader, tabela ou recuperador pela Internet: a atualizacao remota
+altera somente o painel e a IHM. Alteracoes futuras do recuperador exigem USB.
+
+## Selecao automatica dos componentes
+
+Nao existe escolha manual de firmware/IHM. O pacote declara uiVersion e
+uiSignature; o recuperador consulta ui e uisig no Nextion, e compara SHA-256
+do firmware com a particao do painel. Baixa e instala somente componentes
+diferentes. Se tudo corresponde, informa Sistema atualizado sem downloads.
+Uma IHM que nao responde sua identidade nao e presumida igual: sera reinstalada.
+A assinatura da interface deve mudar quando a interface publicada mudar.
+A assinatura e uma identidade de build, nao uma leitura integral da flash
+do Nextion. O SHA do ultimo TFT instalado por este recuperador tambem e salvo.
+
+O plano automatico fica persistido antes da instalacao. A retomada apos queda
+de energia conserva esse plano e nao recalcula os componentes parcialmente
+gravados como se fossem uma instalacao normal.
+
+PUBLICAR_OTA.py prepara os assets e manifesto como rascunho usando um token
+de Contents WRITE informado com entrada oculta. O token de publicacao nao
+e salvo e deve ser diferente do token somente-leitura cadastrado no aparelho.
+A opcao explicita --publish publica a release; sem ela o aparelho nao a lista.
+Esse utilitario nao foi executado contra o GitHub nesta entrega.
+
+Manutencao SD pelo USB do recuperador: OTA:FORMAT. Somente com fase ociosa; tenta montar em 400 kHz e permite criar filesystem se estiver ausente/incompativel. Nao formata automaticamente no boot. Um cartao que ja monta nao e apagado por esse comando. Se a comunicacao eletrica falhar, nao e possivel formatar. Depois realiza teste de gravacao/leitura e remove apenas o arquivo de teste.

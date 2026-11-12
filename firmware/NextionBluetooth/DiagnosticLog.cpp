@@ -37,3 +37,13 @@ void DiagnosticLog::snapshot(uint32_t end,char out[ROWS][WIDTH],uint32_t &actual
  }
  portEXIT_CRITICAL(&lock);
 }
+
+bool DiagnosticLog::nextAfter(uint32_t after,char out[WIDTH],uint32_t &seq,uint32_t &lost){
+ portENTER_CRITICAL(&lock);
+ uint32_t wanted=after+1;lost=0;
+ if(!after)wanted=first;
+ if(wanted<first){lost=first-wanted;wanted=first;}
+ bool found=wanted<next;
+ if(found){seq=wanted;memcpy(out,lines[(wanted-1)%CAPACITY],WIDTH);}else out[0]=0;
+ portEXIT_CRITICAL(&lock);return found;
+}

@@ -1,11 +1,12 @@
 #include "ObdReader.h"
 #include "RacingPoll.h"
 #include "Config.h"
+#include "PcTelemetry.h"
 
 ObdReader *ObdReader::instance=nullptr;
 ObdReader::ObdReader(BluetoothSerial &s,BLEClient *&b,RadioMode &m):serial(s),client(b),mode(m){}
 void ObdReader::begin(QueueHandle_t q) {
-  queue=q;rx=xQueueCreate(4096,sizeof(uint8_t));instance=this;
+  queue=q;if(mode==LOW_ENERGY)rx=xQueueCreate(4096,sizeof(uint8_t));instance=this;
 }
 void ObdReader::emit(EventType type,const char *message,uint32_t number) {
   Event e={};e.type=type;e.number=number;snprintf(e.text,sizeof(e.text),"%s",message);
@@ -13,10 +14,10 @@ void ObdReader::emit(EventType type,const char *message,uint32_t number) {
 }
 void ObdReader::info(const char *s) {
  emit(OBD_INFO,s,running?1:0);
- if(lastInfo!=s){diagnosticLog.write("OBD",s);Serial.println(s);lastInfo=s;}
+ if(lastInfo!=s){diagnosticLog.write("OBD",s);if(!PcLink::active.load())Serial.println(s);lastInfo=s;}
 }
-void ObdReader::prepareStart(){stopRequested=false;}
-void ObdReader::requestStop(){stopRequested=true;}
+void ObdReader::prepareStart(){reconnectRequested=false;stopRequested=false;}
+void ObdReader::requestStop(){stopRequested=true;reconnectRequested=false;}
 bool ObdReader::connected(){return mode==CLASSIC ? serial.connected(0) : client && client->isConnected();}
 void ObdReader::gattEvent(esp_gattc_cb_event_t event,esp_gatt_if_t iface,esp_ble_gattc_cb_param_t *p) {
  auto *o=instance;
@@ -134,7 +135,7 @@ bool ObdReader::prepareTransport() {
  return true;
 }
 bool ObdReader::send(const char *cmd) {
-  String line=String(cmd)+"\r";Serial.printf("OBD TX: %s\n",cmd);diagnosticLog.write("TX",cmd);
+  String line=String(cmd)+"\r";if(!PcLink::active.load())Serial.printf("OBD TX: %s\n",cmd);diagnosticLog.write("TX",cmd);
   if(mode==CLASSIC)return serial.write((const uint8_t*)line.c_str(),line.length())==line.length();
   if(!txHandle || !connected())return false;
   auto rc=esp_ble_gattc_write_char(client->getGattcIf(),client->getConnId(),txHandle,line.length(),(uint8_t*)line.c_str(),
@@ -166,7 +167,7 @@ bool ObdReader::read(const char *cmd,String &reply,uint32_t timeout) {
     else {uint8_t byte;if(xQueueReceive(rx,&byte,0)==pdTRUE)c=byte;}
     if(c=='>') {
       lastResponseAt=millis();synchronized=true;
-      Serial.printf("OBD RX: %s\n",reply.c_str());
+      if(!PcLink::active.load())Serial.printf("OBD RX: %s\n",reply.c_str());
       diagnosticLog.write("RX",reply.c_str());
       emit(OBD_RAW,reply.c_str());
       return !overflow.load();
@@ -179,7 +180,7 @@ bool ObdReader::read(const char *cmd,String &reply,uint32_t timeout) {
       if(reply.length()<(diagnosing?4094U:510U))reply+=char(c);else overflow=true;
     } else vTaskDelay(pdMS_TO_TICKS(1));
   }
-  Serial.printf("OBD timeout/cancelado: %s\n",reply.c_str());
+  if(!PcLink::active.load())Serial.printf("OBD timeout/cancelado: %s\n",reply.c_str());
   diagnosticLog.write("ERRO",reply.length()?reply.c_str():"Sem resposta / timeout");
   emit(OBD_RAW,reply.length()?reply.c_str():"Sem resposta / timeout");return false;
 }
@@ -268,7 +269,7 @@ bool ObdReader::start() {
  baroAttempt=millis();publishCapabilities();
  diagnosticLog.format("ECU","%u de %u sensores disponiveis.",signalCount(availableMask),SIGNAL_COUNT);
  batchEnabled=false;
- if(read("ATDPN",reply,1500)){unsigned protocol=dtcProtocol(reply.c_str());metricProtocol=protocol;batchEnabled=protocol>=6&&protocol<=9;}
+ if(read("ATDPN",reply,1500)){unsigned protocol=dtcProtocol(reply.c_str());metricProtocol=protocol;batchEnabled=batchFallback.enable(protocol);}
 
  else if(!synchronized&&!resync()){stop("ELM sem sincronismo apos ATDPN.");return false;}
  if(read("ATAT1",reply,1500)&&reply.indexOf("OK")>=0)diagnosticLog.write("PERF","Temporizacao adaptativa ativa.");
@@ -325,9 +326,14 @@ void ObdReader::tick() {
   }
   // So usa lote quando a ECU devolve o conjunto completo sem ambiguidades.
   batchEnabled=false;
+  batchFallback.reject();
   diagnosticLog.write("PERF","Lote recusado/incompleto. Retomando PID individual.");
   if(stopRequested){stop();return;}
-  if(!synchronized&&!resync()){stop("ELM sem sincronismo. Retome pelo MENU.");return;}
+  if(!synchronized&&!resync()){
+   if(stopRequested){stop();return;}
+   reconnectRequested=true;
+   stop("Lote sem prompt. Reconectando em modo individual...");return;
+  }
  }
  unsigned index=ids[0];char cmd[8];snprintf(cmd,sizeof(cmd),"01%02X",SIGNALS[index].pid);
  uint32_t began=millis();ok=timedRead(cmd,reply,&index,1);int32_t value=0;
