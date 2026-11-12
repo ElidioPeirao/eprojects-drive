@@ -1,9 +1,0 @@
-{
-  "evidence": "User screenshot: Compile Successful! 0 Errors, 1 Warnings; exact matching output file found in Editor work directory",
-  "errors": 0,
-  "warnings": 1,
-  "warning": "numero.tNumClear overlaps hNumClear (visible text and intentional touch area, not two touch targets)",
-  "bytes": 15928792,
-  "sha256": "bc8079fc0380cea0212bccb4d12060f19f677e205326f2895ee169f25bd6bbe7",
-  "source_path": "C:\\Users\\Elidi\\AppData\\Roaming\\Nextion Editor\\work\\a-20261027224415108\\output\\EPROJECTS_DRIVE_1_1_0.tft"
-}

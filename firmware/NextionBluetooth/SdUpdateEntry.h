@@ -1,0 +1,10 @@
+#pragma once
+#include <esp_ota_ops.h>
+// The recovery application is never overwritten by an Internet update.
+// Its own Wi-Fi/TLS allocations cannot compete with the Bluetooth controller.
+inline bool enterSdUpdater() {
+ const esp_partition_t *recovery=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_FACTORY,"rescue");
+ if(!recovery||recovery->address!=0x10000||recovery->size!=0x140000)return false;
+ if(esp_ota_set_boot_partition(recovery)!=ESP_OK)return false;
+ Serial.flush();delay(100);ESP.restart();return true;
+}

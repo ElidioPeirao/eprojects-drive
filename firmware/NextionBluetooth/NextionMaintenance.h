@@ -2,13 +2,15 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include "Config.h"
+#include "Product.h"
 #include "UpdateAccess.h"
 #include "UploadProbe.h"
 #include "UsbBaud.h"
 #include "UploadGate.h"
 #include "UploadAck.h"
 namespace NxMaintenance {
-inline void console(Preferences &prefs,HardwareSerial &h);
+inline bool (*beforeUpload)()=nullptr;
+inline void console(Preferences &prefs,HardwareSerial &h,bool (*client)(const String&)=nullptr);
 inline void send(HardwareSerial &h,const char *s) {
  h.print(s);h.write(0xff);h.write(0xff);h.write(0xff);h.flush();
 }
@@ -70,7 +72,7 @@ inline bool design12(HardwareSerial &h){
 }
 inline void completed(HardwareSerial &h,Preferences &prefs) {
  prefs.putBool("nxbridge",false);prefs.putBool("nxconfirm",true);
- delay(1800);prepare(h,false);bool modern=design12(h);uint32_t confirmationToken=(millis()%2147483646U)+1;char nav[40];snprintf(nav,sizeof(nav),"navid=%lu",(unsigned long)confirmationToken);send(h,nav);prefs.putBool("hmidesign",modern);send(h,"bkcmd=0");send(h,modern?"page concluido":"page atualizar");
+ delay(1800);prepare(h,false);bool modern=design12(h);if(modern)send(h,"theme=0");uint32_t confirmationToken=(millis()%2147483646U)+1;char nav[40];snprintf(nav,sizeof(nav),"navid=%lu",(unsigned long)confirmationToken);send(h,nav);prefs.putBool("hmidesign",modern);send(h,"bkcmd=0");send(h,modern?"page concluido":"page atualizar");
  send(h,"tUpdate.txt=\"Envio concluido. Confirme para reiniciar.\"");
  send(h,"tDetail.txt=\"O sistema tentara reconectar ao ultimo adaptador.\"");
  send(h,"tAction.txt=\"Confirmar e reiniciar\"");send(h,"vis hBack,0");send(h,"tsw hStart,1");
@@ -85,12 +87,13 @@ inline void completed(HardwareSerial &h,Preferences &prefs) {
 }
 inline void request(Preferences &prefs,HardwareSerial &h,uint32_t target=115200,bool recovery=false,bool authorized=false) {
  if(!authorized){Serial.println("Atualizacao bloqueada. Informe a senha.");return;}
+ if(beforeUpload&&!beforeUpload())return;
  prefs.putBool("resume_bt",true);
  // Taxa USB e taxa inicial do display sao independentes.
  if(prefs.putBool("nxconfirm",false)!=1 || prefs.putUInt("nxrate",target)!=4 || prefs.putBool("nxpermit",true)!=1 || prefs.putBool("nxbridge",true)!=1){
   Serial.println("Erro salvando modo ponte.");return;
  }
- Serial.printf("ENVIO AUTORIZADO 1.1.0: Editor COM USB / %lu.\n",(unsigned long)target);
+ Serial.printf("ENVIO AUTORIZADO " PRODUCT_VERSION ": Editor COM USB / %lu.\n",(unsigned long)target);
  Serial.println("Feche Monitor Serial. Aguarde a tela Pronto. Apos envio confirme na IHM.");
  Serial.flush();delay(150);ESP.restart();
 }
@@ -218,7 +221,7 @@ inline void uploadTrace(Preferences &prefs){
  }
 }
 inline void diagnose(HardwareSerial &h) {
- Serial.println("\n=== TESTE DE VELOCIDADES 1.1.0 ===");
+ Serial.println("\n=== TESTE DE VELOCIDADES " PRODUCT_VERSION " ===");
  const uint32_t rates[]={9600,19200,38400,57600,115200};
  for(uint32_t rate:rates){
   bool ok=speed(h,rate);
@@ -228,7 +231,7 @@ inline void diagnose(HardwareSerial &h) {
  Serial.println("=== FIM DIAG ===");
 }
 inline void probe(HardwareSerial &h) {
- Serial.println("\n=== TESTE DE COMUNICACAO 1.1.0 ===");
+ Serial.println("\n=== TESTE DE COMUNICACAO " PRODUCT_VERSION " ===");
  const uint32_t rates[]={9600,19200,38400,57600,115200};
  uint32_t found=0;
  for(uint32_t rate:rates){
@@ -243,14 +246,23 @@ inline void probe(HardwareSerial &h) {
  h.flush(true);h.end();h.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
  Serial.println("=== FIM PROBE ===");
 }
-inline void console(Preferences &prefs,HardwareSerial &h) {
+inline void console(Preferences &prefs,HardwareSerial &h,bool (*client)(const String&)) {
  static String line;
  static UpdateAccess usbAccess={};
  while(Serial.available()){
   char c=Serial.read();
   if(c=='\r'||c=='\n'){
    line.trim();line.toUpperCase();
-   if(line=="PONTE"||line.startsWith("PONTE:")||line.startsWith("RECUPERAR:")){
+   if(client&&client(line)){line="";continue;}
+   if(line.startsWith("CONFIRMAR:")){
+    String secret=line.substring(10);updateOpen(&usbAccess,millis());
+    if(secret.length()>=4&&secret.length()<=8)for(unsigned i=0;i<secret.length();++i)updateDigit(&usbAccess,secret[i],millis());
+    if(updateSubmit(&usbAccess,millis())&&updateConsume(&usbAccess,millis())){
+     if(prefs.getBool("nxconfirm",false)){prefs.putBool("nxbridge",false);prefs.putBool("nxconfirm",false);prefs.putBool("nxpermit",false);prefs.putBool("resume_bt",true);Serial.println("REINICIO AUTORIZADO");Serial.flush();ESP.restart();}
+     else Serial.println("Nenhuma atualizacao aguardando confirmacao.");
+    }else Serial.println("Confirmacao bloqueada: senha invalida.");secret="";
+   }
+   else if(line=="PONTE"||line.startsWith("PONTE:")||line.startsWith("RECUPERAR:")){
     bool recovery=line.startsWith("RECUPERAR:");
     String value=line.substring(recovery?10:6);int sep=value.indexOf(':');
     String rateText=sep>=0?value.substring(0,sep):String("");

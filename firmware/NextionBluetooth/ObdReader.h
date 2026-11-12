@@ -9,6 +9,7 @@
 #include "Signals.h"
 #include "PollPlan.h"
 #include "ElmTiming.h"
+#include "BatchFallback.h"
 #include "SensorBackoff.h"
 #include "AlertPoll.h"
 #include "DtcParser.h"
@@ -23,6 +24,8 @@ class ObdReader {
   void begin(QueueHandle_t events);
   void prepareStart();
   void requestStop();
+  void selectPeer(const char*mac){batchFallback.selectPeer(mac);}
+  bool takeReconnectRequest(){return reconnectRequested.exchange(false);}
   bool start();
   void stop(const char *reason="Leitura parada");
   void linkDown();
@@ -63,6 +66,7 @@ class ObdReader {
   uint32_t availableMask=0,knownMask=0;
   std::atomic<bool> racingMode{false};unsigned racePoll=0;
   PollPlan pollPlan={};bool batchEnabled=false;
+  BatchFallback batchFallback={};std::atomic<bool> reconnectRequested{false};
   uint32_t perfAt=0,perfQueries=0,perfSamples=0,perfRtt=0;
   void performance(unsigned,uint32_t);
   uint32_t lastPoll=0,lastResponseAt=0,lastDataAt=0,firstDataAt=0;

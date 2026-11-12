@@ -1,0 +1,6 @@
+ferramentas/build*/
+__pycache__/
+*.pyc
+*.log
+*.exe
+*.bin.part

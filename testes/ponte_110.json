@@ -1,9 +1,0 @@
-{
-  "port": "COM7",
-  "baud": 115200,
-  "firmware_authorization_reply": "ENVIO AUTORIZADO 1.1.0",
-  "reply_confirmed": true,
-  "user_report": "Upload progressing after selecting Atualizacao on display",
-  "upload_complete_confirmed": false,
-  "liberador_regex_positive_and_negative_cases": "PASS"
-}
