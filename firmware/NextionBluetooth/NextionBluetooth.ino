@@ -1065,7 +1065,7 @@ void render() {
 
 void handle(String line) {
  if(line.startsWith("HMI:")){int end=line.indexOf(':',4);String version=line.substring(4,end>4?end:line.length());unsigned code=version.toInt();if(code>=1000&&code<10000)pcUiObserved=String(code/1000)+"."+String((code/100)%10)+"."+String(code%100);else pcUiObserved=version;
-  if(line=="HMI:2100:"+String(UI_SIGNATURE)||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
+  if(line=="HMI:3000:"+String(UI_SIGNATURE)||line=="HMI:2100:142362081"||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
   hmiV12=false;uiSession.compatible=0;
   if(line.startsWith("HMI:1100:")||line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
   else if(line=="HMI:12"||line=="HMI:1010"){hmiV9=hmiV10=hmiLegacyDesign=true;}

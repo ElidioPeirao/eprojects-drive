@@ -1,7 +1,7 @@
 {
   "status": "candidato de teste - nao gravado no aparelho",
-  "firmware": "3.0.0",
-  "ui": "2.1.0",
+  "firmware": "3.0.2",
+  "ui": "3.0.0",
   "partitionLayout": "esp32-classic-recovery-v1",
   "partitions": [
     [
@@ -47,22 +47,22 @@
       3
     ]
   ],
-  "firmwareBytes": 1391328,
-  "recoveryBytes": 1177728,
-  "tftBytes": 15866692,
+  "firmwareBytes": 1391360,
+  "recoveryBytes": 1195184,
+  "tftBytes": 16722532,
   "checks": [
     "duas compilacoes",
     "fontes vs build",
     "limites reais de particao",
-    "identidade e paginas IHM",
+    "Nextion Editor: Compile Successful, 0 Errors, 1 Warning; native HMI preservation/bounds checks",
     "policy host tests",
     "minimum version and ETA tests",
-    "PowerShell syntax"
+    "keyboard geometry and touch packet tests"
   ],
   "pending": [
     "teste SD/Wi-Fi/Nextion fisico",
     "teste queda de energia",
-    "validar preservacao do token na migracao para 3.0.0",
-    "publicacao release compativel"
+    "cancelamento e troca de Wi-Fi no aparelho",
+    "validacao visual no display fisico"
   ]
 }
