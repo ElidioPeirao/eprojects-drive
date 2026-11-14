@@ -41,6 +41,7 @@ void networkTick(){
  r=networkRequest;if(!r||!networkGate.current(r->ticket))return;
  uint32_t now=millis();if(now-networkUiAt<200)return;networkUiAt=now;
  if(r->kind==NetworkJobs::Connect){unsigned step=r->step.load();if(step!=networkUiStep){networkUiStep=step;progress(step==2?"Preparando conexao...":"Conectando ao Wi-Fi...");if(SdPolicy::canExit((SdPolicy::Phase)settings.getUChar("phase",0))){auto b=RecoveryLayout::ChangeNetwork;button(b.x,b.y,b.w,b.h,"Trocar rede");}}}
+ if(r->kind==NetworkJobs::FileDownload&&r->step.load()!=networkUiStep){networkUiStep=r->step.load();progress("Tentando baixar novamente...");}
  if(r->kind==NetworkJobs::FileDownload&&r->bytes.load())progress(progressMessage,r->bytes.load(),r->total);
 }
 

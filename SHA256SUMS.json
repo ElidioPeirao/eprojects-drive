@@ -6,12 +6,12 @@
   },
   {
     "path": "ferramentas/build_painel.log",
-    "sha256": "d1956b5881ca76731c90da17d523dce802d3d0c12773d3b5ea9e9a21038b5a14",
+    "sha256": "13af93fa1261c38764c096ede8b4d123009ba86040584f3c45185e7dd5ef72d4",
     "size": 211
   },
   {
     "path": "ferramentas/build_recovery.log",
-    "sha256": "b675d88f4ad23f0a6321bcac2dcc6c2f3d8dc6be61a10ddf40076cac4938a6d9",
+    "sha256": "fa495ac2cba86737b4ea5527eacc234a7f87c225b2b12e3ee377bf9efc70e8df",
     "size": 211
   },
   {
@@ -31,13 +31,13 @@
   },
   {
     "path": "ferramentas/finalizar_entrega.py",
-    "sha256": "ec49fdb3ec98374b12a5c0ac5fd4fae07af7e933b11b17436ec85d347c73bdd2",
-    "size": 7987
+    "sha256": "a5720ecbccfc5ba24cefa9ca1cbabe1f4e2d263678c4e85cb653a323d0b3c787",
+    "size": 8675
   },
   {
     "path": "ferramentas/testar_revisao.py",
-    "sha256": "47505bd1d83f005e0fbc718c27691c4e2a83bc59e5674a1db26a46136b381ca8",
-    "size": 2933
+    "sha256": "cbf344f0f35db3ac69648b7ad512c78febb11ecffd53ef2201f28dd4dc43855f",
+    "size": 3036
   },
   {
     "path": "firmware/NextionBluetooth/AlertEngine.h",
@@ -166,8 +166,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/MaintenanceInstall.h",
-    "sha256": "f7546d7050663cb37e8bd7247b2c25db7cd55bbd6a397deb7f59c6c79678a90b",
-    "size": 4596
+    "sha256": "95203e7b6fc26bc29809675b0725f340b542a7d8daef3aef7532c9f252ce5f90",
+    "size": 4674
   },
   {
     "path": "firmware/NextionBluetooth/MaintenancePolicy.h",
@@ -266,7 +266,7 @@
   },
   {
     "path": "firmware/NextionBluetooth/Product.h",
-    "sha256": "5556d1920a4d28903c221a4e8c65ae17855696c4d8836000fd3025c4878e9d21",
+    "sha256": "5dafb5771f7fa94b7781f9f7924c7e4467faca66722ff3d1893e0c3401d0521a",
     "size": 236
   },
   {
@@ -323,6 +323,11 @@
     "path": "firmware/NextionBluetooth/RecordingStore.h",
     "sha256": "9471b351e469a4b6acbc765aaf21b6e45a96c10007391d589167d6490494ca3d",
     "size": 4319
+  },
+  {
+    "path": "firmware/NextionBluetooth/SdClockPolicy.h",
+    "sha256": "ee4c9511a12d20ad8f827a1498cf542123f464c6e80e3301c5648f2d3a3512a4",
+    "size": 144
   },
   {
     "path": "firmware/NextionBluetooth/SdUpdateEntry.h",
@@ -421,8 +426,8 @@
   },
   {
     "path": "instalacao/firmware.bin",
-    "sha256": "51cbce3adf930a0e386627fc273835ce44b728497770e8883af296991d42b1e7",
-    "size": 1444848
+    "sha256": "3b13bff7e36e233e213387d7c099792af9bfbff8ea878a92e4d72fb0f2109f59",
+    "size": 1444896
   },
   {
     "path": "instalacao/otadata-inicial.bin",
@@ -436,13 +441,13 @@
   },
   {
     "path": "instalacao/recovery.bin",
-    "sha256": "3cd1badae5a41e9aa7707aca59eaa8d844ecdac7ffc2a4e0a3b8e305944ef0f8",
-    "size": 1230576
+    "sha256": "cc13ff6406c82da2b1cbf149674005359adf9bdef05c75131338b0a312be2be1",
+    "size": 1233328
   },
   {
-    "path": "LEIA_PRIMEIRO_3_1_7.md",
-    "sha256": "2a100edca73585b77523e40690b599a2a180a033a5c9d571e7fe1e494017313f",
-    "size": 4434
+    "path": "LEIA_PRIMEIRO_3_1_8.md",
+    "sha256": "df7f7093955f18dc5c0a6feea767c81757d04351e73d05ac4eaa60956f84802e",
+    "size": 4926
   },
   {
     "path": "previas/antes_camadas.png",
@@ -481,13 +486,18 @@
   },
   {
     "path": "recovery/DriveRecovery/DriveRecovery.ino",
-    "sha256": "69dc35c9806c8fa5f0e6b078027fdd196e744f59b3308e6bf5f87934fdefa4e8",
-    "size": 33819
+    "sha256": "b4a7b3e125cbfa51ab2dc79a8807c6c61c8a0bb1379bae1dba427fa9896790f4",
+    "size": 34697
   },
   {
     "path": "recovery/DriveRecovery/HttpBufferPolicy.h",
     "sha256": "1cf65f4aaa18bcf788431bedea1d452fe9a5dad49827217bcbd5c851f3bb14fc",
     "size": 393
+  },
+  {
+    "path": "recovery/DriveRecovery/LatestPolicy.h",
+    "sha256": "4331f5c5fabaa5907c688c6cdcdfd6d0b591eac6d43ce2e8386d40505b34fd01",
+    "size": 777
   },
   {
     "path": "recovery/DriveRecovery/MaintenancePolicy.h",
@@ -501,8 +511,8 @@
   },
   {
     "path": "recovery/DriveRecovery/NativeUi.h",
-    "sha256": "1e9146dddc5611f571641fd8579533ae4c79dc5d772619446fcee642a518bb0d",
-    "size": 6813
+    "sha256": "f185c044d9d96fd0c6aaf4d6b810f1c460d61df8d788be7b38d5baeee275bf8e",
+    "size": 6848
   },
   {
     "path": "recovery/DriveRecovery/NetworkGate.h",
@@ -511,18 +521,23 @@
   },
   {
     "path": "recovery/DriveRecovery/NetworkJobs.h",
-    "sha256": "7e1935f1c4d3b681f49328dcb153975b9efbffd04a3e51535d7cd00011f6271e",
-    "size": 14518
+    "sha256": "260c352f88a26a44a04c2bfdcb8bf7ccb5e335c88e3bd0b898030e283d887796",
+    "size": 17045
   },
   {
     "path": "recovery/DriveRecovery/NetworkUi.h",
-    "sha256": "f1d36522ecbd58f6fa7ca12be2a41c37dc19e17ec384b2f4fcf7983a95868551",
-    "size": 7633
+    "sha256": "00a274fc28f7297e9c1e23863f8fb2dc1fd887c855c56c136591ab0c2c48ff7f",
+    "size": 7885
   },
   {
     "path": "recovery/DriveRecovery/partitions.csv",
     "sha256": "e30b60781e08bf29a43a4bed44f97a0eb4c1c404b702085d83525c1726211415",
     "size": 260
+  },
+  {
+    "path": "recovery/DriveRecovery/RecoveryBuild.h",
+    "sha256": "83385d22e2728f4c20ba8f8c5abdf17ffc82992488cb16ea528ef68b946bd9bf",
+    "size": 54
   },
   {
     "path": "recovery/DriveRecovery/RecoveryLayout.h",
@@ -531,8 +546,13 @@
   },
   {
     "path": "recovery/DriveRecovery/ReleaseFilter.h",
-    "sha256": "7ffda8936faa05898c2ba95b7f2aac74f3c38c15e6369f023bb24d9864725ffe",
-    "size": 2635
+    "sha256": "aaf4327fc09bfe156af1e4006717fb71431dbd8455f043223a1c082cc0246709",
+    "size": 2998
+  },
+  {
+    "path": "recovery/DriveRecovery/SdClockPolicy.h",
+    "sha256": "ee4c9511a12d20ad8f827a1498cf542123f464c6e80e3301c5648f2d3a3512a4",
+    "size": 144
   },
   {
     "path": "recovery/DriveRecovery/UpdateExperience.h",
@@ -586,8 +606,8 @@
   },
   {
     "path": "testes/mock_sdk/mock.h",
-    "sha256": "841e72a670d2124d264b8426d3b83e5200504214815f2014c3eb8e145c836674",
-    "size": 4279
+    "sha256": "15e55896a1ac8c4fb50295444f6db0f84483b0adfb5ea1a5e812786cc41c4514",
+    "size": 4341
   },
   {
     "path": "testes/mock_sdk/Preferences.h",
@@ -605,9 +625,14 @@
     "size": 19
   },
   {
-    "path": "testes/RESULTADO_3_1_7.json",
-    "sha256": "af1190f97f85e06729230c4bc2e880083afcb0e38e980f512104e0ea2ca360d0",
-    "size": 3103
+    "path": "testes/REAL_LATEST_API.log",
+    "sha256": "e9e849834f5bad3a325584b6b6a9b324da7a910639f3ada35c7d490a742c935e",
+    "size": 70
+  },
+  {
+    "path": "testes/RESULTADO_3_1_8.json",
+    "sha256": "5b1823b6cd5d29355042e6f9f889abeeaa91c1613810c5034a5b69ca1484be10",
+    "size": 3269
   },
   {
     "path": "testes/REVISAO_GERAL.json",
@@ -726,8 +751,8 @@
   },
   {
     "path": "testes/test_http_worker.cpp",
-    "sha256": "284099220af142e905b4ba6d1df440749d640171bc2105fc4de7d56c066b3f9a",
-    "size": 8576
+    "sha256": "47ace75078105da9541934133e0e6c8c53d3fe02e23fd4bb1ae3f66703f4389f",
+    "size": 8648
   },
   {
     "path": "testes/test_http_worker.log",
@@ -755,13 +780,23 @@
     "size": 177
   },
   {
+    "path": "testes/test_latest_policy.cpp",
+    "sha256": "234fb83279076bcc99445b3c041e93f2afd03384473d3006202ecf5125fddfdf",
+    "size": 2503
+  },
+  {
+    "path": "testes/test_latest_policy.log",
+    "sha256": "0cb6e2f678049a95fdb4026c9e1e6bda322d2e41a1a1cb58bb0a8d7c339525ba",
+    "size": 175
+  },
+  {
     "path": "testes/test_maintenance_driver.cpp",
-    "sha256": "60344f940415f2da49601e5ac258388efd26569bbc1a7d70b9051e646bd7f108",
-    "size": 2029
+    "sha256": "dbe0ff63dd6e95ed9775468af362c6b2cc4f2303ca426a527e70e810a9c3ea9b",
+    "size": 2184
   },
   {
     "path": "testes/test_maintenance_driver.log",
-    "sha256": "dd50d5d1584574623c480f1773604a696049487f5402fc2cbd6c36b4860fe031",
+    "sha256": "a7ccff9850db55265b7511f28d93293e84cf91e50bd99b9007344340cf75e93e",
     "size": 127
   },
   {
@@ -776,8 +811,8 @@
   },
   {
     "path": "testes/test_native_latency.cpp",
-    "sha256": "80736d0fc5e77b6be8630f68daf873ad1adfdbd245f6d564c0ae2346893df23b",
-    "size": 3763
+    "sha256": "da6e304ee2aac61f1fee843e07ab1eadb5342084a0b3bceebea2add52958b6c7",
+    "size": 3909
   },
   {
     "path": "testes/test_native_latency.log",
@@ -796,12 +831,12 @@
   },
   {
     "path": "testes/test_network_ui.cpp",
-    "sha256": "a03b75993e528d0b0d5667ed4d1ae081bab19b1d3155cafa601c5a8448cc85da",
-    "size": 5719
+    "sha256": "beb2482f28c5e67bb19ac05a891edc7e83e6996f0e71efe7bc249514d0971009",
+    "size": 5863
   },
   {
     "path": "testes/test_network_ui.log",
-    "sha256": "f1e5ae1684760d7e0668d9b0a368b97ffa6c6c99b2b2ebe07622a49c24f9181f",
+    "sha256": "57f7df76fa96719f13b1be5dcc1d7606ffee8bdf03f8cc90dea88b5b5eb24a00",
     "size": 161
   },
   {
@@ -846,8 +881,8 @@
   },
   {
     "path": "testes/test_recovery_boot.cpp",
-    "sha256": "77b929b780f69708e430b6c6712954505c437108dd2550966437464dccd2c3a3",
-    "size": 2770
+    "sha256": "0c4bd40e87db80b9dfb9b788332a1ab1918de9abdf1462765d37ea972abdc344",
+    "size": 3006
   },
   {
     "path": "testes/test_recovery_boot.log",
@@ -893,6 +928,16 @@
     "path": "testes/test_revision_1_0_18.log",
     "sha256": "3899062ee775db8aafc01b91607e91c44bbef127a05bf58f2efbabc5c242f2f3",
     "size": 144
+  },
+  {
+    "path": "testes/test_sd_download.cpp",
+    "sha256": "93076aa0c46dfbf02b444a603492a835a42f337d5f55a015c08961b7b51b149f",
+    "size": 7979
+  },
+  {
+    "path": "testes/test_sd_download.log",
+    "sha256": "d032646bf3c342e3f15091c908be10723c8be6e644a8598b6109441bcac4475a",
+    "size": 249
   },
   {
     "path": "testes/test_sd_update_policy.cpp",
@@ -985,8 +1030,8 @@
     "size": 232
   },
   {
-    "path": "VALIDACAO_3_1_7.json",
-    "sha256": "c8bcf97f431ab083f7de4088837e28de46d8de61a7f54049ff43f3c6589da739",
-    "size": 3705
+    "path": "VALIDACAO_3_1_8.json",
+    "sha256": "d5561fafbb52458b0f56e3904a11cd66f1a7686b5a5be87bd2985f41779e17da",
+    "size": 4439
   }
 ]

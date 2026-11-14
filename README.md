@@ -1,34 +1,38 @@
-# DRIVE 3.1.7 — reduzir repetições da interface de atualização
+# DRIVE 3.1.8 — versão mais recente e gravação da atualização
 
-Controlador 3.1.7; IHM 3.0.3. O usuário confirmou que a consulta de versões funciona na 3.1.6, mas informou atraso de 2–3 segundos em vários botões, enquanto digitar no teclado continua rápido.
+Controlador 3.1.8; IHM 3.0.3. Fontes e compilados incluídos. Nenhum envio ao aparelho foi iniciado nesta revisão.
 
-## O que foi encontrado e alterado
-A mudança da mensagem de progresso chamava page wifiProgresso outra vez. Isso redesenhava a página e executava sua inicialização mesmo quando somente o texto precisava mudar. A lista de redes e versões também recarregava a página em atualizações de conteúdo. Agora a página só é carregada quando seu nome muda. Textos, imagens e visibilidade iguais não são reenviados. A cache compara valores completos, é limitada a 2.256 bytes de RAM e é invalidada ao trocar de página. Campos excedentes ao limite da cache continuam sendo enviados normalmente.
+## Busca de atualizações
+A consulta passa a usar /releases/latest, a release estável marcada como mais recente no GitHub. O usuário não vê mais versões antigas. A resposta é filtrada durante a leitura, mantendo a correção de memória e a interface independente da rede.
 
-Nos testes das funções reais da interface, uma troca de mensagem passou de 11 comandos com recarga para 2 comandos de atualização, sem comando page. A redução de comandos não comprova uma redução proporcional do tempo físico: ainda falta medir no aparelho.
+Uma versão mais recente leva diretamente à comparação dos componentes e ao resumo de instalação, com a versão e o tempo estimado. Se firmware, tela e atualizador já corresponderem ao pacote, aparece “Nenhuma atualizacao disponivel. Seu DRIVE esta atualizado.” A igualdade do número do firmware não oculta uma tela/atualizador ainda pendente; nesse caso, a proposta inclui apenas os componentes diferentes.
 
-A busca também desconectava e iniciava o Wi-Fi antes de cada consulta. A conexão atual agora é reaproveitada se o SSID e a senha configurada coincidem com o pedido. Mudar a rede ou a senha força uma nova associação. São mantidos configuração UTC, sincronização NTP, validação de certificados e o filtro de memória da 3.1.6. Conectar à rede pela primeira vez e consultar o servidor ainda levam o tempo necessário de rede.
+Uma release anterior à versão já instalada não é oferecida como downgrade. A comparação considera o número do painel registrado e a versão do atualizador em execução; isso cobre a primeira inicialização depois de uma instalação USB, quando o painel novo ainda não atualizou seu registro. Um download antigo em fase de recebimento é descartado se tentaria voltar uma dessas versões. Etapas que já começaram a gravar a tela/firmware continuam seguindo a recuperação da transação; não são abandonadas por essa regra.
 
-## Medição para separar as causas
-A medição é passiva, sem esperar confirmação no fluxo dos toques. O comando sendme retorna a página depois dos comandos anteriores. O decodificador distingue essa resposta dos pacotes de toque e de valores numéricos; não registra coordenadas nem caracteres/senhas.
+Falha de rede, credencial, resposta ou incompatibilidade não é apresentada como “sem atualização”. O usuário precisa repetir a consulta ou corrigir a condição informada.
 
-- OTA TOQUE: tela=N nativa=1 processamentoMs=X redeOcupada=0/1 — tempo gasto pelo controlador ao tratar o toque. Não mede o tempo que o dedo ficou pressionado nem o atraso antes de o pacote chegar ao controlador.
-- OTA TELA: pagina=N telaMs=Y comandos=Z — intervalo até a resposta da Nextion após os comandos. Inclui transporte serial e a fila da tela, não é uma medição isolada do LCD.
-- OTA REDE: reutilizada=1 associacaoMs=X — confirma quando a conexão já existente foi mantida.
-- OTA TELA: buffer de comandos cheio — informa uma resposta de overflow da Nextion e invalida a cache de estado.
+## Falha no cartão observada pelo usuário
+O log da tentativa anterior confirmou HTTP 200 para um arquivo de 1.444.848 bytes, seguido de “Falha ao gravar no cartao”. Isso localiza a falha na gravação; não comprova se a origem física é cartão, alimentação, contato ou sinal SPI.
 
-A primeira amostra pode incluir a inicialização do recuperador; para analisar navegação, use as linhas depois de OTA TOQUE. Ausência de amostra não bloqueia a tela. A medição não atua durante a escrita do TFT/firmware nem durante a digitação no teclado.
+A gravação agora usa blocos de até 512 bytes, aceita gravações parciais e verifica o avanço da posição do arquivo. O log registra posição, quantidade pedida/gravada e errno se falhar. Os recursos HTTP e de arquivo são fechados antes de reinicializar o acesso ao cartão.
 
-Esses dados permitirão confirmar se algum atraso restante está no controlador, na fila/desenho do Nextion ou nas operações de rede. A causa exata dos 2–3 segundos relatados ainda não foi medida no aparelho.
+Após uma falha de gravação, tamanho armazenado ou integridade, há uma única repetição do arquivo desde o byte zero com SPI a 1 MHz. Se funcionar, essa velocidade é salva e usada nas próximas atualizações e na finalização pelo firmware. Não há repetição ilimitada e nenhuma formatação é executada. Erros de rede e falta de espaço mantêm diagnóstico próprio. Arquivos .part antigos são removidos antes de calcular o espaço necessário.
 
-## Instalação
-No DRIVE Studio, carregue Pacote_DRIVE_3_1_7.zip nas Versões locais e marque SOMENTE Controlador. Essa seleção instala painel e recuperador. A IHM/TFT 3.0.3 permanece idêntica e não precisa ser recompilada ou reenviada.
+O arquivo só passa ao nome definitivo depois de tamanho e SHA-256 corretos; só após conferir todos os arquivos pode começar a instalação. Leituras reais no cartão, Wi-Fi e alimentação ainda precisam ser testadas no aparelho. Uma falha física persistente não é resolvida por software.
 
-Neste layout, não use o Upload padrão do Arduino IDE: o painel deve ficar em 0x150000 e o recuperador em 0x10000. Fontes e dependência ArduinoJson estão incluídos. Nenhuma janela foi controlada e nenhum envio USB foi iniciado nesta revisão. Publicação privada: https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.7 . Os ZIPs e seus relatórios preservam o estado de validação anterior à publicação.
+## Instalar esta correção
+Carregue Pacote_DRIVE_3_1_8.zip no DRIVE Studio e marque SOMENTE Controlador. Essa seleção grava painel e recuperador; a IHM 3.0.3 permanece byte a byte igual. Como a tentativa no aparelho falhou antes de gravar os arquivos no cartão, o caminho recomendado para receber a correção inicialmente é o Studio via USB.
 
-## Testar no aparelho
-Abra a atualização e teste Voltar entre início e lista de redes, navegação da lista e uma nova busca já conectado. Se ainda levar 2–3 segundos, copie as linhas OTA TOQUE, OTA TELA e OTA REDE correspondentes pelo Monitor Serial em 115200, com o Studio desconectado da USB para liberar a porta. Não precisa reenviar firmware para coletar essas linhas após instalar a 3.1.7.
+Não use Upload padrão do Arduino IDE neste layout: painel em 0x150000 e recuperador em 0x10000. A dependência ArduinoJson e sua licença estão incluídas; não é necessário instalar uma biblioteca separada.
 
-As duas aplicações foram compiladas e conferidas contra os fontes. Testes cobrem cache de páginas, redução de comandos, listas que diminuem, ocultação da mensagem vazia, troca de teclado, pacotes intercalados, fila de medição cheia, rollover do relógio e reutilização/troca de rede e senha, além das regressões anteriores. Testes físicos de latência, Wi-Fi, SD e quedas de energia continuam pendentes.
+## Conferência no aparelho
+1. Abra a busca. Deve aparecer apenas a proposta da release mais recente; se todos os componentes já estiverem nela, deve aparecer a mensagem de nenhuma atualização.
+2. Faça o download quando houver versão mais recente. Observe OTA SD no Monitor em 115200. Uma repetição controlada informa “repetindo arquivo desde zero com SPI a 1 MHz”.
+3. Se persistir, copie “OTA SD: escrita falhou ... errno=...” e OTA ERRO. Essas informações ainda são necessárias para diagnosticar a causa física. Não envie token ou senha.
 
-Referência de sendme/0x66: https://nextion.ca/nis/ .
+## Validação
+39 suites de host aprovadas, incluindo comparação numérica de versões, bloqueio de downgrade, firmware igual com componentes pendentes, resposta /latest como objeto, parser com memória limitada, gravações parciais, falha persistente, remount, interrupção de rede, cancelamento, espaço insuficiente e remoção de .part antigo. O código real do download é executado com filesystem e rede simulados. O driver de finalização foi exercitado em 78 cenários simulados, incluindo velocidade salva e configuração inválida.
+
+As duas aplicações foram compiladas e conferidas contra os fontes, com limites reais de partição. Falta validar a gravação no cartão do usuário, o ciclo completo de instalação Wi-Fi e o resultado visual no aparelho. Os testes não garantem ausência de falhas.
+
+Release privada: https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.8 . Os metadados dos ZIPs preservam o estado anterior à publicação.

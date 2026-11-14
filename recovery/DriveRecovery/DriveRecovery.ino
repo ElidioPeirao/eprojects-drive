@@ -10,6 +10,9 @@
 #include <cJSON.h>
 #include "UpdatePolicy.h"
 #include "UpdateExperience.h"
+#include "LatestPolicy.h"
+#include "RecoveryBuild.h"
+#include "SdClockPolicy.h"
 #include "RecoveryLayout.h"
 #include "MaintenancePolicy.h"
 #include "BuildClock.h"
@@ -42,7 +45,7 @@ SdPolicy::Plan plan={true,true};
 bool mounted=false, working=false,recoveryConsoleReady=false;
 void usb();
 uint32_t lastProgress=0;
-String pendingManifest,progressMessage;
+String pendingManifest,progressMessage,homeStatus;
 SdExperience::Estimate timing={};
 bool passwordVisible=false,networkSelectionRequested=false;
 int pressedKey=-1;uint32_t keyHighlightUntil=0;
@@ -51,7 +54,7 @@ NetworkGate networkGate;NetworkJobs::Request*networkRequest=nullptr;unsigned net
 NetworkJobs::WifiItem cachedWifi[32];
 uint32_t observedUiVersion=0,observedUiSignature=0;bool observedUiKnown=false,payloadsChecked=false;
 uint32_t networkUiAt=0;unsigned networkUiStep=0;bool scanRequested=false;
-void home();void versions();void networksPage();void recover();
+void home();void noUpdates();void versions();void networksPage();void recover();void chooseRelease(unsigned index);
 void cancelNetwork();bool submitNetwork(NetworkJobs::Request*request);void networkTick();void beginBrowse(bool resume=false);void beginReleasePage(unsigned page);void beginDownload(unsigned next=0);void beginFileVerification();
 
 
@@ -69,6 +72,7 @@ void wifiIcon(int x,int y,int bars){for(int b=0;b<4;b++){int h=5+b*4;cmd("fill "
 void drawListRow(unsigned row,String title,String hint,bool radio=false,int bars=0,bool locked=false){auto r=RecoveryLayout::row(row);roundBox(r.x,r.y,r.w,r.h,CARD);if(radio)wifiIcon(24,r.y+9,bars);else boxText(24,r.y+1,24,34,"v",ORANGE,CARD,0,1);if(title.length()>34)title=title.substring(0,31)+"...";boxText(58,r.y+1,306,34,title,FG,CARD);if(hint.length())boxText(361,r.y+1,73,34,hint,MUTED,CARD,0,1);if(locked){cmd("cir 443,"+String(r.y+14)+",3,"+String(MUTED));cmd("draw 438,"+String(r.y+15)+",448,"+String(r.y+23)+","+String(MUTED));}else boxText(439,r.y+1,20,34,">",MUTED,CARD,0,1);}
 String userMessage(const String&message){
  if(message.indexOf("horario")>=0)return "Wi-Fi conectado. Nao foi possivel preparar o relogio seguro.";
+ if(message.indexOf("cartao")>=0||message.indexOf("SD")>=0)return "Nao foi possivel salvar a atualizacao. Tente novamente.";
  if(message.indexOf("HTTPS")>=0)return "Wi-Fi conectado. Falha no acesso seguro ao servidor.";
  if(message.indexOf("Wi-Fi")>=0||message.indexOf("WiFi")>=0)return "Nao conectou a rede. Confira a senha ou troque de rede.";
  if(message.indexOf("Token")>=0||message.indexOf("token")>=0||message.indexOf("permissao")>=0)return "Servico de atualizacoes indisponivel. Contate o suporte.";
@@ -111,7 +115,8 @@ bool decodeJob(String json){job=Job();cJSON*r=cJSON_Parse(json.c_str());if(!r){f
 
 bool loadJob(){File f=SD.open("/drive-update/job.json");if(!f||f.size()>8192){failure="Manifesto de recuperacao ausente/invalido.";return false;}String s=f.readString();return decodeJob(s);}
 bool storeJob(String json){File f=SD.open("/drive-update/job.tmp",FILE_WRITE);if(!f)return false;bool ok=f.print(json)==json.length();f.flush();f.close();if(!ok)return false;SD.remove("/drive-update/job.json");return SD.rename("/drive-update/job.tmp","/drive-update/job.json");}
-void home(){if(nativeUi){nHome();return;}screen=Home;header("Atualizacoes");label(16,57,448,24,"Seu DRIVE, sempre atualizado.",MUTED);roundBox(12,92,456,62,CARD);boxText(26,100,428,44,settings.getString("token","").length()?"Escolha a versao para continuar.":"Servico indisponivel. Contate o suporte.",FG,CARD);button(12,174,456,42,"Buscar atualizacoes");button(12,224,456,38,"Trocar rede");button(12,270,456,38,"Voltar ao painel");}
+void home(){if(nativeUi){nHome();return;}screen=Home;header("Atualizacoes");label(16,57,448,24,"Seu DRIVE, sempre atualizado.",MUTED);roundBox(12,92,456,62,CARD);boxText(26,100,428,44,homeStatus.length()?homeStatus:(settings.getString("token","").length()?"Busque a atualizacao mais recente.":"Servico indisponivel. Contate o suporte."),FG,CARD);button(12,174,456,42,"Buscar atualizacoes");button(12,224,456,38,"Trocar rede");button(12,270,456,38,"Voltar ao painel");}
+void noUpdates(){working=false;releaseCount=0;pendingManifest="";homeStatus="Nenhuma atualizacao disponivel. Seu DRIVE esta atualizado.";home();}
 void networksPage(){if(nativeUi){nNetworks();return;}screen=Networks;header("Conexao Wi-Fi");label(16,50,355,22,"Selecione a rede para continuar",MUTED);label(395,50,73,22,"2.4 GHz",ORANGE);for(unsigned row=0;row<RecoveryLayout::Rows&&listOffset+(int)row<networks;++row){int i=listOffset+row,rssi=cachedWifi[i].rssi;int bars=rssi>=-55?4:rssi>=-67?3:rssi>=-78?2:1;drawListRow(row,cachedWifi[i].ssid.length()?cachedWifi[i].ssid:"Rede oculta","",true,bars,cachedWifi[i].locked);}if(networks<=0)label(20,104,440,96,scanRequested?"Buscando redes...":"Nenhuma rede encontrada. Tente buscar novamente.",MUTED);button(12,270,220,40,"Voltar");button(244,270,224,40,networks>0?"Mais redes":"Buscar novamente");}
 void showNetworks(){cancelNetwork();scanRequested=true;auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Sem memoria para buscar redes.");return;}r->kind=NetworkJobs::Scan;r->flow=NetworkJobs::ScanDone;listOffset=0;networksPage();submitNetwork(r);}
 void paintKey(unsigned n,bool active=false){if(nativeUi)return;auto r=RecoveryLayout::key(n);uint16_t bg=active?ORANGE:CARD;roundBox(r.x,r.y,r.w,r.h,bg,5);boxText(r.x+5,r.y+2,r.w-10,r.h-4,String(RecoveryLayout::character(keyPage,n)),active?BG:FG,bg,1,1);}
@@ -146,7 +151,7 @@ void recover(){
  if(!readPlan()){working=false;showError("Plano de instalacao ausente. Recupere pelo USB.");return;}
  if(stage==SdPolicy::MaintenanceWritten){if(!job.hasMaintenance||!maintenanceMatches()||!phase(SdPolicy::Complete)){working=false;showError("Atualizador novo nao confirmou a gravacao.");return;}working=false;completed();return;}
  if(stage==SdPolicy::InstallingMaintenance){if(!handoffMaintenance()){working=false;showError(failure);}return;}
- if(stage==5){beginBrowse(true);return;}
+ if(stage==5){if(LatestPolicy::decide(job.version.c_str(),settings.getString("fwVersion","").c_str(),RECOVERY_BUILD_VERSION)==LatestPolicy::NoUpdate){if(!phase(SdPolicy::Idle)){working=false;showError("Falha descartando atualizacao antiga.");return;}working=false;homeStatus="Busque a atualizacao mais recente.";home();return;}beginBrowse(true);return;}
  if(stage==SdPolicy::Complete){working=false;completed();return;}
  if(!payloadsChecked){beginFileVerification();return;}payloadsChecked=false;
  stage=settings.getUChar("phase",0);
@@ -172,13 +177,13 @@ void tap(int x,int y){
   return;
  }
  if(working)return;
- if(screen==Summary){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)){pendingManifest="";versions();}else{if(pendingManifest.isEmpty()||!phase(SdPolicy::Idle)||!storeJob(pendingManifest)||!savePlan()||!phase(5)){showError("Falha ao preparar recuperacao no SD/NVS.");return;}pendingManifest="";recover();}}}
+ if(screen==Summary){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)){pendingManifest="";home();}else{if(pendingManifest.isEmpty()||!phase(SdPolicy::Idle)||!storeJob(pendingManifest)||!savePlan()||!phase(5)){showError("Falha ao preparar recuperacao no SD/NVS.");return;}pendingManifest="";recover();}}}
  else if(screen==Home){if(RecoveryLayout::hit({12,174,456,42},x,y)){if(!mounted){showError("Insira um cartao FAT32 e tente novamente.");return;}if(settings.getString("ssid","").isEmpty()){showNetworks();return;}beginBrowse();}else if(RecoveryLayout::hit({12,224,456,38},x,y))showNetworks();else if(RecoveryLayout::hit({12,270,456,38},x,y))startPanel();}
  else if(screen==Networks){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y))home();else if(networks<=0)showNetworks();else{listOffset=listOffset+4<networks?listOffset+4:0;networksPage();}return;}int row=RecoveryLayout::rowAt(x,y);if(row>=0&&listOffset+row<networks){chosenSsid=cachedWifi[listOffset+row].ssid;if(chosenSsid.isEmpty())return;input="";passwordVisible=false;keyPage=0;keyboard();}}
  else if(screen==Keyboard)keyboardTap(x,y);
  else if(screen==Versions){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)){if(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y))home();else if(releaseCount>4){listOffset=listOffset+4<releaseCount?listOffset+4:0;versions();}else beginBrowse();}else{int row=RecoveryLayout::rowAt(x,y);if(row>=0&&listOffset+row<releaseCount)chooseRelease(listOffset+row);}}
  else if(screen==Error&&RecoveryLayout::hit(RecoveryLayout::ErrorNetwork,x,y)&&(settings.getUChar("phase",0)==0||settings.getUChar("phase",0)==5)){showNetworks();}
- else if(screen==Error&&(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y))){if(RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)&&SdPolicy::canExit((SdPolicy::Phase)settings.getUChar("phase",0)))startPanel();else{if(!mounted)mounted=SD.begin(27,SPI,4000000);if(settings.getUChar("phase",0))recover();else if(settings.getString("token","").isEmpty())home();else if(settings.getString("ssid","").isEmpty())showNetworks();else beginBrowse();}}
+ else if(screen==Error&&(RecoveryLayout::hit(RecoveryLayout::FooterLeft,x,y)||RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y))){if(RecoveryLayout::hit(RecoveryLayout::FooterRight,x,y)&&SdPolicy::canExit((SdPolicy::Phase)settings.getUChar("phase",0)))startPanel();else{if(!mounted)mounted=SD.begin(27,SPI,NetworkJobs::cardClock);if(settings.getUChar("phase",0))recover();else if(settings.getString("token","").isEmpty())home();else if(settings.getString("ssid","").isEmpty())showNetworks();else beginBrowse();}}
  else if(screen==Done&&RecoveryLayout::hit(RecoveryLayout::ChangeNetwork,x,y))startPanel();
 }
 #include "NetworkUi.h"
@@ -189,7 +194,7 @@ void setup(){
  uint32_t observedUi=0,observedSig=0;nativeUi=displayValue("ui",observedUi)&&displayValue("uisig",observedSig)&&((observedUi==3000&&observedSig==142362082)||(observedUi==3001&&observedSig==142362083)||(observedUi==3002&&observedSig==142362084)||(observedUi==3003&&observedSig==142362085));
  observedUiVersion=observedUi;observedUiSignature=observedSig;observedUiKnown=observedSig!=0;
  uint32_t theme=0;if(displayValue("theme",theme)&&theme<5){uiTheme=theme;const uint16_t accents[]={64448,14047,2016,65535,42325};ORANGE=accents[theme];}
- SPI.begin(18,19,23,27);mounted=SD.begin(27,SPI,4000000);if(mounted)SD.mkdir("/drive-update");WiFi.mode(WIFI_STA);
+ SPI.begin(18,19,23,27);NetworkJobs::cardClock=SdClockPolicy::validated(settings.getUInt("sdClock",4000000));mounted=SD.begin(27,SPI,NetworkJobs::cardClock);if(mounted)SD.mkdir("/drive-update");WiFi.mode(WIFI_STA);
  recoveryConsoleReady=true;usb();if(!NetworkJobs::begin()){showError("Sem memoria para iniciar a rede.");return;}if(settings.getUChar("phase",0))recover();else home();
 }
 void loop(){

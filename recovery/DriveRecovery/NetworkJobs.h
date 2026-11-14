@@ -4,6 +4,7 @@
 #include <SD.h>
 #include <esp_http_client.h>
 #include <esp_heap_caps.h>
+#include <errno.h>
 #include <esp_crt_bundle.h>
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
@@ -13,6 +14,7 @@
 #include "BuildClock.h"
 #include "HttpBufferPolicy.h"
 #include "ReleaseFilter.h"
+#include "RecoveryBuild.h"
 namespace NetworkJobs {
 struct Payload {String url,hash;uint32_t size=0;};
 enum Kind {Scan,Connect,Json,FileDownload,Inspect,VerifyFiles};
@@ -54,7 +56,7 @@ class Http {
    for(unsigned attempt=0;attempt<2;attempt++){
     if(stopped(r))return false;location="";date="";esp_http_client_config_t c={};c.url=url.c_str();c.timeout_ms=8000;c.crt_bundle_attach=esp_crt_bundle_attach;c.disable_auto_redirect=true;c.buffer_size=HttpBufferPolicy::ReceiveBytes;c.buffer_size_tx=tx;c.event_handler=event;c.user_data=this;c.tls_version=ESP_HTTP_CLIENT_TLS_VER_TLS_1_2;
     handle=esp_http_client_init(&c);if(!handle){r.error="Sem memoria para HTTPS.";return false;}
-    bool headers=esp_http_client_set_header(handle,"User-Agent","DRIVE-Recovery/3.1.7")==ESP_OK;
+    bool headers=esp_http_client_set_header(handle,"User-Agent","DRIVE-Recovery/" RECOVERY_BUILD_VERSION)==ESP_OK;
     if(api){if(r.token.isEmpty()){r.error="Cadastre o token pelo USB.";return false;}String auth="Bearer "+r.token;headers=headers&&esp_http_client_set_header(handle,"Authorization",auth.c_str())==ESP_OK&&esp_http_client_set_header(handle,"Accept",apiAsset(url)?"application/octet-stream":"application/vnd.github+json")==ESP_OK&&esp_http_client_set_header(handle,"X-GitHub-Api-Version","2022-11-28")==ESP_OK;}
     if(!headers){r.error="Falha preparando cabecalhos HTTP.";return false;}
     Serial.printf("OTA HTTP: urlBytes=%u tx=%u rx=%u etapa=%s TLS=1.2 tentativa=%u\n",(unsigned)url.length(),(unsigned)tx,(unsigned)HttpBufferPolicy::ReceiveBytes,api?"API":"arquivo",attempt+1);
@@ -91,7 +93,7 @@ inline bool json(Request&r){
  Http h(r);if(!h.open(r.url))return false;
  if(r.flow==ReleasePage){
   HttpJsonReader reader(h,r);ReleaseFilter::Budget budget;ArduinoJson::JsonDocument doc(&budget);
-  auto result=ReleaseFilter::parse(reader,doc,budget);
+  auto result=ReleaseFilter::parse(reader,doc,budget,true);
   Serial.printf("OTA JSON: resultado=%u recebidos=%u memoriaPico=%u\n",(unsigned)result,(unsigned)reader.received,(unsigned)budget.peak);
   if(stopped(r))return false;
   if(result!=ReleaseFilter::Ok){r.error=result==ReleaseFilter::NoMemory?"Sem memoria para filtrar versoes.":reader.excess?"Resposta de versoes acima do limite.":result==ReleaseFilter::Incomplete?"Resposta de versoes incompleta.":"Resposta de versoes invalida.";return false;}
@@ -103,13 +105,43 @@ inline bool json(Request&r){
  char buf[1024];while(!stopped(r)){int n=h.read(buf,sizeof(buf));if(n<0){r.error="Download interrompido.";return false;}if(!n)break;if(r.body.length()+n>r.limit){r.error="Resposta maior que o limite.";return false;}if(!r.body.concat(buf,n)){r.error="Sem memoria para receber manifesto.";return false;}vTaskDelay(1);}
  if(!stopped(r)&&h.complete())return true;r.error="Resposta HTTPS incompleta.";return false;
 }
+enum DownloadResult{DownloadOk,StorageFault,NetworkFault,DownloadCancelled,IntegrityFault,NoSpace};
+inline uint32_t cardClock=4000000;
+inline DownloadResult downloadAttempt(Request&r){
+ const Payload&p=r.firmware;String temporary=r.path+".part";
+ if(SD.exists(temporary)&&!SD.remove(temporary)){r.error="Nao foi possivel limpar arquivo temporario no cartao.";return StorageFault;}
+ uint64_t capacity=SD.totalBytes(),used=SD.usedBytes();Serial.printf("OTA SD: clock=%lu capacidade=%llu usado=%llu arquivoBytes=%lu\n",(unsigned long)cardClock,(unsigned long long)capacity,(unsigned long long)used,(unsigned long)p.size);
+ if(!capacity||used>capacity){r.error="Cartao nao respondeu ao consultar espaco.";return StorageFault;}
+ if(capacity-used<(uint64_t)p.size+65536){r.error="Sem espaco livre no cartao.";return NoSpace;}
+ Http h(r);if(!h.open(p.url))return stopped(r)?DownloadCancelled:NetworkFault;
+ File f=SD.open(temporary,FILE_WRITE);if(!f){Serial.printf("OTA SD: abertura falhou errno=%d\n",errno);r.error="Nao foi possivel criar arquivo no SD.";return StorageFault;}
+ uint8_t buf[2048];uint32_t at=0;
+ while(!stopped(r)&&at<p.size){
+  int n=h.read((char*)buf,min((uint32_t)sizeof(buf),p.size-at));if(n<=0){r.error="Download incompleto. Tente novamente.";return NetworkFault;}
+  size_t written=0;while(written<(size_t)n){if(stopped(r))return DownloadCancelled;size_t amount=min((size_t)512,(size_t)n-written);uint32_t before=f.position();errno=0;size_t count=f.write(buf+written,amount);int error=errno;uint32_t after=f.position();
+   if(!count||count>amount||after!=before+count){Serial.printf("OTA SD: escrita falhou offset=%lu pedido=%u gravado=%u posicao=%lu errno=%d\n",(unsigned long)(at+written),(unsigned)amount,(unsigned)count,(unsigned long)after,error);r.error="Falha ao gravar no cartao.";return StorageFault;}written+=count;
+  }
+  at+=n;r.bytes=at;vTaskDelay(1);
+ }
+ f.flush();uint32_t diskSize=f.size();f.close();if(stopped(r))return DownloadCancelled;
+ if(diskSize!=p.size){Serial.printf("OTA SD: tamanho gravado=%lu esperado=%lu\n",(unsigned long)diskSize,(unsigned long)p.size);r.error="Tamanho gravado no cartao incorreto.";return StorageFault;}
+ char extra;if(h.read(&extra,1)!=0||!h.complete()){r.error="Tamanho da resposta HTTPS incorreto.";return NetworkFault;}
+ if(!verifyFile(temporary.c_str(),p,r)){if(stopped(r))return DownloadCancelled;r.error="SHA-256 do arquivo no cartao incorreto.";return IntegrityFault;}
+ if(stopped(r))return DownloadCancelled;
+ if(SD.exists(r.path)&&!SD.remove(r.path)){r.error="Falha substituindo arquivo no SD.";return StorageFault;}
+ if(!SD.rename(temporary,r.path)){r.error="Falha finalizando arquivo no SD.";return StorageFault;}
+ Serial.printf("OTA SD: arquivo confirmado bytes=%lu\n",(unsigned long)p.size);return DownloadOk;
+}
 inline bool download(Request&r){
- if(verifyFile(r.path.c_str(),r.firmware,r))return true;if(stopped(r))return false;const Payload&p=r.firmware;
- if(SD.totalBytes()-SD.usedBytes()<p.size+65536){r.error="Sem espaco livre no cartao.";return false;}
- String temporary=r.path+".part";SD.remove(temporary);Http h(r);if(!h.open(p.url))return false;File f=SD.open(temporary,FILE_WRITE);if(!f){r.error="Nao foi possivel criar arquivo no SD.";return false;}
- uint8_t buf[2048];uint32_t at=0;while(!stopped(r)&&at<p.size){int n=h.read((char*)buf,min((uint32_t)sizeof(buf),p.size-at));if(n<=0){r.error="Download incompleto. Tente novamente.";return false;}if(f.write(buf,n)!=(size_t)n){r.error="Falha ao gravar no cartao.";return false;}at+=n;r.bytes=at;vTaskDelay(1);}f.flush();f.close();if(stopped(r))return false;
- char extra;if(h.read(&extra,1)!=0||!h.complete()||!verifyFile(temporary.c_str(),p,r)){r.error="Tamanho ou SHA-256 incorreto.";return false;}if(stopped(r))return false;
- SD.remove(r.path);if(!SD.rename(temporary,r.path)){r.error="Falha finalizando arquivo no SD.";return false;}return true;
+ if(verifyFile(r.path.c_str(),r.firmware,r))return true;if(stopped(r))return false;
+ for(unsigned attempt=0;attempt<2;attempt++){
+  if(stopped(r))return false;r.bytes=0;auto result=downloadAttempt(r);if(result==DownloadOk)return true;
+  if(stopped(r)||attempt||!(result==StorageFault||result==IntegrityFault))return false;
+  Serial.println("OTA SD: repetindo arquivo desde zero com SPI a 1 MHz");SD.end();cardClock=1000000;
+  if(!SD.begin(27,SPI,cardClock)){r.error="Cartao nao respondeu ao reiniciar acesso.";return false;}
+  if(!SD.exists("/drive-update")&&!SD.mkdir("/drive-update")){r.error="Falha preparando pasta de atualizacao no cartao.";return false;}r.error="";r.step=1;
+ }
+ return false;
 }
 inline bool inspect(Request&r){const auto*main=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_OTA_0,"drive");if(main&&main->address==0x150000)r.firmwareMatch=verifyPartition(main,r.firmware,r);r.maintenanceMatch=!r.hasMaintenance||verifyPartition(esp_ota_get_running_partition(),r.maintenance,r);if(stopped(r))return false;r.cachedFirmware=verifyFile("/drive-update/firmware.bin",r.firmware,r);r.cachedHmi=verifyFile("/drive-update/display.tft",r.hmi,r);r.cachedMaintenance=r.hasMaintenance&&verifyFile("/drive-update/maintenance.bin",r.maintenance,r);return !stopped(r);}
 inline void worker(void*){for(;;){Request*r=nullptr;if(xQueueReceive(incoming,&r,portMAX_DELAY)!=pdTRUE)continue;uint32_t at=millis();if(!stopped(*r)){switch(r->kind){case Scan:r->ok=scan(*r);break;case Connect:r->ok=connect(*r);break;case Json:r->ok=json(*r);break;case FileDownload:r->ok=download(*r);break;case Inspect:r->ok=inspect(*r);break;case VerifyFiles:r->ok=(!r->checkFirmware||verifyFile("/drive-update/firmware.bin",r->firmware,*r))&&(!r->checkHmi||verifyFile("/drive-update/display.tft",r->hmi,*r))&&(!r->checkMaintenance||verifyFile("/drive-update/maintenance.bin",r->maintenance,*r));if(!r->ok&&!stopped(*r))r->error="Arquivo ausente ou corrompido.";break;}}r->elapsed=millis()-at;r->password="";r->token="";xQueueSend(completed,&r,portMAX_DELAY);}}

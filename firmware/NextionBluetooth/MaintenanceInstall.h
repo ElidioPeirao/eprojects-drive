@@ -6,6 +6,7 @@
 #include <esp_image_format.h>
 #include <mbedtls/sha256.h>
 #include "MaintenancePolicy.h"
+#include "SdClockPolicy.h"
 namespace MaintenanceInstall {
 inline void command(HardwareSerial&d,const String&s){d.print(s);d.write(255);d.write(255);d.write(255);}
 inline bool hashFile(const char*path,uint32_t size,const String&expected){File f=SD.open(path);if(!f||f.size()!=size)return false;mbedtls_sha256_context c;mbedtls_sha256_init(&c);mbedtls_sha256_starts(&c,0);uint8_t b[2048],hash[32];uint32_t at=0;while(at<size){size_t n=f.read(b,min((uint32_t)sizeof(b),size-at));if(!n||(!at&&(n<24||b[0]!=0xe9||!b[1]||b[1]>16||b[12]!=0||b[13]!=0))){mbedtls_sha256_free(&c);return false;}mbedtls_sha256_update(&c,b,n);at+=n;delay(1);}mbedtls_sha256_finish(&c,hash);mbedtls_sha256_free(&c);char hex[65];for(int i=0;i<32;i++)sprintf(hex+2*i,"%02x",hash[i]);hex[64]=0;return expected==hex;}
@@ -22,7 +23,7 @@ inline bool attempt(HardwareSerial&d,Preferences&meta){
  // A reset after readback verification only needs the final boot selection.
  bool done=hashPartition(target,size,hash)&&imageValid(target);
  if(!done){
-  SPI.begin(18,19,23,27);if(!SD.begin(27,SPI,4000000))return false;
+  SPI.begin(18,19,23,27);if(!SD.begin(27,SPI,SdClockPolicy::validated(meta.getUInt("sdClock",4000000))))return false;
   bool fileValid=hashFile("/drive-update/maintenance.bin",size,hash);
   if(!MaintenancePolicy::canErase(meta.getUChar("phase",0),meta.getBool("mReady",false),running->address==MaintenancePolicy::MainAddress,boot->address==running->address,fileValid))return false;
   notice(d,"Finalizando atualizacao do sistema...");

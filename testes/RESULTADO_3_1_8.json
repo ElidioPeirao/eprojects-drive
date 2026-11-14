@@ -120,6 +120,11 @@
     "exit": 0
   },
   {
+    "test": "test_latest_policy.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_maintenance_driver.cpp",
     "pass": true,
     "exit": 0
@@ -151,6 +156,11 @@
   },
   {
     "test": "test_release_filter.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_sd_download.cpp",
     "pass": true,
     "exit": 0
   },

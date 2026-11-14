@@ -8,6 +8,7 @@
 #include <strings.h>
 #include <sys/time.h>
 #include "../recovery/DriveRecovery/ClockPolicy.h"
+#include "../recovery/DriveRecovery/RecoveryBuild.h"
 #include "../recovery/DriveRecovery/BuildClock.h"
 #include "../recovery/DriveRecovery/HttpBufferPolicy.h"
 struct String:std::string{using std::string::string;using std::string::operator=;String(const std::string&s):std::string(s){}String(unsigned n):std::string(std::to_string(n)){}bool isEmpty()const{return empty();}bool startsWith(const String&s)const{return rfind(s,0)==0;}};
@@ -43,7 +44,7 @@ class Http {
    for(unsigned attempt=0;attempt<2;attempt++){
     if(stopped(r))return false;location="";date="";esp_http_client_config_t c={};c.url=url.c_str();c.timeout_ms=8000;c.crt_bundle_attach=esp_crt_bundle_attach;c.disable_auto_redirect=true;c.buffer_size=HttpBufferPolicy::ReceiveBytes;c.buffer_size_tx=tx;c.event_handler=event;c.user_data=this;c.tls_version=ESP_HTTP_CLIENT_TLS_VER_TLS_1_2;
     handle=esp_http_client_init(&c);if(!handle){r.error="Sem memoria para HTTPS.";return false;}
-    bool headers=esp_http_client_set_header(handle,"User-Agent","DRIVE-Recovery/3.1.7")==ESP_OK;
+    bool headers=esp_http_client_set_header(handle,"User-Agent","DRIVE-Recovery/" RECOVERY_BUILD_VERSION)==ESP_OK;
     if(api){if(r.token.isEmpty()){r.error="Cadastre o token pelo USB.";return false;}String auth="Bearer "+r.token;headers=headers&&esp_http_client_set_header(handle,"Authorization",auth.c_str())==ESP_OK&&esp_http_client_set_header(handle,"Accept",apiAsset(url)?"application/octet-stream":"application/vnd.github+json")==ESP_OK&&esp_http_client_set_header(handle,"X-GitHub-Api-Version","2022-11-28")==ESP_OK;}
     if(!headers){r.error="Falha preparando cabecalhos HTTP.";return false;}
     Serial.printf("OTA HTTP: urlBytes=%u tx=%u rx=%u etapa=%s TLS=1.2 tentativa=%u\n",(unsigned)url.length(),(unsigned)tx,(unsigned)HttpBufferPolicy::ReceiveBytes,api?"API":"arquivo",attempt+1);

@@ -30,7 +30,7 @@ inline int esp_partition_write(const esp_partition_t*p,uint32_t at,const void*b,
 struct esp_partition_pos_t {uint32_t offset,size;};struct esp_image_metadata_t{};
 inline int esp_image_verify(int,const esp_partition_pos_t*,esp_image_metadata_t*){return flash[0]==0xe9?0:-1;}
 struct File {bool good=true;size_t at=0;operator bool()const{return good;}size_t size()const{return payload.size();}size_t read(uint8_t*b,size_t n){n=min(n,payload.size()-at);memcpy(b,payload.data()+at,n);at+=n;return n;}void close(){}};
-struct SDClass{template<class T>bool begin(int,T&,int){return card;}File open(const char*){File f;f.good=card;return f;}};inline SDClass SD;
+inline unsigned sdFrequency=0;struct SDClass{template<class T>bool begin(int,T&,int frequency){sdFrequency=frequency;return card;}File open(const char*){File f;f.good=card;return f;}};inline SDClass SD;
 struct SPIClass{void begin(int,int,int,int){}};inline SPIClass SPI;
 inline std::map<std::string,uint32_t> nums;inline std::map<std::string,String> texts;
 struct Preferences {bool begin(const char*,bool){return true;}void end(){}unsigned getUChar(const char*k,unsigned def){return nums.count(k)?nums[k]:def;}uint32_t getUInt(const char*k,uint32_t def){return nums.count(k)?nums[k]:def;}bool getBool(const char*k,bool def){return nums.count(k)?nums[k]:def;}String getString(const char*k,const char*def){return texts.count(k)?texts[k]:String(def);}unsigned putUChar(const char*k,unsigned n){nums[k]=n;durable();return 1;}};

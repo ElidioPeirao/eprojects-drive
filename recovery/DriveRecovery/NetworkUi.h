@@ -9,11 +9,12 @@ bool submitNetwork(NetworkJobs::Request*r){
  display.flush();Serial.printf("OTA UI: pedido=%lu tipo=%u enfileirado\n",(unsigned long)r->ticket,(unsigned)r->kind);return true;
 }
 void beginBrowse(bool resume){
+ homeStatus="";if(!resume)timing={};
  if(settings.getString("ssid","").isEmpty()){working=false;showNetworks();return;}
  auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){working=false;showError("Sem memoria para conectar.");return;}
  r->kind=NetworkJobs::Connect;r->flow=resume?NetworkJobs::ResumeConnected:NetworkJobs::BrowseConnected;r->ssid=settings.getString("ssid","");r->password=settings.getString("wifi","");r->savedTime=settings.getUInt("tlsTime",0);progress("Conectando ao Wi-Fi...");submitNetwork(r);
 }
-void beginReleasePage(unsigned page){auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Sem memoria para consultar versoes.");return;}r->kind=NetworkJobs::Json;r->flow=NetworkJobs::ReleasePage;r->page=page;r->limit=524288;r->url="https://api.github.com/repos/"+String(REPO)+"/releases?per_page=5&page="+String(page);progress("Buscando versoes disponiveis...");submitNetwork(r);}
+void beginReleasePage(unsigned page){auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Sem memoria para consultar versoes.");return;}r->kind=NetworkJobs::Json;r->flow=NetworkJobs::ReleasePage;r->page=page;r->limit=524288;r->url="https://api.github.com/repos/"+String(REPO)+"/releases/latest";progress("Buscando a atualizacao mais recente...");submitNetwork(r);}
 void beginDownload(unsigned next){
  while(next<3&&!(next==0?plan.firmware:next==1?plan.hmi:plan.maintenance))next++;
  if(next==3){if(!phase(SdPolicy::Downloaded)){working=false;showError("Falha registrando arquivos baixados.");return;}recover();return;}
@@ -31,9 +32,12 @@ void acceptNetworkResult(NetworkJobs::Request&r){
  if(r.flow==BrowseConnected){releaseCount=0;beginReleasePage(1);return;}
  if(r.flow==ResumeConnected){beginDownload(0);return;}
  if(r.flow==ReleasePage){
-  cJSON*root=cJSON_Parse(r.body.c_str());if(!cJSON_IsArray(root)){Serial.printf("OTA JSON UI: bytes=%u heap=%u maiorBloco=%u\n",(unsigned)r.body.length(),(unsigned)esp_get_free_heap_size(),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));cJSON_Delete(root);showError("Lista de versoes invalida.");return;}int count=cJSON_GetArraySize(root);cJSON*row=nullptr;
-  cJSON_ArrayForEach(row,root){if(releaseCount>=10)break;if(cJSON_IsTrue(cJSON_GetObjectItem(row,"draft"))||cJSON_IsTrue(cJSON_GetObjectItem(row,"prerelease")))continue;Release candidate;candidate.tag=str(row,"tag_name");if(!SdExperience::supported(candidate.tag.c_str()))continue;candidate.manifest=str(row,"manifest");if(githubUrl(candidate.manifest))releases[releaseCount++]=candidate;}
-  cJSON_Delete(root);if(count==5&&r.page<3&&releaseCount<10){beginReleasePage(r.page+1);return;}listOffset=0;versions();return;
+  cJSON*root=cJSON_Parse(r.body.c_str());if(!cJSON_IsObject(root)){cJSON_Delete(root);showError("Resposta da versao mais recente invalida.");return;}
+  Release candidate;candidate.tag=str(root,"tag_name");candidate.manifest=str(root,"manifest");bool stable=cJSON_IsFalse(cJSON_GetObjectItem(root,"draft"))&&cJSON_IsFalse(cJSON_GetObjectItem(root,"prerelease"));cJSON_Delete(root);
+  auto decision=LatestPolicy::decide(candidate.tag.c_str(),settings.getString("fwVersion","").c_str(),RECOVERY_BUILD_VERSION);
+  if(!stable||decision==LatestPolicy::Invalid||!githubUrl(candidate.manifest)){showError("A versao mais recente nao e compativel com este aparelho.");return;}
+  if(decision==LatestPolicy::NoUpdate){noUpdates();return;}
+  releases[0]=candidate;releaseCount=1;listOffset=0;chooseRelease(0);return;
  }
  if(r.flow==ManifestDone){
   if(!decodeJob(r.body)){showError(failure);return;}if(!SdExperience::same(r.expectedVersion.c_str(),job.version.c_str())){showError("Versao do manifesto difere da versao escolhida.");return;}
@@ -42,11 +46,11 @@ void acceptNetworkResult(NetworkJobs::Request&r){
  if(r.flow==InspectDone){
   String hash=settings.getString("hmiSha","");bool hashDiff=observedUiKnown&&settings.getUInt("hmiSig",0)==observedUiSignature&&hash.length()&&hash!=job.hmi.hash;
   plan=SdPolicy::choose(r.firmwareMatch,observedUiKnown,observedUiVersion,observedUiSignature,job.uiVersion,job.uiSignature,hashDiff);plan.maintenance=job.hasMaintenance&&!r.maintenanceMatch;
-  if(!plan.firmware&&!plan.hmi&&!plan.maintenance){pendingManifest="";::completed(true);return;}
+  if(!plan.firmware&&!plan.hmi&&!plan.maintenance){noUpdates();return;}
   uint32_t missing=0;if(plan.firmware&&!r.cachedFirmware)missing+=job.firmware.size;if(plan.hmi&&!r.cachedHmi)missing+=job.hmi.size;if(plan.maintenance&&!r.cachedMaintenance)missing+=job.maintenance.size;
   timing=SdExperience::estimate(plan,job.firmware.size,job.hmi.size,missing,settings.getUInt("netRate",262144),job.maintenance.size);summary();return;
  }
- if(r.flow==FirmwareDone||r.flow==DisplayDone||r.flow==MaintenanceDone){if(r.elapsed>1000&&r.bytes.load()){uint64_t rate=(uint64_t)r.bytes.load()*1000/r.elapsed;settings.putUInt("netRate",min((uint32_t)2097152,max((uint32_t)4096,(uint32_t)rate)));}beginDownload(r.flow==FirmwareDone?1:r.flow==DisplayDone?2:3);return;}
+ if(r.flow==FirmwareDone||r.flow==DisplayDone||r.flow==MaintenanceDone){if(settings.getUInt("sdClock",4000000)!=NetworkJobs::cardClock&&settings.putUInt("sdClock",NetworkJobs::cardClock)!=4){working=false;showError("Falha salvando configuracao do cartao.");return;}if(r.elapsed>1000&&r.bytes.load()){uint64_t rate=(uint64_t)r.bytes.load()*1000/r.elapsed;settings.putUInt("netRate",min((uint32_t)2097152,max((uint32_t)4096,(uint32_t)rate)));}beginDownload(r.flow==FirmwareDone?1:r.flow==DisplayDone?2:3);return;}
  if(r.flow==FilesVerified){payloadsChecked=true;recover();return;}
 }
 void networkTick(){
@@ -55,5 +59,6 @@ void networkTick(){
  r=networkRequest;if(!r||!networkGate.current(r->ticket))return;
  uint32_t now=millis();if(now-networkUiAt<200)return;networkUiAt=now;
  if(r->kind==NetworkJobs::Connect){unsigned step=r->step.load();if(step!=networkUiStep){networkUiStep=step;progress(step==2?"Preparando conexao...":"Conectando ao Wi-Fi...");if(SdPolicy::canExit((SdPolicy::Phase)settings.getUChar("phase",0))){auto b=RecoveryLayout::ChangeNetwork;button(b.x,b.y,b.w,b.h,"Trocar rede");}}}
+ if(r->kind==NetworkJobs::FileDownload&&r->step.load()!=networkUiStep){networkUiStep=r->step.load();progress("Tentando baixar novamente...");}
  if(r->kind==NetworkJobs::FileDownload&&r->bytes.load())progress(progressMessage,r->bytes.load(),r->total);
 }

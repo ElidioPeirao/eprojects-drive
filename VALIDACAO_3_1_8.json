@@ -1,6 +1,6 @@
 {
   "status": "candidato de teste - nao gravado no aparelho",
-  "firmware": "3.1.7",
+  "firmware": "3.1.8",
   "ui": "3.0.3",
   "githubPublished": false,
   "partitionLayout": "esp32-classic-recovery-v1",
@@ -48,8 +48,8 @@
       3
     ]
   ],
-  "firmwareBytes": 1444848,
-  "recoveryBytes": 1230576,
+  "firmwareBytes": 1444896,
+  "recoveryBytes": 1233328,
   "tftBytes": 15429436,
   "checks": [
     "duas compilacoes",
@@ -61,22 +61,26 @@
     "keyboard geometry and touch packet tests",
     "20 C regression suites",
     "maintenance policy: 4096 guards and 340 reset boundaries",
-    "real installer with mock SDK: 76 fault scenarios",
+    "real installer with mock SDK: 78 fault scenarios",
     "actual setup body with fake IO: 16 saved-credential/pending-phase combinations; idle boot offline",
     "clock fallback, saved UTC and HTTP Date validation",
     "actual worker connect with fake IO: blocked NTP, available NTP, network failure, cancel",
     "actual UI dispatcher: delayed response, stale/cancelled result, queue full, ticket rollover",
     "actual streamed release filter: 144105 bytes to 725 bytes, bounded allocator, chunks 1/7/1024, OOM, cancellation, incomplete JSON, wrong schema, trailing data",
-    "3.1.6 live API filter metrics retained; filter/parser unchanged in 3.1.7",
+    "3.1.6 live API filter metrics retained; filter/parser unchanged in 3.1.8",
     "actual NativeUi.h with fake serial: progress message update 2 commands instead of 11 on page reload; unchanged fields omitted; shrink/empty lists and keyboard transitions",
     "display frame reader and nonblocking page timing: mixed packets, queue full, rollover",
     "worker reuses same SSID and password, reconnects on changes; clock/certificate policy retained",
+    "latest-only API object and numeric version policy: same/newer/older, equal version verifies components, maintenance version prevents stale-NVS downgrade",
+    "actual SD downloader with mock filesystem/HTTP: partial writes, 512-byte chunks, bounded restart at 1 MHz, cleanup before remount, network/cancel/no-space/integrity cases",
+    "saved SD clock used by recovery and maintenance installer; invalid clock clamped",
+    "live /latest object filtered: 13462 bytes to 151 bytes; no credentials stored",
     "actual HTTPS client: EOF-only bounded retry; certificate bundle required; TLS 1.2; token isolated from signed redirect; 401 and cancellation",
     "40 base backgrounds reconstructed exactly; base controls/events preserved",
     "software compositor reproduced old bug and verified 22 button captions after initialization",
     "visibility order corrected and explicit caption refresh added",
     "HTTP TX: long signed request reproduces default 512-byte truncation; 8192 URL lengths checked",
-    "previous 3.1.4 redirect probe retained as fixture; no new private network probe in 3.1.7",
+    "previous 3.1.4 redirect probe retained as fixture; no new private network probe in 3.1.8",
     "new project TFT guard: 16,000,000 bytes; release budget 15,500,000 bytes"
   ],
   "releaseListFilter": {
@@ -87,7 +91,11 @@
     "physicalValidation": false
   },
   "latencyPhysicalValidation": false,
+  "latestOnly": true,
+  "sdWritePhysicalValidation": false,
   "pending": [
+    "confirmar gravacao no cartao do usuario; errno da falha original nao estava no log",
+    "testar proposta unica e aviso sem atualizacao no aparelho",
     "confirmar reducao dos 2-3 segundos com OTA TOQUE e OTA TELA; causa fisica ainda nao medida",
     "causa e resolucao do EOF TLS na rede do usuario; TLS 1.2 ja era padrao do SDK",
     "download HTTPS com URLs assinadas no ESP real",
