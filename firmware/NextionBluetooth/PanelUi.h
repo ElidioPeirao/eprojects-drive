@@ -2,7 +2,7 @@
 #include <stdint.h>
 struct UiBox {uint16_t x,y,w,h;};
 struct DigitSet {uint16_t first,w,h,dot;};
-static const uint32_t UI_SIGNATURE=142362082UL;
+static const uint32_t UI_SIGNATURE=142362085UL;
 static const uint16_t UI_BG=2146,UI_CARD=4291;
 static const DigitSet DIGITS[]={
  {34,68,104,22},

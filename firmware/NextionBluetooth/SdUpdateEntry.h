@@ -1,6 +1,6 @@
 #pragma once
 #include <esp_ota_ops.h>
-// The recovery application is never overwritten by an Internet update.
+// Maintenance replacement runs from the main application only, after panel/UI verification.
 // Its own Wi-Fi/TLS allocations cannot compete with the Bluetooth controller.
 inline bool enterSdUpdater() {
  const esp_partition_t *recovery=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_FACTORY,"rescue");

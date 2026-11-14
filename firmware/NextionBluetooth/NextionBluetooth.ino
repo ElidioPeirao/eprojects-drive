@@ -23,6 +23,7 @@
 #include "ShiftLights.h"
 #include "Product.h"
 #include "SdUpdateEntry.h"
+#include "MaintenanceInstall.h"
 #include "SerialMemory.h"
 #include "PanelProfiles.h"
 #include "TripHistory.h"
@@ -1065,7 +1066,7 @@ void render() {
 
 void handle(String line) {
  if(line.startsWith("HMI:")){int end=line.indexOf(':',4);String version=line.substring(4,end>4?end:line.length());unsigned code=version.toInt();if(code>=1000&&code<10000)pcUiObserved=String(code/1000)+"."+String((code/100)%10)+"."+String(code%100);else pcUiObserved=version;
-  if(line=="HMI:3000:"+String(UI_SIGNATURE)||line=="HMI:2100:142362081"||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
+  if(line=="HMI:3003:"+String(UI_SIGNATURE)||line=="HMI:3002:142362084"||line=="HMI:3001:142362083"||line=="HMI:3000:142362082"||line=="HMI:2100:142362081"||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
   hmiV12=false;uiSession.compatible=0;
   if(line.startsWith("HMI:1100:")||line.startsWith("HMI:1014:")||line.startsWith("HMI:1011:")||line.startsWith("HMI:1012:")||line.startsWith("HMI:1013:")){hmiV9=hmiV10=hmiLegacyDesign=true;uiSession.compatible=1;}
   else if(line=="HMI:12"||line=="HMI:1010"){hmiV9=hmiV10=hmiLegacyDesign=true;}
@@ -1497,6 +1498,7 @@ void setup() {
   Serial.printf("\nDRIVE " PRODUCT_VERSION " reset=%u\n",(unsigned)esp_reset_reason());bootMemory("inicio setup");
   diagnosticLog.write("BOOT","EPROJECTS DRIVE " PRODUCT_VERSION " / DRIVE Studio USB.");
   Hmi.setRxBufferSize(buffers.hmiRx);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
+  MaintenanceInstall::resume(Hmi);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
   if(permit&&preferences.getBool("nxconfirm",false))NxMaintenance::completed(Hmi,preferences);
   if(permit&&preferences.getBool("nxbridge",false))NxMaintenance::bridge(Hmi,preferences);

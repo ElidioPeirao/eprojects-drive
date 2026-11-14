@@ -135,7 +135,9 @@
     "ABC|76|29": 1274
   },
   "addedImageBytes": 654056,
-  "hmiVersion": 3000,
-  "hmiSignature": 142362082,
-  "compiled": false
+  "hmiVersion": 3003,
+  "hmiSignature": 142362085,
+  "compiled": true,
+  "updatedPage": 12,
+  "optimization": "shared header + cropped body"
 }

@@ -1,7 +1,9 @@
 #pragma once
 // ESP32 DevKit com ESP32-WROOM-32 (Bluetooth classico + BLE).
 // Arduino IDE: pacote esp32 by Espressif Systems 3.3.2.
-// Placa ESP32 Dev Module / Partition Scheme: Huge APP (3MB No OTA).
+// Compilacao: ESP32 Dev Module, DIO/40 MHz, partitions.csv deste sketch.
+// NAO use Upload padrao do Arduino IDE: ele grava em 0x10000 (recuperador).
+// Neste layout o programa principal deve ser gravado em 0x150000 pelo Studio.
 constexpr int NEXTION_RX_PIN = 16; // TX do Nextion, nivel TTL 3.3V. Converter nivel se TX for 5V.
 constexpr int NEXTION_TX_PIN = 17; // Envia ao RX do Nextion.
 constexpr unsigned NEXTION_BAUD = 115200;

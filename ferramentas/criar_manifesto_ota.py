@@ -1,30 +1,19 @@
-"""Build release metadata AFTER uploading the two payload assets to GitHub.
-No tokens accepted, stored, or logged. Supply the release's JSON obtained locally.
+"""Create the v2 manifest only from uploaded, digest-verified GitHub release assets.
+Usage: python criar_manifesto_ota.py release-assets.json drive-ota.json
+No token is read or stored by this script.
 """
-import argparse,json,hashlib
 from pathlib import Path
-p=argparse.ArgumentParser()
-p.add_argument('--release-json',type=Path,required=True)
-p.add_argument('--firmware',type=Path,required=True)
-p.add_argument('--tft',type=Path,required=True)
-p.add_argument('--version',required=True)
-p.add_argument('--ui-version',type=int,required=True)
-p.add_argument('--ui-signature',type=int,required=True)
-p.add_argument('--output',type=Path,required=True)
-a=p.parse_args()
-release=json.loads(a.release_json.read_text(encoding='utf-8-sig'))
-def payload(path,max_size):
-    assert path.is_file(),path
-    data=path.read_bytes();assert 4096<=len(data)<=max_size,'Tamanho incompativel'
-    assets=[x for x in release['assets'] if x['name']==path.name]
-    assert len(assets)==1,'Envie primeiro o arquivo como asset da release'
-    asset=assets[0]
-    assert asset['size']==len(data),'Tamanho publicado difere do arquivo local'
-    url=asset['url']
-    assert url.startswith('https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/')
-    return dict(url=url,size=len(data),sha256=hashlib.sha256(data).hexdigest())
-manifest=dict(format='drive-sd-update-v1',target='esp32-classic-recovery-v1',nextion='NX4832T035_011',version=a.version,uiVersion=a.ui_version,uiSignature=a.ui_signature,
-              firmware=payload(a.firmware,0x1c0000),ihm=payload(a.tft,16777216))
-assert a.output.name=='drive-ota.json'
-a.output.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
-print('Manifesto criado; publique drive-ota.json na mesma release.')
+import hashlib,json,re,sys
+r=Path(__file__).resolve().parent.parent
+release=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8-sig'))
+assets=release.get('assets',[]) if isinstance(release,dict) else release
+version=re.search(r'#define PRODUCT_VERSION "([^"]+)"',(r/'firmware/NextionBluetooth/Product.h').read_text(encoding='utf-8')).group(1)
+if isinstance(release,dict) and 'tag_name' in release:assert release['tag_name']=='v'+version
+out={'format':'drive-sd-update-v2','target':'esp32-classic-recovery-v1','nextion':'NX4832T035_011','version':version,'uiVersion':3003,'uiSignature':142362085,'maintenanceProtocol':1}
+for key,path,cap in [('firmware','instalacao/firmware.bin',0x1c0000),('ihm','ihm/EPROJECTS_DRIVE_3_0_3.tft',16000000),('maintenance','instalacao/recovery.bin',0x140000)]:
+ p=r/path;data=p.read_bytes();sha=hashlib.sha256(data).hexdigest();found=[a for a in assets if a.get('name')==p.name];assert len(found)==1,p.name
+ a=found[0];assert 0<len(data)<=cap and a.get('size')==len(data) and a.get('digest')=='sha256:'+sha,p.name
+ assert re.fullmatch(r'https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/[0-9]+',a.get('url',''))
+ out[key]={'url':a['url'],'size':len(data),'sha256':sha}
+Path(sys.argv[2]).write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
+print('Manifesto v2 verificado: firmware + IHM + maintenance; nenhuma credencial incluida.')
