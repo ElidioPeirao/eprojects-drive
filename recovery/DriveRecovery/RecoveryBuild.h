@@ -1,2 +1,2 @@
 #pragma once
-#define RECOVERY_BUILD_VERSION "3.1.9"
+#define RECOVERY_BUILD_VERSION "3.1.10"

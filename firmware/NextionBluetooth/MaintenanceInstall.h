@@ -23,7 +23,7 @@ inline bool attempt(HardwareSerial&d,Preferences&meta){
  // A reset after readback verification only needs the final boot selection.
  bool done=hashPartition(target,size,hash)&&imageValid(target);
  if(!done){
-  SPI.begin(18,19,23,27);if(!SD.begin(27,SPI,SdClockPolicy::validated(meta.getUInt("sdClock",4000000))))return false;
+  SPI.begin(18,19,23,27);if(!SD.begin(27,SPI,SdClockPolicy::validated(meta.getUInt("sdClock",SdClockPolicy::Default))))return false;
   bool fileValid=hashFile("/drive-update/maintenance.bin",size,hash);
   if(!MaintenancePolicy::canErase(meta.getUChar("phase",0),meta.getBool("mReady",false),running->address==MaintenancePolicy::MainAddress,boot->address==running->address,fileValid))return false;
   notice(d,"Finalizando atualizacao do sistema...");

@@ -196,7 +196,7 @@ void setup(){
  uint32_t observedUi=0,observedSig=0;nativeUi=displayValue("ui",observedUi)&&displayValue("uisig",observedSig)&&((observedUi==3000&&observedSig==142362082)||(observedUi==3001&&observedSig==142362083)||(observedUi==3002&&observedSig==142362084)||(observedUi==3003&&observedSig==142362085));
  observedUiVersion=observedUi;observedUiSignature=observedSig;observedUiKnown=observedSig!=0;
  uint32_t theme=0;if(displayValue("theme",theme)&&theme<5){uiTheme=theme;const uint16_t accents[]={64448,14047,2016,65535,42325};ORANGE=accents[theme];}
- SPI.begin(18,19,23,27);NetworkJobs::cardClock=SdClockPolicy::validated(settings.getUInt("sdClock",4000000));mounted=SD.begin(27,SPI,NetworkJobs::cardClock);if(mounted)SD.mkdir("/drive-update");WiFi.mode(WIFI_STA);
+ SPI.begin(18,19,23,27);NetworkJobs::cardClock=SdClockPolicy::validated(settings.getUInt("sdClock",SdClockPolicy::Default));Serial.printf("OTA SD: iniciando SPI clock=%lu\n",(unsigned long)NetworkJobs::cardClock);mounted=SD.begin(27,SPI,NetworkJobs::cardClock);if(mounted)SD.mkdir("/drive-update");Serial.printf("OTA SD: montagem=%u\n",mounted?1:0);WiFi.mode(WIFI_STA);
  recoveryConsoleReady=true;usb();if(!NetworkJobs::begin()){showError("Sem memoria para iniciar a rede.");return;}if(settings.getUChar("phase",0))recover();else home();
 }
 void loop(){

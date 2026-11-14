@@ -11,6 +11,8 @@ int main(){
  reset();running=&factory;{Preferences p;HardwareSerial d;assert(!MaintenanceInstall::attempt(d,p)&&erasures==0);}++cases;
  reset();badReadback=true;{Preferences p;HardwareSerial d;assert(!MaintenanceInstall::attempt(d,p)&&selected==&mainPart&&nums["phase"]==6);}badReadback=false;finish();++cases;
  reset();finish();card=false;running=&mainPart;finish();++cases; // verified image can finish without SD
- reset();nums["sdClock"]=1000000;finish();assert(sdFrequency==1000000);++cases;reset();nums["sdClock"]=123;finish();assert(sdFrequency==4000000);++cases;
+ reset();nums["sdClock"]=1000000;finish();assert(sdFrequency==1000000);++cases;reset();nums["sdClock"]=123;finish();assert(sdFrequency==1000000);++cases;
+ reset();nums["sdClock"]=4000000;finish();assert(sdFrequency==1000000);++cases;
+ reset();nums["sdClock"]=400000;finish();assert(sdFrequency==400000);++cases;
  printf("Actual maintenance installer: %u reset/missing-card/corruption/wrong-partition/readback scenarios passed (mock flash/crypto).\n",cases);
 }

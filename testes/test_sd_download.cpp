@@ -7,6 +7,7 @@
 #include <cassert>
 #include <cerrno>
 #include <cstdio>
+#include "../recovery/DriveRecovery/SdClockPolicy.h"
 using std::min;
 struct String:std::string{using std::string::string;using std::string::operator=;String(const std::string&s):std::string(s){}};
 struct Payload{String url="https://api.github.com/asset",hash="expected";uint32_t size=8192;};struct Request{Payload firmware;String path="/drive-update/firmware.bin",error;std::atomic<bool>cancel{false};std::atomic<unsigned>step{0};std::atomic<uint32_t>bytes{0};};
@@ -14,11 +15,11 @@ std::vector<uint8_t>image;std::map<std::string,std::vector<uint8_t>>files;unsign
 bool stopped(Request&r){return r.cancel.load();}void vTaskDelay(unsigned){}int SPI=0;constexpr int FILE_WRITE=1;
 struct Log{template<class...T>void printf(const char*,T...){}void println(const char*){}}Serial;
 struct File{String path;bool open=true;File(String p):path(p){files[p].clear();fileLive++;}File(const File&)=delete;~File(){close();}operator bool()const{return open;}uint32_t position(){return files[path].size();}size_t write(const uint8_t*b,size_t n){assert(n<=512);auto&v=files[path];if((mode==1||mode==2)&&v.size()>=1536&&(mode==2||!mountedCount)){errno=5;return 0;}if(mode==3)n=min(n,(size_t)99);v.insert(v.end(),b,b+n);if(mode==4&&!mountedCount&&v.size()==n)v[0]^=1;if(mode==7&&active)active->cancel=true;return n;}void flush(){}uint32_t size(){return files[path].size()-(mode==8&&!mountedCount?1:0);}void close(){if(open){open=false;fileLive--;}}};
-struct Disk{bool exists(const String&p){return p=="/drive-update"||files.count(p);}bool remove(const String&p){files.erase(p);return true;}uint64_t totalBytes(){return capacity;}uint64_t usedBytes(){uint64_t n=0;for(auto&v:files)n+=v.second.size();return n;}File open(const String&p,int){return File(p);}bool rename(const String&a,const String&b){if(!files.count(a))return false;files[b]=files[a];files.erase(a);return true;}void end(){assert(fileLive==0&&httpLive==0);}bool begin(int,int&,uint32_t hz){assert(hz==1000000);mountedCount++;return mountWorks;}bool mkdir(const char*){return true;}}SD;
+struct Disk{bool exists(const String&p){return p=="/drive-update"||files.count(p);}bool remove(const String&p){files.erase(p);return true;}uint64_t totalBytes(){return capacity;}uint64_t usedBytes(){uint64_t n=0;for(auto&v:files)n+=v.second.size();return n;}File open(const String&p,int){return File(p);}bool rename(const String&a,const String&b){if(!files.count(a))return false;files[b]=files[a];files.erase(a);return true;}void end(){assert(fileLive==0&&httpLive==0);}bool begin(int,int&,uint32_t hz){assert(hz==SdClockPolicy::Minimum);mountedCount++;return mountWorks;}bool mkdir(const char*){return true;}}SD;
 class Http{size_t at=0;public:explicit Http(Request&){httpLive++;}~Http(){httpLive--;}bool open(const String&){httpCount++;return mode!=9;}int read(char*b,size_t n){if(mode==5&&at>=2048)return -1;n=min(n,image.size()-at);memcpy(b,image.data()+at,n);at+=n;return n;}bool complete(){return at==image.size();}};
 bool verifyFile(const char*path,const Payload&p,Request&r){auto it=files.find(path);return !r.cancel&&it!=files.end()&&it->second.size()==p.size&&it->second==image;}
 enum DownloadResult{DownloadOk,StorageFault,NetworkFault,DownloadCancelled,IntegrityFault,NoSpace};
-inline uint32_t cardClock=4000000;
+inline uint32_t cardClock=SdClockPolicy::Default;
 inline DownloadResult downloadAttempt(Request&r){
  const Payload&p=r.firmware;String temporary=r.path+".part";
  if(SD.exists(temporary)&&!SD.remove(temporary)){r.error="Nao foi possivel limpar arquivo temporario no cartao.";return StorageFault;}
@@ -49,15 +50,15 @@ inline bool download(Request&r){
  for(unsigned attempt=0;attempt<2;attempt++){
   if(stopped(r))return false;r.bytes=0;auto result=downloadAttempt(r);if(result==DownloadOk)return true;
   if(stopped(r)||attempt||!(result==StorageFault||result==IntegrityFault))return false;
-  Serial.println("OTA SD: repetindo arquivo desde zero com SPI a 1 MHz");SD.end();cardClock=1000000;
+  SD.end();cardClock=SdClockPolicy::Minimum;Serial.printf("OTA SD: repetindo arquivo desde zero com SPI a %lu kHz\n",(unsigned long)(cardClock/1000));
   if(!SD.begin(27,SPI,cardClock)){r.error="Cartao nao respondeu ao reiniciar acesso.";return false;}
   if(!SD.exists("/drive-update")&&!SD.mkdir("/drive-update")){r.error="Falha preparando pasta de atualizacao no cartao.";return false;}r.error="";r.step=1;
  }
  return false;
 }
-void reset(int fault){mode=fault;files.clear();mountedCount=httpCount=httpLive=fileLive=0;mountWorks=true;capacity=2000000;image.resize(8192);for(size_t i=0;i<image.size();i++)image[i]=(i*31)&255;cardClock=4000000;}
+void reset(int fault){mode=fault;files.clear();mountedCount=httpCount=httpLive=fileLive=0;mountWorks=true;capacity=2000000;image.resize(8192);for(size_t i=0;i<image.size();i++)image[i]=(i*31)&255;cardClock=SdClockPolicy::Default;}
 int main(){
- for(int fault:{0,1,3,4,8}){reset(fault);Request r;active=&r;assert(download(r));assert(files[r.path]==image&&files.count(r.path+".part")==0);assert(!fileLive&&!httpLive);assert(httpCount==((fault==1||fault==4||fault==8)?2:1));if(fault==1||fault==4||fault==8)assert(mountedCount==1&&r.step==1&&cardClock==1000000);}
+ for(int fault:{0,1,3,4,8}){reset(fault);Request r;active=&r;assert(download(r));assert(files[r.path]==image&&files.count(r.path+".part")==0);assert(!fileLive&&!httpLive);assert(httpCount==((fault==1||fault==4||fault==8)?2:1));if(fault==1||fault==4||fault==8)assert(mountedCount==1&&r.step==1&&cardClock==SdClockPolicy::Minimum);}
  reset(2);{Request r;active=&r;assert(!download(r)&&httpCount==2&&mountedCount==1&&!files.count(r.path));}
  reset(1);mountWorks=false;{Request r;active=&r;assert(!download(r)&&httpCount==1&&mountedCount==1);}
  reset(5);{Request r;active=&r;assert(!download(r)&&httpCount==1&&mountedCount==0&&!files.count(r.path));}

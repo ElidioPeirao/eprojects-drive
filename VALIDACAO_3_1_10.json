@@ -1,0 +1,110 @@
+{
+  "status": "candidato de teste - nao gravado no aparelho",
+  "firmware": "3.1.10",
+  "ui": "3.0.3",
+  "githubPublished": false,
+  "partitionLayout": "esp32-classic-recovery-v1",
+  "hostSuites": 44,
+  "hmiChanged": false,
+  "observedPhysicalUpdate319": {
+    "input": "LOG NOVO PARA ATUALIZAR PARA A 3.1.9.log",
+    "sourceSha256": "9e8be75e5ff1d1d079eeef4177b3c57a6569f9a347cfe29e72a074266c1744ac",
+    "updaterBefore319": true,
+    "target": "3.1.9",
+    "httpFileSizes": [
+      1446496,
+      1239808
+    ],
+    "writeErrors": [
+      "OTA SD: escrita falhou offset=314880 pedido=512 gravado=0 posicao=4294967295 errno=5"
+    ],
+    "storageErrorCount": 1,
+    "initialSdHz": 4000000,
+    "successfulRetryHz": 1000000,
+    "confirmedFiles": [
+      "OTA SD: arquivo confirmado bytes=1446496",
+      "OTA SD: arquivo confirmado bytes=1239808"
+    ],
+    "newMaintenanceConfirmed": true,
+    "updateCompletePhase4": true,
+    "newMainBootConfirmed": true,
+    "heapAfterREC": 27536,
+    "largestBlockAfterREC": 26612,
+    "panicBrownout": false,
+    "garbledLineObserved": true,
+    "garbledLineCause": "undetermined from text capture",
+    "wireLengthCmUserApprox": 10,
+    "notes": [
+      "Initial phase=7 SD=0 status occurs before SD mount; subsequent phase=4 SD=1 confirms recovery completes.",
+      "SW_CPU_RESET entries align with main/maintenance handoff and final panel restart.",
+      "Slow 1515 ms display response is a latency sample, not evidence of a failed installation.",
+      "Success at 1 MHz does not prove physical cause or universal reliability."
+    ],
+    "powerUserConfirmed": "Nextion via ESP 5V/VIN from USB; SD via ESP 3.3V"
+  },
+  "checks": [
+    "two ESP32 SDK compilations and exact staged source checks",
+    "real partition limits, table equality, HMI identity and TFT size/header",
+    "44 host suites including all previous feature regressions",
+    "SD clock migration: 4 MHz/invalid -> 1 MHz; saved 400 kHz retained; same policy in both apps",
+    "actual downloader: partial writes, one 400 kHz restart, persistent fault, cancellation, network failure, no space, SHA mismatch, stale .part cleanup",
+    "actual maintenance installer with mock SDK: 80 fault/reset/clock scenarios",
+    "48 HMI pages unchanged, no delay/while/for events; 40 backgrounds pixel-exact and 22 caption layers preserved",
+    "all TLS, manifest cache, latest-only policy, network cancellation and paced UI regressions retained"
+  ],
+  "hardwareValidationOf3110": false,
+  "pending": [
+    "physical repeated SD writes and complete update with conservative clocks",
+    "power integrity verification while Wi-Fi, display and card share USB-powered controller",
+    "real power-cut tests",
+    "cause of corrupted USB text line not determined from capture"
+  ],
+  "latestOnly": true,
+  "partitions": [
+    [
+      "nvs",
+      36864,
+      20480,
+      1,
+      2
+    ],
+    [
+      "otadata",
+      57344,
+      8192,
+      1,
+      0
+    ],
+    [
+      "rescue",
+      65536,
+      1310720,
+      0,
+      0
+    ],
+    [
+      "drive",
+      1376256,
+      1835008,
+      0,
+      16
+    ],
+    [
+      "spiffs",
+      3211264,
+      917504,
+      1,
+      130
+    ],
+    [
+      "coredump",
+      4128768,
+      65536,
+      1,
+      3
+    ]
+  ],
+  "firmwareBytes": 1446496,
+  "recoveryBytes": 1239904,
+  "tftBytes": 15429436
+}

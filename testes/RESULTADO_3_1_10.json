@@ -175,6 +175,11 @@
     "exit": 0
   },
   {
+    "test": "test_sd_clock.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_sd_download.cpp",
     "pass": true,
     "exit": 0

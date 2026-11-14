@@ -15,6 +15,7 @@
 #include "HttpBufferPolicy.h"
 #include "ReleaseFilter.h"
 #include "RecoveryBuild.h"
+#include "SdClockPolicy.h"
 namespace NetworkJobs {
 struct Payload {String url,hash;uint32_t size=0;};
 enum Kind {Scan,Connect,Json,FileDownload,Inspect,VerifyFiles};
@@ -119,7 +120,7 @@ inline bool json(Request&r){
  if(!stopped(r)&&h.complete()){if(r.flow==ManifestDone&&hasManifestProof(r)&&(r.body.length()!=r.manifestSize||bodyDigest(r.body)!=r.manifestHash)){httpConnection.drop();r.error="Manifesto nao confere com o SHA-256 da release.";return false;}cacheManifest(r);return true;}r.error="Resposta HTTPS incompleta.";return false;
 }
 enum DownloadResult{DownloadOk,StorageFault,NetworkFault,DownloadCancelled,IntegrityFault,NoSpace};
-inline uint32_t cardClock=4000000;
+inline uint32_t cardClock=SdClockPolicy::Default;
 inline DownloadResult downloadAttempt(Request&r){
  const Payload&p=r.firmware;String temporary=r.path+".part";
  if(SD.exists(temporary)&&!SD.remove(temporary)){r.error="Nao foi possivel limpar arquivo temporario no cartao.";return StorageFault;}
@@ -150,7 +151,7 @@ inline bool download(Request&r){
  for(unsigned attempt=0;attempt<2;attempt++){
   if(stopped(r))return false;r.bytes=0;auto result=downloadAttempt(r);if(result==DownloadOk)return true;
   if(stopped(r)||attempt||!(result==StorageFault||result==IntegrityFault))return false;
-  Serial.println("OTA SD: repetindo arquivo desde zero com SPI a 1 MHz");SD.end();cardClock=1000000;
+  SD.end();cardClock=SdClockPolicy::Minimum;Serial.printf("OTA SD: repetindo arquivo desde zero com SPI a %lu kHz\n",(unsigned long)(cardClock/1000));
   if(!SD.begin(27,SPI,cardClock)){r.error="Cartao nao respondeu ao reiniciar acesso.";return false;}
   if(!SD.exists("/drive-update")&&!SD.mkdir("/drive-update")){r.error="Falha preparando pasta de atualizacao no cartao.";return false;}r.error="";r.step=1;
  }

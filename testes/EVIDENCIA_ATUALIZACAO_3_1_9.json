@@ -1,0 +1,36 @@
+{
+  "input": "LOG NOVO PARA ATUALIZAR PARA A 3.1.9.log",
+  "sourceSha256": "9e8be75e5ff1d1d079eeef4177b3c57a6569f9a347cfe29e72a074266c1744ac",
+  "updaterBefore319": true,
+  "target": "3.1.9",
+  "httpFileSizes": [
+    1446496,
+    1239808
+  ],
+  "writeErrors": [
+    "OTA SD: escrita falhou offset=314880 pedido=512 gravado=0 posicao=4294967295 errno=5"
+  ],
+  "storageErrorCount": 1,
+  "initialSdHz": 4000000,
+  "successfulRetryHz": 1000000,
+  "confirmedFiles": [
+    "OTA SD: arquivo confirmado bytes=1446496",
+    "OTA SD: arquivo confirmado bytes=1239808"
+  ],
+  "newMaintenanceConfirmed": true,
+  "updateCompletePhase4": true,
+  "newMainBootConfirmed": true,
+  "heapAfterREC": 27536,
+  "largestBlockAfterREC": 26612,
+  "panicBrownout": false,
+  "garbledLineObserved": true,
+  "garbledLineCause": "undetermined from text capture",
+  "wireLengthCmUserApprox": 10,
+  "notes": [
+    "Initial phase=7 SD=0 status occurs before SD mount; subsequent phase=4 SD=1 confirms recovery completes.",
+    "SW_CPU_RESET entries align with main/maintenance handoff and final panel restart.",
+    "Slow 1515 ms display response is a latency sample, not evidence of a failed installation.",
+    "Success at 1 MHz does not prove physical cause or universal reliability."
+  ],
+  "powerUserConfirmed": "Nextion via ESP 5V/VIN from USB; SD via ESP 3.3V"
+}

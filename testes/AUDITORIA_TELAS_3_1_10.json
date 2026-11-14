@@ -1,0 +1,247 @@
+{
+  "pages": [
+    {
+      "id": 0,
+      "name": "bluetooth",
+      "components": 33
+    },
+    {
+      "id": 1,
+      "name": "config",
+      "components": 26
+    },
+    {
+      "id": 2,
+      "name": "parear",
+      "components": 14
+    },
+    {
+      "id": 3,
+      "name": "painel1",
+      "components": 23
+    },
+    {
+      "id": 4,
+      "name": "painel2",
+      "components": 26
+    },
+    {
+      "id": 5,
+      "name": "painel3",
+      "components": 29
+    },
+    {
+      "id": 6,
+      "name": "painel4",
+      "components": 32
+    },
+    {
+      "id": 7,
+      "name": "painel5",
+      "components": 35
+    },
+    {
+      "id": 8,
+      "name": "painel6",
+      "components": 38
+    },
+    {
+      "id": 9,
+      "name": "sensores",
+      "components": 33
+    },
+    {
+      "id": 10,
+      "name": "monitor",
+      "components": 24
+    },
+    {
+      "id": 11,
+      "name": "menu",
+      "components": 29
+    },
+    {
+      "id": 12,
+      "name": "atualizar",
+      "components": 20
+    },
+    {
+      "id": 13,
+      "name": "diagnostico",
+      "components": 38
+    },
+    {
+      "id": 14,
+      "name": "falha",
+      "components": 17
+    },
+    {
+      "id": 15,
+      "name": "senha",
+      "components": 26
+    },
+    {
+      "id": 16,
+      "name": "racing",
+      "components": 29
+    },
+    {
+      "id": 17,
+      "name": "tempos",
+      "components": 31
+    },
+    {
+      "id": 18,
+      "name": "ajustes",
+      "components": 31
+    },
+    {
+      "id": 19,
+      "name": "concluido",
+      "components": 16
+    },
+    {
+      "id": 20,
+      "name": "sistema",
+      "components": 20
+    },
+    {
+      "id": 21,
+      "name": "perfis",
+      "components": 32
+    },
+    {
+      "id": 22,
+      "name": "nome",
+      "components": 54
+    },
+    {
+      "id": 23,
+      "name": "viagens",
+      "components": 24
+    },
+    {
+      "id": 24,
+      "name": "viagem",
+      "components": 18
+    },
+    {
+      "id": 25,
+      "name": "teste",
+      "components": 22
+    },
+    {
+      "id": 26,
+      "name": "alertas",
+      "components": 27
+    },
+    {
+      "id": 27,
+      "name": "alertcfg",
+      "components": 25
+    },
+    {
+      "id": 28,
+      "name": "avisos",
+      "components": 26
+    },
+    {
+      "id": 29,
+      "name": "aviso",
+      "components": 19
+    },
+    {
+      "id": 30,
+      "name": "aparencia",
+      "components": 31
+    },
+    {
+      "id": 31,
+      "name": "previa",
+      "components": 20
+    },
+    {
+      "id": 32,
+      "name": "ordem",
+      "components": 27
+    },
+    {
+      "id": 33,
+      "name": "economia",
+      "components": 34
+    },
+    {
+      "id": 34,
+      "name": "ecoconfig",
+      "components": 34
+    },
+    {
+      "id": 35,
+      "name": "manutencao",
+      "components": 34
+    },
+    {
+      "id": 36,
+      "name": "servico",
+      "components": 34
+    },
+    {
+      "id": 37,
+      "name": "servconfig",
+      "components": 34
+    },
+    {
+      "id": 38,
+      "name": "numero",
+      "components": 32
+    },
+    {
+      "id": 39,
+      "name": "veiculo",
+      "components": 34
+    },
+    {
+      "id": 40,
+      "name": "wifiInicio",
+      "components": 17
+    },
+    {
+      "id": 41,
+      "name": "wifiRedes",
+      "components": 17
+    },
+    {
+      "id": 42,
+      "name": "wifiVersoes",
+      "components": 17
+    },
+    {
+      "id": 43,
+      "name": "wifiSenha",
+      "components": 74
+    },
+    {
+      "id": 44,
+      "name": "wifiResumo",
+      "components": 16
+    },
+    {
+      "id": 45,
+      "name": "wifiProgresso",
+      "components": 11
+    },
+    {
+      "id": 46,
+      "name": "wifiErro",
+      "components": 17
+    },
+    {
+      "id": 47,
+      "name": "wifiConcluido",
+      "components": 9
+    }
+  ],
+  "hmiTftUnchangedFrom319": true,
+  "blockingNextionDelayWhileFor": false,
+  "physicalValidationOf3110": false
+}
