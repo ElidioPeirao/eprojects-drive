@@ -18,6 +18,7 @@ void picture(int x,int y,int id){assert(x>=0&&x<480&&y>=0&&y<320&&id>0);}
 namespace DtcLibraryUi{void cancel();}
 void navigate(const char*,int page){DtcLibraryUi::cancel();activePage=page;}
 void dtcFormat(uint16_t code,char*out){snprintf(out,6,"%c%04X","PCBU"[code>>14],code&16383);}
+#include "../firmware/NextionBluetooth/DtcBuiltin.h"
 #include "../firmware/NextionBluetooth/DtcLibraryUi.h"
 void work(){workerContext=true;for(unsigned i=0;i<12;i++)DtcLibrary::work();workerContext=false;}
 void render(){commands.clear();DtcLibraryUi::render();for(auto&s:commands){int x,y,w,h;if(sscanf(s.c_str(),"fill %d,%d,%d,%d",&x,&y,&w,&h)==4||sscanf(s.c_str(),"xstr %d,%d,%d,%d",&x,&y,&w,&h)==4)assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=480&&y+h<=320);assert(s.find(".x=")==s.npos&&s.find(".w=")==s.npos&&s.find(".h=")==s.npos);}}
@@ -33,7 +34,10 @@ int main(){
  DtcLibraryUi::tap(40,290);assert(DtcLibraryUi::mode==DtcLibraryUi::Home);DtcLibraryUi::tap(50,180);for(unsigned i=0;i<13;i++){render();DtcLibraryUi::tap(350,290);}assert(DtcLibraryUi::brandPage==0);
  DtcLibraryUi::tap(50,290);DtcLibraryUi::tap(50,290);assert(!DtcLibraryUi::opened()&&activePage==20);
  activePage=14;DtcLibraryUi::openEntry(0x300);render();work();render();DtcLibraryUi::tap(40,290);assert(!DtcLibraryUi::opened()&&activePage==14);
- activePage=20;DtcLibrary::retry();cardPresent=false;DtcLibraryUi::open();work();render();assert(DtcLibrary::state()==DtcLibrary::NoCard);assert(String(DtcLibraryUi::stateLabel()).find("Cartao")!=String::npos);
+ activePage=20;DtcLibrary::retry();cardPresent=false;DtcLibraryUi::open();work();render();assert(DtcLibrary::state()==DtcLibrary::NoCard);assert(String(DtcLibraryUi::stateLabel()).find("cartao")!=String::npos);
+ DtcLibraryUi::openEntry(0x300);render();bool fallback=false,explanation=false;for(auto&cmd:commands){fallback|=cmd.find("Falhas de combustao")!=String::npos;explanation|=cmd.find("Base interna / PT")!=String::npos;}assert(fallback&&explanation);DtcLibraryUi::tap(170,290);render();explanation=false;for(auto&cmd:commands)explanation|=cmd.find("Base interna / PT")!=String::npos;assert(explanation); // no false English label for Portuguese fallback
+ DtcLibraryUi::openEntry(0x1fff);render();fallback=false;for(auto&cmd:commands)fallback|=cmd.find("Base interna / PT")!=String::npos;assert(!fallback); // never invent OEM definitions
+ cardPresent=true;DtcLibraryUi::tap(280,290);render();work();render();assert(DtcLibrary::state()==DtcLibrary::Ready); // retry directly from entry
  DtcLibraryUi::cancel();DtcLibraryUi::systemButton();assert(driveShown[6]=="DTCDB");assert(DtcLibraryUi::shortcut(200,290)&&activePage==10);
- puts("Actual library UI: offline system shortcut, gated touch, manual lookup, hex validation, gap hitboxes, PT/EN, bounded complete text wrapping, all brand pages, return paths, missing card, all geometry within 480x320; no unsupported native resizing.");
+ puts("Actual library UI: offline system shortcut, gated touch, manual lookup, hex validation, gap hitboxes, PT/EN, bounded complete text wrapping, all brand pages, return paths, missing card, all geometry within 480x320; no unsupported native resizing; real internal descriptions remain available with truthful PT source when SD is unavailable; unknown codes are not invented; entry retry recovers.");
 }

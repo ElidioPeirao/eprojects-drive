@@ -18,12 +18,22 @@ static void setState(State s){current=s;++changes;++context;}
 static void mount(){
  setState(Loading);Preferences meta;String path="/drive-dtc/library.bin";uint32_t clock=SdClockPolicy::Default;
  if(meta.begin("drive-ota",true)){path=meta.getString("dtcFile",path);clock=SdClockPolicy::validated(meta.getUInt("sdClock",clock));meta.end();}
- SPI.begin(18,19,23,27);if(!SD.begin(27,SPI,clock)){setState(NoCard);return;}
+ bool mounted=false;
+ for(unsigned attempt=0;attempt<2&&!mounted;attempt++){
+  if(attempt){SD.end();SPI.end();clock=SdClockPolicy::Minimum;delay(20);}
+  bool bus=SPI.begin(18,19,23,27);
+  // The running panel keeps only one SD file open. Avoid reserving five FAT handles
+  // while the Bluetooth stack and the recording filesystem share the heap.
+  mounted=bus&&SD.begin(27,SPI,clock,"/sd",1,false);
+  Serial.printf("DTC SD: tentativa=%u SPI=%lu montagem=%u heap=%u maiorBloco=%u arquivos=1\n",attempt+1,(unsigned long)clock,mounted?1:0,ESP.getFreeHeap(),ESP.getMaxAllocHeap());
+ }
+ if(!mounted){SD.end();SPI.end();setState(NoCard);return;}
+ if(clock==SdClockPolicy::Minimum&&meta.begin("drive-ota",false)){if(meta.getUInt("sdClock",0)!=clock&&meta.putUInt("sdClock",clock)!=4)Serial.println("DTC SD: velocidade conservadora nao foi salva");meta.end();}
  if(!path.startsWith("/drive-dtc/")||path.indexOf("..")>=0||path.length()>100)path="/drive-dtc/library.bin";
  storage.file=SD.open(path,FILE_READ);if(!storage.file&&path!="/drive-dtc/library.bin")storage.file=SD.open("/drive-dtc/library.bin",FILE_READ);
- if(!storage.file){setState(NoFile);return;}
- if(!database.open(DtcCatalog::Signature)||database.scopeCount()!=DtcCatalog::ScopeCount){storage.file.close();setState(Invalid);return;}
- rowCount=database.rows();setState(Ready);
+ if(!storage.file){Serial.println("DTC SD: montagem OK; biblioteca ausente");setState(NoFile);return;}
+ if(!database.open(DtcCatalog::Signature)||database.scopeCount()!=DtcCatalog::ScopeCount){storage.file.close();Serial.println("DTC SD: montagem OK; catalogo invalido ou erro de leitura");setState(Invalid);return;}
+ rowCount=database.rows();Serial.printf("DTC SD: biblioteca pronta; definicoes=%lu\n",(unsigned long)rowCount.load());setState(Ready);
 }
 void begin(){if(queue)return;queue=xQueueCreate(8,sizeof(Request));Preferences p;if(p.begin("drive-dtc",true)){unsigned v=p.getUInt("scope",0);selected=p.getUInt("scopeTag",0)==DtcCatalog::Signature&&v<DtcCatalog::ScopeCount?v:0;p.end();}if(!queue)setState(ReadFailed);}
 State state(){return (State)current.load();}uint32_t revision(){return changes.load();}uint32_t contextRevision(){return context.load();}uint32_t rows(){return rowCount.load();}
@@ -41,9 +51,10 @@ bool lookup(uint16_t code,bool english,DtcDb::Result&out){
  if(xQueueSend(queue,&request,0)!=pdTRUE){portENTER_CRITICAL(&guard);if(cache[slot].ticket==request.ticket)cache[slot].state=0;portEXIT_CRITICAL(&guard);}return false;
 }
 void work(){
- if(resetWanted.exchange(false)){storage.file.close();SD.end();}
+ if(resetWanted.exchange(false)){storage.file.close();SD.end();SPI.end();}
  Request r;if(!queue||xQueueReceive(queue,&r,0)!=pdTRUE)return;Key key={};bool valid=false;portENTER_CRITICAL(&guard);if(r.slot<8&&cache[r.slot].state==1&&cache[r.slot].ticket==r.ticket){key=cache[r.slot].key;valid=true;}portEXIT_CRITICAL(&guard);if(!valid)return;
  if(state()==Dormant)mount();DtcDb::Result result;if(state()==Ready)database.lookup(key.code,key.scope,key.english,result);else result.status=DtcDb::Unavailable;
+ if(result.status==DtcDb::IoError){rowCount=0;Serial.println("DTC SD: falha lendo registro; recarregue a biblioteca");setState(ReadFailed);}
  portENTER_CRITICAL(&guard);if(cache[r.slot].state==1&&cache[r.slot].ticket==r.ticket){cache[r.slot].result=result;cache[r.slot].state=2;}portEXIT_CRITICAL(&guard);++changes;
 }
 }

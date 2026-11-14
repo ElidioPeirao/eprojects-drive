@@ -1,0 +1,14 @@
+{
+  "reportedVersion": "3.2.0",
+  "screen": "Ver na biblioteca",
+  "mode": "teste",
+  "reportedMessage": "Cartao nao respondeu",
+  "userConfirmed": {
+    "wifiLibraryDownloadFinished": true,
+    "sdModuleAndCardConnected": true,
+    "coldPowerCycleTested": false
+  },
+  "rootCause": "not confirmed; no device logs captured in this revision",
+  "softwareChange": "bounded remount with SPI reset at 400 kHz, one FAT handle, detailed mount logs, truthful limited internal fallback",
+  "hardwareAccess": false
+}
