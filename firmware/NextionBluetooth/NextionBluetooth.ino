@@ -1,3 +1,4 @@
+#include "UiCommandQueue.h"
 #include <Arduino.h>
 #include <BluetoothSerial.h>
 #include <BLEDevice.h>
@@ -74,12 +75,17 @@ uint32_t pairStarted = 0, lastHeartbeat = 0, lastRender = 0, restartAt = 0;
 CommandParser parser;
 String pcUiObserved="";UiSession uiSession={};HmiControl hmiControl={};
 bool renderFrame=false,frameAborted=false;unsigned frameBytes=0;
+bool wifiHandoffPending=false;uint32_t wifiHandoffAt=0;
 int settingsReturn=0;uint32_t lastNavRetry=0;
 std::atomic<bool> demoRequested{false},demoActive{false},radioQuiescent{false};
 DemoEngine demo={};
 bool dataSession(){return linkUp||demoActive.load();}
 static const char *UI_PAGES[]={"bluetooth","config","parear","painel1","painel2","painel3","painel4","painel5","painel6","sensores","monitor","menu","atualizar","diagnostico","falha","senha","racing","tempos","ajustes","concluido","sistema","perfis","nome","viagens","viagem","teste","alertas","alertcfg","avisos","aviso","aparencia","previa","ordem","economia","ecoconfig","manutencao","servico","servconfig","numero","veiculo"};
+UiCommandQueue uiOutput;uint32_t uiOutputToken=0;int uiOutputPage=-1;
 void wire(const String &s){Hmi.print(s);Hmi.write(255);Hmi.write(255);Hmi.write(255);}
+void serviceUiOutput(){if(!uiOutput.pending())return;if(uiSession.waiting||uiOutputToken!=uiSession.token||uiOutputPage!=activePage||activePage!=uiSession.active){uiOutput.clear();return;}uint8_t packet[UiCommandQueue::MaxPacket];size_t size=0;unsigned sent=0,commands=0;while(commands<4&&sent<256&&uiOutput.front(packet,size)){if(Hmi.availableForWrite()<(int)size)return;Hmi.write(packet,size);uiOutput.pop(size);sent+=size;commands++;}}
+bool deferUiCommand(const String&s){if(!uiOutput.pending()){uiOutputToken=uiSession.token;uiOutputPage=activePage;}if(s.length()+3>UiCommandQueue::MaxPacket){uint32_t at=millis();while(uiOutput.pending()&&millis()-at<750){serviceUiOutput();delay(1);}if(uiOutput.pending())return false;wire(s);return true;}uint32_t at=millis();while(!uiOutput.push(s.c_str(),s.length())){serviceUiOutput();if(millis()-at>=250)return false;delay(1);}return true;}
+
 
 UpdateAccess updateAccess={};
 String pairCode="",pairTitle="";
@@ -139,9 +145,10 @@ uint32_t speedPeriod=0,lastSpeedEventAt=0;
 void command(const String &s) {
  bool graphic=s.startsWith("pic ")||s.startsWith("fill ")||s.startsWith("draw ")||s.startsWith("line ")||s.startsWith("xstr ");
  if(graphic&&(!renderFrame||!uiCanDraw(&uiSession)||activePage!=uiSession.active))return;
- if(renderFrame){frameBytes+=s.length()+3;if(frameBytes>3000){frameAborted=true;return;}}
+ if(renderFrame)frameBytes+=s.length()+3;
  // Uma transicao nunca recebe propriedades ou desenhos destinados a pagina anterior.
  if(uiSession.waiting&&!s.startsWith("hb="))return;
+ if(uiOutput.pending()||(renderFrame&&frameBytes>768)){if(!deferUiCommand(s)){frameAborted=true;dirty=true;}return;}
  wire(s);
 }
 void text(const char *name, const String &s, size_t maxLen = 54) {
@@ -234,6 +241,7 @@ void showPanel();
 static const char *SHORT_LABELS[SIGNAL_COUNT]={"ROTACAO","VELOCIDADE","TEMP. MOTOR","TEMP. OLEO","TEMP. ADM.","BORBOLETA","CARGA MOTOR","MAP ABSOLUTO","TENSAO ECU","FLUXO MAF","AVANCO IGN.","COMBUSTIVEL","TEMPO MOTOR","PRESS. COMB.","TEMP. EXTERNA","TURBO RELATIVO","PRESS. RAIL","STFT B1","LTFT B1","BORBOLETA B","PEDAL D","PEDAL E","EGR COMAND.","ERRO EGR","PURGA EVAP","CATALIS. B1","CATALIS. B2","CONSUMO HOR.","PRESS. ATM.","DIST. MIL","PRESS. OLEO"};
 bool panelVisible(){return activePage>=3&&activePage<=8;}
 void resetUi(){
+ uiOutput.clear();
  // Recorder overlay is closed by navigation; persisted recordings continue.
 
  resetKilometerPaint();resetFreezePaint();
@@ -254,7 +262,7 @@ void navigate(const String &name,int id){
  if(kilometerOpen){if(kilometerBusy)obd.cancelDiagnostics();kilometerOpen=false;}
  if(freezeOpen){if(freezeBusy)obd.cancelDiagnostics();freezeOpen=false;}
  recordingUiOpen=false;indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
- int target=uiRoute(id,dataSession());
+ int target=uiRoute(id,dataSession());if(target!=12)wifiHandoffPending=false;
  if(target!=9)replacementMode=false;
  if(panelConnectionRedirect(target,dataSession(),connectionExplicit)){showPanel();return;}
  if(target!=0)connectionExplicit=false;
@@ -1064,6 +1072,11 @@ void render() {
  dirty=false;lastRender=millis();
 }
 
+void finishWifiHandoff(){
+ if(selectionSaveAt)persistSelection();pauseAlerts();saveAlertHistory();saveFleet();saveExperience();saveProfiles();saveTrips();preferences.putBool("resume_bt",true);if(raceSavedRevision!=racing.revision)saveRacing();
+ uiOutput.clear();if(!enterSdUpdater(Hmi)){status("Instalacao inicial Wi-Fi requer pacote completo por USB.");text("tWifi","Buscar atualizacoes",30);dirty=true;}
+}
+void serviceWifiHandoff(){if(!wifiHandoffPending)return;if(uiSession.target!=12){wifiHandoffPending=false;return;}int state=Recorder::prepareUpdate();if(state>0){wifiHandoffPending=false;finishWifiHandoff();}else if(state<0||millis()-wifiHandoffAt>=6000){wifiHandoffPending=false;text("tWifi","Buscar atualizacoes",30);status("Gravacao nao finalizada. Aguarde e tente novamente.");}}
 void handle(String line) {
  if(line.startsWith("HMI:")){int end=line.indexOf(':',4);String version=line.substring(4,end>4?end:line.length());unsigned code=version.toInt();if(code>=1000&&code<10000)pcUiObserved=String(code/1000)+"."+String((code/100)%10)+"."+String(code%100);else pcUiObserved=version;
   if(line=="HMI:3003:"+String(UI_SIGNATURE)||line=="HMI:3002:142362084"||line=="HMI:3001:142362083"||line=="HMI:3000:142362082"||line=="HMI:2100:142362081"||line=="HMI:2000:142362080"||line=="HMI:1103:1057418162"){hmiV9=hmiV10=hmiV12=true;hmiLegacyDesign=false;uiSession.compatible=1;return;}
@@ -1240,15 +1253,10 @@ void handle(String line) {
   dirty=true;return;
  }
  if(line=="UPDATE:WIFI"){
-  if(activePage!=12||!updateConsume(&updateAccess,millis()))return;
-  if(!Recorder::beforeUpdate()){status("Finalize a gravacao antes de atualizar.");return;}
-  if(selectionSaveAt)persistSelection();
-  pauseAlerts();saveAlertHistory();saveFleet();saveExperience();saveProfiles();saveTrips();
-  preferences.putBool("resume_bt",true);
-  if(raceSavedRevision!=racing.revision)saveRacing();
-  if(!enterSdUpdater()){status("Instalacao inicial Wi-Fi requer pacote completo por USB.");dirty=true;}
-  return;
+  if(activePage!=12||wifiHandoffPending||!updateConsume(&updateAccess,millis()))return;
+  wifiHandoffPending=true;wifiHandoffAt=millis();text("tWifi","Preparando atualizacao...",30);dirty=true;return;
  }
+
  if(line=="UPDATE:START"){
   if(activePage!=12||!updateConsume(&updateAccess,millis())){
    diagnosticLog.write("ACESSO","Preparacao de envio sem senha bloqueada.");return;
@@ -1367,7 +1375,7 @@ void handle(String line) {
 
 void processEvents() {
   Event e;
-  while(xQueueReceive(events,&e,0)==pdTRUE) {
+  for(unsigned handled=0;handled<8&&xQueueReceive(events,&e,0)==pdTRUE;++handled) {
     if((demoActive||demoRequested)&&e.type>=OBD_INFO)continue;
     if((demoActive||demoRequested)&&(e.type==LINK_UP||e.type==FOUND||e.type==PAIR_REQUEST||e.type==PASSKEY_DISPLAY))continue;
     if(demoActive&&e.type==LINK_DOWN)continue;
@@ -1497,7 +1505,7 @@ void setup() {
   Serial.setRxBufferSize(buffers.usbRx);Serial.setTxBufferSize(buffers.usbTx);Serial.begin(115200);
   Serial.printf("\nDRIVE " PRODUCT_VERSION " reset=%u\n",(unsigned)esp_reset_reason());bootMemory("inicio setup");
   diagnosticLog.write("BOOT","EPROJECTS DRIVE " PRODUCT_VERSION " / DRIVE Studio USB.");
-  Hmi.setRxBufferSize(buffers.hmiRx);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
+  Hmi.setRxBufferSize(buffers.hmiRx);Hmi.setTxBufferSize(buffers.hmiTx);Hmi.begin(NEXTION_BAUD,SERIAL_8N1,NEXTION_RX_PIN,NEXTION_TX_PIN);
   MaintenanceInstall::resume(Hmi);
   // Chaves antigas isoladas nao podem reabrir uma manutencao sem senha.
   if(permit&&preferences.getBool("nxconfirm",false))NxMaintenance::completed(Hmi,preferences);
@@ -1528,7 +1536,7 @@ void setup() {
 void loop() {
   NxMaintenance::console(preferences,Hmi,pcCommand);
   if(!jobs || !events)return;
-  while(Hmi.available()){
+  for(unsigned inputBytes=0;inputBytes<256&&Hmi.available();++inputBytes){
    uint8_t c=Hmi.read();int direction=0,physical=-1;
    if(!parser.receiving()&&!touchGesture.used){
     int control=hmiControlByte(&hmiControl,c,&physical);
@@ -1557,6 +1565,7 @@ void loop() {
    bootReconnect.active=0;cancelJob=true;pairReply=0;
    status("Reconexao expirou. Selecione o adaptador Bluetooth.");navigate("bluetooth",0);
   }
+  serviceUiOutput();
   processEvents();
   if(radioBootDone.load()&&!recorderBootStarted){recorderBootStarted=true;bootMemory("antes REC");Recorder::begin();bootMemory("apos REC");}
   finishFreezeIfIdle();finishKilometersIfIdle();
@@ -1564,6 +1573,7 @@ void loop() {
   if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();
   Recorder::tick();
+  serviceWifiHandoff();
   static uint32_t recStateRev=0,recViewRev=0,recGraphRev=0;
   if(recStateRev!=Recorder::cached.revision||recViewRev!=Recorder::cachedView.revision||recGraphRev!=Recorder::cachedGraph.revision){recGraphRev=Recorder::cachedGraph.revision;recStateRev=Recorder::cached.revision;recViewRev=Recorder::cachedView.revision;dirty=true;}
   if(!recordingUiOpen&&panelVisible()&&!indicatorOpen&&uiAction(&uiSession,uiSession.token)&&gestureHold(&touchGesture,millis()))openReplacement(touchGesture.tapX,touchGesture.tapY);
@@ -1595,10 +1605,10 @@ void loop() {
   if(panelVisible()&&!indicatorOpen&&panelRepairDue(millis(),panelRepairAt))dirty=true;
   if(indicatorOpen&&panelVisible()&&millis()-indicatorDrawAt>=300)dirty=true;
   if(indicatorResetUntil&&static_cast<int32_t>(millis()-indicatorResetUntil)>=0){indicatorResetUntil=0;dirty=true;}
-  if(dirty&&!uiSession.waiting&&millis()-lastRender>(activePage==10?750:(activePage==16?50:120))){
+  if(dirty&&!uiOutput.pending()&&!uiSession.waiting&&millis()-lastRender>(activePage==10?750:(activePage==16?50:120))){
    if(hmiV12){
     if(uiCanDraw(&uiSession)){
-     renderFrame=true;frameAborted=false;frameBytes=0;render();renderFrame=false;uiSession.permit=0;
+     uint32_t frameAt=millis();renderFrame=true;frameAborted=false;frameBytes=0;render();renderFrame=false;uiSession.permit=0;if(millis()-frameAt>120)Serial.printf("UI FRAME pagina=%d bytes=%u tempoMs=%lu pendentes=%u\n",activePage,frameBytes,(unsigned long)(millis()-frameAt),(unsigned)uiOutput.used);
      if(frameAborted){resetUi();dirty=true;}
     }else if(!uiSession.probe){uiProbe(&uiSession,millis());wire("sendme");}
    }else if(hmiLegacyDesign)render();

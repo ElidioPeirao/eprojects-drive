@@ -10,6 +10,7 @@ struct Request{String ssid="Test",password="fixture",error;uint32_t savedTime=0;
 uint32_t ticks=0;int64_t epoch=0;bool ntp=false;int wifi=3;Request*active=nullptr;int cancelAt=-1;
 constexpr int WL_CONNECTED=3,WIFI_STA=1;
 unsigned starts=0,disconnects=0,ntpCalls=0;struct Log{template<class...T>void printf(const char*,T...){}}Serial;
+struct {void drop(){}}httpConnection;
 struct Wifi{String SSID(){return "Test";}String psk(){return "fixture";}void setAutoReconnect(bool){}void disconnect(bool,bool){disconnects++;}void mode(int){}void setSleep(bool){}void begin(const char*,const char*){starts++;}int status(){return wifi;}}WiFi;
 uint32_t millis(){return ticks;}void vTaskDelay(unsigned n){ticks+=n;if(active&&cancelAt>=0&&ticks>=(uint32_t)cancelAt)active->cancel=true;}
 #define pdMS_TO_TICKS(n) (n)
@@ -19,7 +20,7 @@ int64_t fakeTime(void*){return epoch;}int fakeSetTime(timeval*t,void*){epoch=t->
 bool stopped(Request&r){return r.cancel.load();}
 void configTime(int,int,const char*,const char*,const char*){ntpCalls++;if(ntp)epoch=BUILD_UTC_EPOCH+100;}
 inline bool connect(Request&r){
- if(r.ssid.isEmpty()){r.error="Selecione uma rede Wi-Fi.";return false;}bool reuse=WiFi.status()==WL_CONNECTED&&WiFi.SSID()==r.ssid&&WiFi.psk()==r.password;WiFi.setAutoReconnect(false);r.step=1;uint32_t start=millis();if(!reuse){WiFi.disconnect(false,false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.begin(r.ssid.c_str(),r.password.c_str());}r.password="";
+ if(r.ssid.isEmpty()){r.error="Selecione uma rede Wi-Fi.";return false;}bool reuse=WiFi.status()==WL_CONNECTED&&WiFi.SSID()==r.ssid&&WiFi.psk()==r.password;WiFi.setAutoReconnect(false);r.step=1;uint32_t start=millis();if(!reuse){httpConnection.drop();WiFi.disconnect(false,false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.begin(r.ssid.c_str(),r.password.c_str());}r.password="";
  while(!stopped(r)&&WiFi.status()!=WL_CONNECTED&&millis()-start<20000)vTaskDelay(pdMS_TO_TICKS(25));
  if(stopped(r)){if(!reuse)WiFi.disconnect(false,false);return false;}if(WiFi.status()!=WL_CONNECTED){r.error="Wi-Fi nao conectou. Confira a senha.";return false;}
  Serial.printf("OTA REDE: reutilizada=%u associacaoMs=%lu\n",reuse?1:0,(unsigned long)(millis()-start));r.step=2;configTime(0,0,"pool.ntp.org","time.google.com","time.cloudflare.com");start=millis();while(!stopped(r)&&!ClockPolicy::usable(time(nullptr),BUILD_UTC_EPOCH)&&millis()-start<8000)vTaskDelay(pdMS_TO_TICKS(25));if(stopped(r))return false;

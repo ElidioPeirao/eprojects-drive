@@ -100,6 +100,11 @@
     "exit": 0
   },
   {
+    "test": "test_cache_inspection.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_clock_policy.cpp",
     "pass": true,
     "exit": 0
@@ -135,12 +140,22 @@
     "exit": 0
   },
   {
+    "test": "test_manifest_cache.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_native_latency.cpp",
     "pass": true,
     "exit": 0
   },
   {
     "test": "test_network_ui.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_recorder_update_poll.cpp",
     "pass": true,
     "exit": 0
   },
@@ -166,6 +181,11 @@
   },
   {
     "test": "test_sd_update_policy.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_ui_output.cpp",
     "pass": true,
     "exit": 0
   },

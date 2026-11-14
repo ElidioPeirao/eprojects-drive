@@ -19,6 +19,7 @@ enum Action {None=-1,Key=0,ToggleCase=100,Backspace,ToggleSymbols,InsertSpace,Cl
 inline int action(int x,int y){for(unsigned n=0;n<Keys;++n)if(hit(key(n),x,y))return n;if(hit(Shift,x,y))return ToggleCase;if(hit(Erase,x,y))return Backspace;if(hit(Symbols,x,y))return ToggleSymbols;if(hit(Space,x,y))return InsertSpace;if(hit(Clear,x,y))return ClearInput;if(hit(Show,x,y))return ToggleVisible;if(hit(Cancel,x,y))return CancelInput;if(hit(Connect,x,y))return ConnectWifi;return None;}
 inline Rect row(unsigned i){return {12,80+int(i)*42,456,36};}
 inline int rowAt(int x,int y){for(unsigned i=0;i<Rows;i++)if(hit(row(i),x,y))return i;return -1;}
+constexpr Rect ProgressBack{12,46,112,20};
 constexpr Rect ChangeNetwork{12,270,456,40};
 constexpr Rect FooterLeft{12,270,220,40},FooterRight{244,270,224,40},ErrorNetwork{12,220,456,36};
 struct TouchReader {

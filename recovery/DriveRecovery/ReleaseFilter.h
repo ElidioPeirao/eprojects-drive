@@ -20,14 +20,14 @@ inline Result compact(ArduinoJson::JsonVariant value){
  if(!row["tag_name"].is<const char*>()||!row["draft"].is<bool>()||!row["prerelease"].is<bool>()||!row["assets"].is<ArduinoJson::JsonArray>())return Invalid;
  for(auto asset:row["assets"].as<ArduinoJson::JsonArray>()){
   const char*name=asset["name"]|"";const char*url=asset["url"]|"";
-  if(!std::strcmp(name,"drive-ota.json")){row["manifest"]=url;break;}
+  if(!std::strcmp(name,"drive-ota.json")){row["manifest"]=url;if(asset["digest"].is<const char*>())row["manifestSha"]=asset["digest"];if(asset["size"].is<uint32_t>())row["manifestSize"]=asset["size"];break;}
  }
  row.remove("assets");return Ok;
 }
 template<class Reader>Result parse(Reader&reader,ArduinoJson::JsonDocument&doc,Budget&budget,bool single=false){
  ArduinoJson::JsonDocument filter(&budget);
  auto fields=single?filter.to<ArduinoJson::JsonObject>():filter[0].to<ArduinoJson::JsonObject>();
- fields["tag_name"]=true;fields["draft"]=true;fields["prerelease"]=true;fields["assets"][0]["name"]=true;fields["assets"][0]["url"]=true;
+ fields["tag_name"]=true;fields["draft"]=true;fields["prerelease"]=true;fields["assets"][0]["name"]=true;fields["assets"][0]["url"]=true;fields["assets"][0]["digest"]=true;fields["assets"][0]["size"]=true;
  if(filter.overflowed())return NoMemory;
  auto error=ArduinoJson::deserializeJson(doc,reader,ArduinoJson::DeserializationOption::Filter(filter),ArduinoJson::DeserializationOption::NestingLimit(16));
  if(error==ArduinoJson::DeserializationError::NoMemory)return NoMemory;

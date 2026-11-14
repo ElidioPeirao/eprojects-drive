@@ -8,6 +8,7 @@
 using std::min;
 struct String:std::string{using std::string::string;using std::string::operator=;String(const std::string&s):std::string(s){}String(unsigned n):std::string(std::to_string(n)){}String(size_t n):std::string(std::to_string(n)){}String(int n):std::string(std::to_string(n)){}String substring(size_t a,size_t b=std::string::npos)const{return substr(a,b==std::string::npos?b:b-a);}};
 String operator+(const String&a,int n){return std::string(a)+std::to_string(n);}String operator+(const String&a,unsigned n){return std::string(a)+std::to_string(n);}
+int progressBackShown=-1;void progressBack(){}
 std::vector<std::string>commands;void cmd(const String&s){commands.push_back(s);}String clean(String s){return s;}
 enum Screen{Home,Networks,Keyboard,Versions,Summary,Progress,Error,Done};Screen screen=Home;
 uint32_t ticks=1000,lastProgress=0;uint32_t millis(){return ticks;}unsigned BORDER=100,ORANGE=64448;String progressMessage,input,chosenSsid,homeStatus;int pressedKey=-1,keyPage=0,listOffset=0,networks=0,releaseCount=0;bool passwordVisible=false,scanRequested=false;

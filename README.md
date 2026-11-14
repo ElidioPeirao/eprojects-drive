@@ -1,38 +1,41 @@
-# DRIVE 3.1.8 — versão mais recente e gravação da atualização
+# DRIVE 3.1.9 — resposta das telas e atualização online
 
-Controlador 3.1.8; IHM 3.0.3. Fontes e compilados incluídos. Nenhum envio ao aparelho foi iniciado nesta revisão.
+Controlador 3.1.9; IHM 3.0.3. Inclui fontes e compilados. Nenhuma gravação ou leitura USB foi feita nesta revisão; as janelas do computador não foram controladas.
 
-## Busca de atualizações
-A consulta passa a usar /releases/latest, a release estável marcada como mais recente no GitHub. O usuário não vê mais versões antigas. A resposta é filtrada durante a leitura, mantendo a correção de memória e a interface independente da rede.
+## O que o log mostrou
+O arquivo DRIVE_monitor_20261114_102048.log, capturado com a 3.1.8, mostra processamento de toque de 2 a 27 ms. As respostas medidas da Nextion foram de 22 a 116 ms, com 264 ms na primeira página. A associação ao Wi-Fi levou 3.089 ms; as três aberturas HTTPS levaram 2.429, 2.065 e 559 ms. Não há panic/brownout nessa amostra. Os resets presentes correspondem à passagem entre painel e atualizador.
 
-Uma versão mais recente leva diretamente à comparação dos componentes e ao resumo de instalação, com a versão e o tempo estimado. Se firmware, tela e atualizador já corresponderem ao pacote, aparece “Nenhuma atualizacao disponivel. Seu DRIVE esta atualizado.” A igualdade do número do firmware não oculta uma tela/atualizador ainda pendente; nesse caso, a proposta inclui apenas os componentes diferentes.
+Esses dados localizam a maior espera observada na rede, mas não descartam travamentos fora da captura. O tempo OTA TOQUE mede o processamento no ESP e OTA TELA mede o retorno da tela; não são uma medição completa do intervalo entre o dedo e a resposta visual.
 
-Uma release anterior à versão já instalada não é oferecida como downgrade. A comparação considera o número do painel registrado e a versão do atualizador em execução; isso cobre a primeira inicialização depois de uma instalação USB, quando o painel novo ainda não atualizou seu registro. Um download antigo em fase de recebimento é descartado se tentaria voltar uma dessas versões. Etapas que já começaram a gravar a tela/firmware continuam seguindo a recuperação da transação; não são abandonadas por essa regra.
+## Alterações
+- A consulta mais recente e o acesso seguinte à API podem usar a mesma conexão HTTPS, evitando repetir o handshake. Há somente um cliente ativo. Conexão ociosa é liberada no worker após 15 s, ou na próxima operação. Se o servidor fechar a conexão, uma única tentativa nova é permitida. Certificados, TLS 1.2 e a separação do token entre API e CDN continuam ativos.
+- O manifesto pode ser reutilizado do cartão somente quando tamanho e SHA-256 correspondem ao arquivo informado na consulta atual autenticada ao servidor. Continua havendo uma consulta online da versão mais recente. Cache corrompido ou de outra release é recusado; falha ao salvar esse cache opcional não impede a consulta online. A transação de recuperação não é alterada pelo cache.
+- A comparação deixa de ler arquivos inteiros do cartão quando o respectivo componente já corresponde ao instalado. Isso evita, por exemplo, verificar um TFT de 15 MB quando a tela não precisa mudar. Os arquivos que serão instalados continuam sendo verificados por tamanho e SHA-256.
+- Durante conexão, consulta e verificação há indicação de atividade e segundos decorridos. Ao começar a receber o arquivo, volta a aparecer o percentual real. Voltar cancela operações de rede sem esperar o servidor responder; gravações críticas continuam protegidas contra cancelamento. Trocar rede permanece disponível nas etapas permitidas.
+- Tocar novamente na lista enquanto a busca está em andamento não reinicia a busca. Paginar redes já encontradas não cancela a operação pendente. Buscar redes mantém a associação Wi-Fi existente.
+- No painel principal, comandos de desenho excedentes passam por uma fila fixa e são enviados em partes, entre as leituras de toque. Comandos de uma página antiga são descartados ao navegar. Antes, quadros maiores que 3 KB podiam ser interrompidos e redesenhados repetidamente.
+- Gráficos das gravações desenham oito colunas por passagem, mantendo todos os pontos. Entradas de toque, eventos e comandos USB têm trabalho limitado por passagem para não monopolizar o loop.
+- Ao abrir a atualização Wi-Fi, o fechamento de uma gravação REC é acompanhado sem bloquear o painel. Há limite de espera e mensagem em caso de falha. O modo de ponte USB conserva os buffers e o envio de 115200 já utilizados.
 
-Falha de rede, credencial, resposta ou incompatibilidade não é apresentada como “sem atualização”. O usuário precisa repetir a consulta ou corrigir a condição informada.
+## Funcionalidades e telas
+Bluetooth Clássico/BLE, OBD, seleção e troca de indicadores, perfis, estatísticas, racing e histórico, diagnósticos/DTC/freeze frame/quilometragem, viagens, alertas, aparência, manutenção, gravações/gráficos, integração USB e atualização/recuperação foram preservados. O código de consulta OBD e suas fórmulas não foi alterado.
 
-## Falha no cartão observada pelo usuário
-O log da tentativa anterior confirmou HTTP 200 para um arquivo de 1.444.848 bytes, seguido de “Falha ao gravar no cartao”. Isso localiza a falha na gravação; não comprova se a origem física é cartão, alimentação, contato ou sinal SPI.
+As 48 páginas da IHM foram inventariadas. HMI e TFT 3.0.3 são idênticos aos do pacote anterior, incluindo ícones, fontes, fundos e eventos. Nenhum delay/while/for foi encontrado nos eventos Nextion. A correção das 22 legendas dos botões e a composição dos 40 fundos continuam cobertas pelos testes. Não é necessário recompilar ou reenviar a IHM para receber esta revisão.
 
-A gravação agora usa blocos de até 512 bytes, aceita gravações parciais e verifica o avanço da posição do arquivo. O log registra posição, quantidade pedida/gravada e errno se falhar. Os recursos HTTP e de arquivo são fechados antes de reinicializar o acesso ao cartão.
+## Instalação
+No DRIVE Studio, carregue Pacote_DRIVE_3_1_9.zip e selecione SOMENTE Controlador. Essa opção instala painel e recuperador; ambos foram revisados. A IHM instalada deve ser a 3.0.3.
 
-Após uma falha de gravação, tamanho armazenado ou integridade, há uma única repetição do arquivo desde o byte zero com SPI a 1 MHz. Se funcionar, essa velocidade é salva e usada nas próximas atualizações e na finalização pelo firmware. Não há repetição ilimitada e nenhuma formatação é executada. Erros de rede e falta de espaço mantêm diagnóstico próprio. Arquivos .part antigos são removidos antes de calcular o espaço necessário.
+Os fontes do Arduino e o projeto HMI também estão no pacote e no ZIP FONTES. O layout usa painel em 0x150000 e recuperador em 0x10000: o Upload padrão do Arduino IDE não equivale à instalação completa deste pacote. O tamanho máximo de 3 MB mostrado pelo compilador não é o limite de cada aplicação neste layout.
 
-O arquivo só passa ao nome definitivo depois de tamanho e SHA-256 corretos; só após conferir todos os arquivos pode começar a instalação. Leituras reais no cartão, Wi-Fi e alimentação ainda precisam ser testadas no aparelho. Uma falha física persistente não é resolvida por software.
+## Validação feita
+43 suites de host aprovadas, além das duas compilações ESP32 DIO/40 MHz. Incluem código real extraído para testar a fila de desenho com mais de 8 KB, backpressure da UART, navegação com fila pendente, 10.000 operações de retorno circular, cancelamento com resposta atrasada, fila cheia, atualização da atividade, proteção das fases de flash, cache alterado/truncado, inspeção seletiva dos componentes, reconexão HTTPS e expiração da sessão. As regressões das funcionalidades anteriores permanecem incluídas; o instalador real com SDK simulado cobre 78 cenários de falha.
 
-## Instalar esta correção
-Carregue Pacote_DRIVE_3_1_8.zip no DRIVE Studio e marque SOMENTE Controlador. Essa seleção grava painel e recuperador; a IHM 3.0.3 permanece byte a byte igual. Como a tentativa no aparelho falhou antes de gravar os arquivos no cartão, o caminho recomendado para receber a correção inicialmente é o Studio via USB.
+A conferência final compara os fontes com os arquivos realmente compilados, valida as duas partições, os 48 projetos de página, o cabeçalho/tamanho do TFT e os hashes do pacote. Relatórios: VALIDACAO_3_1_9.json, testes/RESULTADO_3_1_9.json e testes/AUDITORIA_TELAS_3_1_9.json.
 
-Não use Upload padrão do Arduino IDE neste layout: painel em 0x150000 e recuperador em 0x10000. A dependência ArduinoJson e sua licença estão incluídas; não é necessário instalar uma biblioteca separada.
+## Validação ainda necessária no aparelho
+Não há nova medição física desta versão. Conferir abertura/retorno das telas, toque durante consulta lenta, cancelamento/troca de rede, download no cartão, ciclo completo de instalação e RAM após Bluetooth/REC. A fila principal ocupa cerca de 6 KB fixos adicionais; o valor global do compilador não mede o heap disponível após iniciar os rádios. Repetir a captura de OTA TOQUE, OTA TELA, OTA REDE, OTA HTTP reutilizada e OTA TLS permitirá comparar com o log acima.
 
-## Conferência no aparelho
-1. Abra a busca. Deve aparecer apenas a proposta da release mais recente; se todos os componentes já estiverem nela, deve aparecer a mensagem de nenhuma atualização.
-2. Faça o download quando houver versão mais recente. Observe OTA SD no Monitor em 115200. Uma repetição controlada informa “repetindo arquivo desde zero com SPI a 1 MHz”.
-3. Se persistir, copie “OTA SD: escrita falhou ... errno=...” e OTA ERRO. Essas informações ainda são necessárias para diagnosticar a causa física. Não envie token ou senha.
+Cortes de energia e a estabilidade física do cartão/alimentação continuam sem ensaio nesta revisão. Testes de software não garantem ausência de todas as falhas. Tokens e senhas não devem ser enviados junto dos logs.
 
-## Validação
-39 suites de host aprovadas, incluindo comparação numérica de versões, bloqueio de downgrade, firmware igual com componentes pendentes, resposta /latest como objeto, parser com memória limitada, gravações parciais, falha persistente, remount, interrupção de rede, cancelamento, espaço insuficiente e remoção de .part antigo. O código real do download é executado com filesystem e rede simulados. O driver de finalização foi exercitado em 78 cenários simulados, incluindo velocidade salva e configuração inválida.
-
-As duas aplicações foram compiladas e conferidas contra os fontes, com limites reais de partição. Falta validar a gravação no cartão do usuário, o ciclo completo de instalação Wi-Fi e o resultado visual no aparelho. Os testes não garantem ausência de falhas.
-
-Release privada: https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.8 . Os metadados dos ZIPs preservam o estado anterior à publicação.
+## Release
+https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.9

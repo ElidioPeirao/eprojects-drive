@@ -1,0 +1,117 @@
+{
+  "status": "candidato de teste - nao gravado no aparelho",
+  "firmware": "3.1.9",
+  "ui": "3.0.3",
+  "githubPublished": false,
+  "partitionLayout": "esp32-classic-recovery-v1",
+  "hostSuites": 43,
+  "checks": [
+    "two ESP32 SDK compilations; exact source-vs-build match; actual partition slot limits",
+    "48 HMI pages audited; no Nextion event delay/while/for; HMI and TFT identical to 3.1.8",
+    "40 backgrounds pixel-exact; controls/events and 22 button caption layers preserved",
+    "20 C regression suites covering OBD signals, racing, profiles, statistics, DTC/freeze frame, dates, upload and panel policies",
+    "maintenance policy: 4096 guards and 340 reset boundaries; actual installer mock SDK: 78 fault scenarios",
+    "actual setup body with fake IO: 16 credential/pending-phase combinations; offline idle boot",
+    "clock policy, blocked/working NTP, cancellation, certificate bundle retained",
+    "actual network dispatcher: slow response, stale tickets, cancel/back, protected flash phases, throttled activity, real download percentage",
+    "single worker-owned HTTPS session: stable callback lifetime; API reuse; stale socket retry; expiry; Connection close; incomplete body; token not forwarded to CDN; certificate errors and 401 preserved",
+    "release JSON streamed with bounded allocator; latest object; version policy prevents downgrade; equal version compares all components",
+    "manifest cache: current release size/SHA proof, tampered/truncated/stale rejection, best-effort failure, cancellation; job.json not altered",
+    "component inspection: only hash SD payloads needed by the actual update plan",
+    "actual SD download: partial writes, 512-byte chunks, bounded 1 MHz retry, cleanup/remount, cancellation, network failure, no space, SHA mismatch",
+    "main UI output: over-8-KB frames, UART backpressure, generation invalidation, input ordering, stalled UART timeout, 10000 ring wraps; raw bridge buffering unchanged",
+    "nonblocking REC finalization states: active/pending/closing/failed/ready",
+    "native Nextion page/text cache and mixed control/touch packets retained; async timing probes",
+    "no production OBD decoder/formula changes; fixed UI queue adds about 6 KB BSS"
+  ],
+  "observedPhysicalLog": {
+    "sourceFile": "DRIVE_monitor_20261114_102048.log",
+    "sourceFirmware": "3.1.8",
+    "touchProcessingMs": [
+      15,
+      2,
+      27
+    ],
+    "nextionResponseMs": [
+      264,
+      116,
+      96,
+      97,
+      22,
+      35,
+      22,
+      97
+    ],
+    "wifiAssociationMs": 3089,
+    "tlsOpenMs": [
+      2429,
+      2065,
+      559
+    ],
+    "physicalTestOf319": false,
+    "limitations": [
+      "Sample does not measure finger-to-screen end-to-end latency.",
+      "No evidence of panic/brownout in this capture; freezes outside the capture are not excluded.",
+      "No credentials or raw log included."
+    ]
+  },
+  "pending": [
+    "physical touch-to-visual timing on 3.1.9; Wi-Fi/HTTPS reuse on user network",
+    "main heap after Bluetooth/REC with additional fixed queue",
+    "physical SD write and full Wi-Fi/Nextion update",
+    "physical cancellation, network change and idle session behavior",
+    "real power-loss recovery tests",
+    "USB boot confirmation and physical display visual check"
+  ],
+  "latencyPhysicalValidation": false,
+  "sdWritePhysicalValidation": false,
+  "latestOnly": true,
+  "hmiChanged": false,
+  "partitions": [
+    [
+      "nvs",
+      36864,
+      20480,
+      1,
+      2
+    ],
+    [
+      "otadata",
+      57344,
+      8192,
+      1,
+      0
+    ],
+    [
+      "rescue",
+      65536,
+      1310720,
+      0,
+      0
+    ],
+    [
+      "drive",
+      1376256,
+      1835008,
+      0,
+      16
+    ],
+    [
+      "spiffs",
+      3211264,
+      917504,
+      1,
+      130
+    ],
+    [
+      "coredump",
+      4128768,
+      65536,
+      1,
+      3
+    ]
+  ],
+  "firmwareBytes": 1446496,
+  "recoveryBytes": 1239808,
+  "tftBytes": 15429436
+}

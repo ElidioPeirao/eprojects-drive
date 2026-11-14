@@ -1,0 +1,31 @@
+{
+  "sourceFile": "DRIVE_monitor_20261114_102048.log",
+  "sourceFirmware": "3.1.8",
+  "touchProcessingMs": [
+    15,
+    2,
+    27
+  ],
+  "nextionResponseMs": [
+    264,
+    116,
+    96,
+    97,
+    22,
+    35,
+    22,
+    97
+  ],
+  "wifiAssociationMs": 3089,
+  "tlsOpenMs": [
+    2429,
+    2065,
+    559
+  ],
+  "physicalTestOf319": false,
+  "limitations": [
+    "Sample does not measure finger-to-screen end-to-end latency.",
+    "No evidence of panic/brownout in this capture; freezes outside the capture are not excluded.",
+    "No credentials or raw log included."
+  ]
+}

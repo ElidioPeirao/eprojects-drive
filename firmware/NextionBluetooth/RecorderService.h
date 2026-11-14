@@ -69,5 +69,7 @@ void tick(){poll();if(pendingStart&&startedTicket.load()==startTicket&&(!startSu
  for(unsigned i=0;i<captured.count;i++){unsigned id=captured.ids[i];uint32_t at=readings[id].at;int32_t value=readings[id].value;bool valid=dataSession()&&readings[id].valid&&at==readings[id].at&&value>=-8388608&&value<=8388607;if(valid){j.record.valid|=1U<<i;if(at!=lastAt[i])j.record.fresh|=1U<<i;j.record.values[i]=value;lastAt[i]=at;}}
  if(!submit(j)){++dropped;diagnosticLog.write("REC","Fila cheia: amostra nao gravada.");}dirty=true;
 }
+// Interactive Wi-Fi entry polls this once per loop; raw USB upload keeps its blocking guard.
+int prepareUpdate(){poll();if(finalizationFailed.load())return -1;if(!cached.active&&!pendingStart&&!closing)return 1;stop(UPDATE);return 0;}
 bool beforeUpdate(){poll();if(finalizationFailed.load()){Serial.println("REC nao finalizado. Reinicie para recuperar o arquivo antes de atualizar.");return false;}if(!cached.active&&!pendingStart&&!closing)return true;stop(UPDATE);uint32_t at=millis();while(millis()-at<6000){poll();if(!closing){if(!cached.active&&!pendingStart)return !finalizationFailed.load();stop(UPDATE);}if(closing&&stoppedTicket.load()==stopTicket){closing=false;return !finalizationFailed.load();}delay(20);}Serial.println("REC ocupado. Aguarde finalizar a gravacao e tente novamente.");return false;}
 }

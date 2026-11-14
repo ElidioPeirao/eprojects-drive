@@ -249,7 +249,7 @@ inline void probe(HardwareSerial &h) {
 inline void console(Preferences &prefs,HardwareSerial &h,bool (*client)(const String&)) {
  static String line;
  static UpdateAccess usbAccess={};
- while(Serial.available()){
+ for(unsigned consoleBytes=0;consoleBytes<256&&Serial.available();++consoleBytes){
   char c=Serial.read();
   if(c=='\r'||c=='\n'){
    line.trim();line.toUpperCase();

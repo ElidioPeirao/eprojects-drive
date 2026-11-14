@@ -50,7 +50,7 @@ void recordingGraphBase(){
  bool gaps=false;if(recordingGraphReady())for(auto&bin:g.bins)gaps|=bin.gap;uint32_t duration=recordingGraphReady()?g.duration:0;recText(70,246,65,22,"00:00",38066);recText(136,246,260,22,gaps?"Toque / vermelho: sem leitura":"Toque no grafico para consultar",38066);recText(398,246,70,22,recTimePrecise(duration),38066);
 }
 void recordingGraphPart(){
- using namespace DriveRec;auto&g=Recorder::cachedGraph;if(!recordingGraphReady()||!g.ok||!g.validCount){recordingGraphDrawn=GRAPH_BINS;return;}auto range=graphRange(g.low,g.high);unsigned end=min(recordingGraphDrawn+16,GRAPH_BINS);
+ using namespace DriveRec;auto&g=Recorder::cachedGraph;if(!recordingGraphReady()||!g.ok||!g.validCount){recordingGraphDrawn=GRAPH_BINS;return;}auto range=graphRange(g.low,g.high);unsigned end=min(recordingGraphDrawn+8,GRAPH_BINS);
  for(unsigned n=recordingGraphDrawn;n<end;n++){auto&b=g.bins[n];unsigned x=70+n*395/(GRAPH_BINS-1);if(b.gap){recLine(x,235,x,238,63488);recordingPreviousBin=-1;}if(!b.count)continue;
   if(recordingPreviousBin>=0){auto&p=g.bins[recordingPreviousBin];if(p.lastValid&&b.firstValid&&!p.gap&&!b.gap&&(uint32_t)(b.firstTime100-p.lastTime100)*100<=INTERVAL*2)recCurve(70+recordingPreviousBin*395/(GRAPH_BINS-1),graphY(p.last,range),x,graphY(b.first,range));}
   recLine(x,graphY(b.high,range),x,graphY(b.low,range),themeAccent());if(x<465)recLine(x+1,graphY(b.high,range),x+1,graphY(b.low,range),themeAccent());recordingPreviousBin=n;

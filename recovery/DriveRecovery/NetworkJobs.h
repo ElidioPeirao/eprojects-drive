@@ -22,7 +22,7 @@ enum Flow {ScanDone,BrowseConnected,ResumeConnected,ReleasePage,ManifestDone,Ins
 struct WifiItem {String ssid;int rssi=0;bool locked=false;};
 struct Request {
  uint32_t ticket=0;Kind kind=Json;Flow flow=ReleasePage;std::atomic<bool> cancel{false};
- String url,token,ssid,password,path,body,error,expectedVersion;size_t limit=0;unsigned page=0;
+ String url,token,ssid,password,path,body,error,expectedVersion;String manifestHash;uint32_t manifestSize=0;size_t limit=0;unsigned page=0;
  Payload firmware,hmi,maintenance;bool hasMaintenance=false,checkFirmware=false,checkHmi=false,checkMaintenance=false;
  WifiItem wifi[32];int count=0;uint32_t savedTime=0,verifiedTime=0,elapsed=0;
  std::atomic<unsigned> step{0};std::atomic<uint32_t> bytes{0};uint32_t total=0;
@@ -43,44 +43,53 @@ inline bool verifyPartition(const esp_partition_t*p,const Payload&asset,Request&
  while(at<asset.size){if(stopped(r)){mbedtls_sha256_free(&c);return false;}size_t n=min((uint32_t)sizeof(buf),asset.size-at);if(esp_partition_read(p,at,buf,n)!=ESP_OK){mbedtls_sha256_free(&c);return false;}mbedtls_sha256_update(&c,buf,n);at+=n;if(!(at%32768))vTaskDelay(1);}
  mbedtls_sha256_finish(&c,hash);mbedtls_sha256_free(&c);return asset.hash==hexDigest(hash);
 }
+// One worker-owned connection. Stable event storage outlives every Request/Http object.
+struct HttpConnection {
+ esp_http_client_handle_t handle=nullptr;String location,date;bool api=false,serverClose=false;size_t tx=0;uint32_t idleAt=0;
+ static esp_err_t event(esp_http_client_event_t*e){if(e->event_id==HTTP_EVENT_ON_HEADER&&e->header_key&&e->header_value){auto*self=static_cast<HttpConnection*>(e->user_data);if(!strcasecmp(e->header_key,"Location"))self->location=e->header_value;else if(!strcasecmp(e->header_key,"Date"))self->date=e->header_value;else if(!strcasecmp(e->header_key,"Connection")&&!strcasecmp(e->header_value,"close"))self->serverClose=true;}return ESP_OK;}
+ void drop(){if(handle){esp_http_client_close(handle);esp_http_client_cleanup(handle);handle=nullptr;}api=false;idleAt=0;tx=0;location="";date="";serverClose=false;}
+ void expire(){if(handle&&idleAt&&millis()-idleAt>=15000)drop();}
+};
+inline HttpConnection httpConnection;
 class Http {
- Request&r;esp_http_client_handle_t handle=nullptr;String location,date;
- static esp_err_t event(esp_http_client_event_t*e){if(e->event_id==HTTP_EVENT_ON_HEADER&&e->header_key&&e->header_value){auto*self=static_cast<Http*>(e->user_data);if(!strcasecmp(e->header_key,"Location"))self->location=e->header_value;else if(!strcasecmp(e->header_key,"Date"))self->date=e->header_value;}return ESP_OK;}
- void close(){if(handle){esp_http_client_close(handle);esp_http_client_cleanup(handle);handle=nullptr;}}
+ Request&r;bool accepted=false;
+ void close(){accepted=false;httpConnection.drop();}
  public:
- explicit Http(Request&request):r(request){}~Http(){close();}
+ explicit Http(Request&request):r(request){}~Http(){auto&c=httpConnection;if(accepted&&!stopped(r)&&c.handle&&c.api&&!c.serverClose&&esp_http_client_is_complete_data_received(c.handle)){c.idleAt=millis();}else close();}
  bool open(String url){
   for(unsigned redirect=0;redirect<4&&!stopped(r);redirect++){
    bool api=url.startsWith("https://api.github.com/");if(!api&&!signedAsset(url)){r.error="Endereco de download nao permitido.";return false;}
    size_t tx=HttpBufferPolicy::transmitBytes(url.length());if(!tx){r.error="Endereco de download excede o limite.";return false;}
    for(unsigned attempt=0;attempt<2;attempt++){
-    if(stopped(r))return false;location="";date="";esp_http_client_config_t c={};c.url=url.c_str();c.timeout_ms=8000;c.crt_bundle_attach=esp_crt_bundle_attach;c.disable_auto_redirect=true;c.buffer_size=HttpBufferPolicy::ReceiveBytes;c.buffer_size_tx=tx;c.event_handler=event;c.user_data=this;c.tls_version=ESP_HTTP_CLIENT_TLS_VER_TLS_1_2;
-    handle=esp_http_client_init(&c);if(!handle){r.error="Sem memoria para HTTPS.";return false;}
-    bool headers=esp_http_client_set_header(handle,"User-Agent","DRIVE-Recovery/" RECOVERY_BUILD_VERSION)==ESP_OK;
-    if(api){if(r.token.isEmpty()){r.error="Cadastre o token pelo USB.";return false;}String auth="Bearer "+r.token;headers=headers&&esp_http_client_set_header(handle,"Authorization",auth.c_str())==ESP_OK&&esp_http_client_set_header(handle,"Accept",apiAsset(url)?"application/octet-stream":"application/vnd.github+json")==ESP_OK&&esp_http_client_set_header(handle,"X-GitHub-Api-Version","2022-11-28")==ESP_OK;}
+    if(stopped(r))return false;auto&c=httpConnection;c.expire();bool reused=c.handle&&c.api&&api&&c.tx>=tx;
+    if(!reused)c.drop();c.location="";c.date="";c.serverClose=false;c.idleAt=0;
+    if(reused){if(esp_http_client_set_url(c.handle,url.c_str())!=ESP_OK){close();r.error="Falha preparando endereco HTTPS.";return false;}}
+    else{esp_http_client_config_t config={};config.url=url.c_str();config.timeout_ms=8000;config.crt_bundle_attach=esp_crt_bundle_attach;config.disable_auto_redirect=true;config.buffer_size=HttpBufferPolicy::ReceiveBytes;config.buffer_size_tx=tx;config.event_handler=HttpConnection::event;config.user_data=&c;config.tls_version=ESP_HTTP_CLIENT_TLS_VER_TLS_1_2;c.handle=esp_http_client_init(&config);c.api=api;c.tx=tx;if(!c.handle){r.error="Sem memoria para HTTPS.";return false;}}
+    bool headers=esp_http_client_set_header(c.handle,"User-Agent","DRIVE-Recovery/" RECOVERY_BUILD_VERSION)==ESP_OK;
+    if(api){if(r.token.isEmpty()){r.error="Cadastre o token pelo USB.";return false;}String auth="Bearer "+r.token;headers=headers&&esp_http_client_set_header(c.handle,"Authorization",auth.c_str())==ESP_OK&&esp_http_client_set_header(c.handle,"Accept",apiAsset(url)?"application/octet-stream":"application/vnd.github+json")==ESP_OK&&esp_http_client_set_header(c.handle,"X-GitHub-Api-Version","2022-11-28")==ESP_OK;}
     if(!headers){r.error="Falha preparando cabecalhos HTTP.";return false;}
-    Serial.printf("OTA HTTP: urlBytes=%u tx=%u rx=%u etapa=%s TLS=1.2 tentativa=%u\n",(unsigned)url.length(),(unsigned)tx,(unsigned)HttpBufferPolicy::ReceiveBytes,api?"API":"arquivo",attempt+1);
-    uint32_t handshakeAt=millis();esp_err_t opened=esp_http_client_open(handle,0);Serial.printf("OTA TLS: tempoMs=%lu heap=%u maiorBloco=%u pilhaLivre=%u\n",(unsigned long)(millis()-handshakeAt),(unsigned)esp_get_free_heap_size(),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),(unsigned)uxTaskGetStackHighWaterMark(nullptr));if(stopped(r))return false;
-    if(opened!=ESP_OK){int tls=0,flags=0;esp_http_client_get_and_clear_last_tls_error(handle,&tls,&flags);Serial.printf("OTA HTTPS erro=%d TLS=%d flags=%d UTC=%lld\n",opened,tls,flags,(long long)time(nullptr));close();if(attempt==0&&flags==0&&(tls==0x7280||tls==-0x7280)){for(int i=0;i<10&&!stopped(r);i++)vTaskDelay(pdMS_TO_TICKS(50));continue;}r.error="Falha HTTPS ao acessar o servidor.";return false;}
-    int64_t length=esp_http_client_fetch_headers(handle);if(stopped(r))return false;if(length<0){r.error="Falha HTTPS lendo cabecalhos.";return false;}
-    uint32_t verified=0;if(ClockPolicy::serverDate(date.c_str(),BUILD_UTC_EPOCH,verified))r.verifiedTime=verified;
-    int status=esp_http_client_get_status_code(handle);Serial.printf("OTA HTTP resposta: status=%d tamanho=%lld\n",status,(long long)length);if(status==200)return true;
-    if(status==301||status==302||status==303||status==307||status==308){String next=location;close();if(!signedAsset(next)){r.error="Redirecionamento GitHub nao permitido.";return false;}url=next;break;}
+    Serial.printf("OTA HTTP: urlBytes=%u tx=%u rx=%u etapa=%s TLS=1.2 tentativa=%u reutilizada=%u\n",(unsigned)url.length(),(unsigned)tx,(unsigned)HttpBufferPolicy::ReceiveBytes,api?"API":"arquivo",attempt+1,reused?1:0);
+    uint32_t at=millis();esp_err_t opened=esp_http_client_open(c.handle,0);Serial.printf("OTA TLS: tempoMs=%lu heap=%u maiorBloco=%u pilhaLivre=%u\n",(unsigned long)(millis()-at),(unsigned)esp_get_free_heap_size(),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),(unsigned)uxTaskGetStackHighWaterMark(nullptr));if(stopped(r))return false;
+    if(opened!=ESP_OK){int tls=0,flags=0;esp_http_client_get_and_clear_last_tls_error(c.handle,&tls,&flags);Serial.printf("OTA HTTPS erro=%d TLS=%d flags=%d\n",opened,tls,flags);close();if(attempt==0&&flags==0&&(reused||tls==0x7280||tls==-0x7280)){for(int i=0;i<10&&!stopped(r);i++)vTaskDelay(pdMS_TO_TICKS(50));continue;}r.error="Falha HTTPS ao acessar o servidor.";return false;}
+    int64_t length=esp_http_client_fetch_headers(c.handle);if(stopped(r))return false;if(length<0){close();if(reused&&attempt==0)continue;r.error="Falha HTTPS lendo cabecalhos.";return false;}
+    uint32_t verified=0;if(ClockPolicy::serverDate(c.date.c_str(),BUILD_UTC_EPOCH,verified))r.verifiedTime=verified;
+    int status=esp_http_client_get_status_code(c.handle);Serial.printf("OTA HTTP resposta: status=%d tamanho=%lld\n",status,(long long)length);if(status==200){accepted=true;return true;}
+    if(status==301||status==302||status==303||status==307||status==308){String next=c.location;close();if(!signedAsset(next)){r.error="Redirecionamento GitHub nao permitido.";return false;}url=next;break;}
     r.error=status==401||status==403?"Token expirado, sem permissao ou limite GitHub.":status==404?"Repositorio/arquivo privado indisponivel.":"GitHub HTTP "+String(status);return false;
    }
   }if(!stopped(r))r.error="Excesso de redirecionamentos.";return false;
  }
- int read(char*buf,int len){if(stopped(r))return -1;return esp_http_client_read(handle,buf,len);}
- bool complete(){return handle&&esp_http_client_is_complete_data_received(handle);}
+ int read(char*buf,int len){if(stopped(r)||!httpConnection.handle)return -1;return esp_http_client_read(httpConnection.handle,buf,len);}
+ bool complete(){return httpConnection.handle&&esp_http_client_is_complete_data_received(httpConnection.handle);}
 };
 inline bool connect(Request&r){
- if(r.ssid.isEmpty()){r.error="Selecione uma rede Wi-Fi.";return false;}bool reuse=WiFi.status()==WL_CONNECTED&&WiFi.SSID()==r.ssid&&WiFi.psk()==r.password;WiFi.setAutoReconnect(false);r.step=1;uint32_t start=millis();if(!reuse){WiFi.disconnect(false,false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.begin(r.ssid.c_str(),r.password.c_str());}r.password="";
+ if(r.ssid.isEmpty()){r.error="Selecione uma rede Wi-Fi.";return false;}bool reuse=WiFi.status()==WL_CONNECTED&&WiFi.SSID()==r.ssid&&WiFi.psk()==r.password;WiFi.setAutoReconnect(false);r.step=1;uint32_t start=millis();if(!reuse){httpConnection.drop();WiFi.disconnect(false,false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.begin(r.ssid.c_str(),r.password.c_str());}r.password="";
  while(!stopped(r)&&WiFi.status()!=WL_CONNECTED&&millis()-start<20000)vTaskDelay(pdMS_TO_TICKS(25));
  if(stopped(r)){if(!reuse)WiFi.disconnect(false,false);return false;}if(WiFi.status()!=WL_CONNECTED){r.error="Wi-Fi nao conectou. Confira a senha.";return false;}
  Serial.printf("OTA REDE: reutilizada=%u associacaoMs=%lu\n",reuse?1:0,(unsigned long)(millis()-start));r.step=2;configTime(0,0,"pool.ntp.org","time.google.com","time.cloudflare.com");start=millis();while(!stopped(r)&&!ClockPolicy::usable(time(nullptr),BUILD_UTC_EPOCH)&&millis()-start<8000)vTaskDelay(pdMS_TO_TICKS(25));if(stopped(r))return false;
  if(!ClockPolicy::usable(time(nullptr),BUILD_UTC_EPOCH)){uint32_t seed=ClockPolicy::seed(BUILD_UTC_EPOCH,r.savedTime);if(!seed){r.error="Nao foi possivel preparar o horario seguro.";return false;}struct timeval tv={};tv.tv_sec=seed;settimeofday(&tv,nullptr);}return true;
 }
-inline bool scan(Request&r){WiFi.setAutoReconnect(false);WiFi.disconnect(false,false);WiFi.mode(WIFI_STA);WiFi.scanDelete();int count=WiFi.scanNetworks();if(stopped(r))return false;if(count<0){r.error="Nao foi possivel buscar redes Wi-Fi.";return false;}r.count=min(count,32);for(int i=0;i<r.count;i++){r.wifi[i].ssid=WiFi.SSID(i);r.wifi[i].rssi=WiFi.RSSI(i);r.wifi[i].locked=WiFi.encryptionType(i)!=WIFI_AUTH_OPEN;}return true;}
+inline bool scan(Request&r){WiFi.setAutoReconnect(false);WiFi.mode(WIFI_STA);WiFi.scanDelete();int count=WiFi.scanNetworks();if(stopped(r))return false;if(count<0){r.error="Nao foi possivel buscar redes Wi-Fi.";return false;}r.count=min(count,32);for(int i=0;i<r.count;i++){r.wifi[i].ssid=WiFi.SSID(i);r.wifi[i].rssi=WiFi.RSSI(i);r.wifi[i].locked=WiFi.encryptionType(i)!=WIFI_AUTH_OPEN;}return true;}
 class HttpJsonReader {
  Http&http;Request&request;char buffer[1024];int at=0,count=0;
  public:size_t received=0;bool failed=false,excess=false;
@@ -89,8 +98,12 @@ class HttpJsonReader {
  size_t readBytes(char*out,size_t size){size_t n=0;while(n<size){int c=read();if(c<0)break;out[n++]=(char)c;}return n;}
  bool finish(){int c;while((c=read())>=0)if(c!=' '&&c!='\r'&&c!='\n'&&c!='\t')return false;return !failed&&!excess&&http.complete();}
 };
+inline bool hasManifestProof(const Request&r){if(!r.manifestSize||r.manifestSize>8192||r.manifestHash.length()!=64)return false;for(unsigned i=0;i<64;i++){char c=r.manifestHash[i];if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))return false;}return true;}
+inline String bodyDigest(const String&body){mbedtls_sha256_context c;mbedtls_sha256_init(&c);mbedtls_sha256_starts(&c,0);mbedtls_sha256_update(&c,(const uint8_t*)body.c_str(),body.length());uint8_t hash[32];mbedtls_sha256_finish(&c,hash);mbedtls_sha256_free(&c);return hexDigest(hash);}
+inline bool cachedManifest(Request&r){if(r.flow!=ManifestDone||!hasManifestProof(r))return false;Payload expected;expected.size=r.manifestSize;expected.hash=r.manifestHash;if(!verifyFile("/drive-update/manifest-cache.json",expected,r))return false;File f=SD.open("/drive-update/manifest-cache.json");if(!f)return false;r.body=f.readString();if(r.body.length()!=r.manifestSize||bodyDigest(r.body)!=r.manifestHash){r.body="";return false;}Serial.printf("OTA CACHE: manifesto confirmado bytes=%u\n",(unsigned)r.body.length());return !stopped(r);}
+inline void cacheManifest(Request&r){if(r.flow!=ManifestDone||!hasManifestProof(r)||stopped(r))return;const char*temp="/drive-update/manifest-cache.tmp",*dest="/drive-update/manifest-cache.json";SD.remove(temp);File f=SD.open(temp,FILE_WRITE);if(!f)return;size_t at=0;while(at<r.body.length()&&!stopped(r)){size_t n=min((size_t)512,r.body.length()-at),done=f.write((const uint8_t*)r.body.c_str()+at,n);if(!done||done>n)break;at+=done;}f.flush();f.close();if(at!=r.body.length()||stopped(r))return;Payload expected;expected.size=r.manifestSize;expected.hash=r.manifestHash;if(!verifyFile(temp,expected,r)||stopped(r))return;SD.remove(dest);if(!SD.rename(temp,dest))Serial.println("OTA CACHE: manifesto nao armazenado; consulta online preservada");}
 inline bool json(Request&r){
- Http h(r);if(!h.open(r.url))return false;
+ if(cachedManifest(r))return true;if(stopped(r))return false;Http h(r);if(!h.open(r.url))return false;
  if(r.flow==ReleasePage){
   HttpJsonReader reader(h,r);ReleaseFilter::Budget budget;ArduinoJson::JsonDocument doc(&budget);
   auto result=ReleaseFilter::parse(reader,doc,budget,true);
@@ -103,7 +116,7 @@ inline bool json(Request&r){
   Serial.printf("OTA JSON filtrado: recebidos=%u retidos=%u memoriaPico=%u\n",(unsigned)reader.received,(unsigned)size,(unsigned)budget.peak);return true;
  }
  char buf[1024];while(!stopped(r)){int n=h.read(buf,sizeof(buf));if(n<0){r.error="Download interrompido.";return false;}if(!n)break;if(r.body.length()+n>r.limit){r.error="Resposta maior que o limite.";return false;}if(!r.body.concat(buf,n)){r.error="Sem memoria para receber manifesto.";return false;}vTaskDelay(1);}
- if(!stopped(r)&&h.complete())return true;r.error="Resposta HTTPS incompleta.";return false;
+ if(!stopped(r)&&h.complete()){if(r.flow==ManifestDone&&hasManifestProof(r)&&(r.body.length()!=r.manifestSize||bodyDigest(r.body)!=r.manifestHash)){httpConnection.drop();r.error="Manifesto nao confere com o SHA-256 da release.";return false;}cacheManifest(r);return true;}r.error="Resposta HTTPS incompleta.";return false;
 }
 enum DownloadResult{DownloadOk,StorageFault,NetworkFault,DownloadCancelled,IntegrityFault,NoSpace};
 inline uint32_t cardClock=4000000;
@@ -143,7 +156,7 @@ inline bool download(Request&r){
  }
  return false;
 }
-inline bool inspect(Request&r){const auto*main=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_OTA_0,"drive");if(main&&main->address==0x150000)r.firmwareMatch=verifyPartition(main,r.firmware,r);r.maintenanceMatch=!r.hasMaintenance||verifyPartition(esp_ota_get_running_partition(),r.maintenance,r);if(stopped(r))return false;r.cachedFirmware=verifyFile("/drive-update/firmware.bin",r.firmware,r);r.cachedHmi=verifyFile("/drive-update/display.tft",r.hmi,r);r.cachedMaintenance=r.hasMaintenance&&verifyFile("/drive-update/maintenance.bin",r.maintenance,r);return !stopped(r);}
-inline void worker(void*){for(;;){Request*r=nullptr;if(xQueueReceive(incoming,&r,portMAX_DELAY)!=pdTRUE)continue;uint32_t at=millis();if(!stopped(*r)){switch(r->kind){case Scan:r->ok=scan(*r);break;case Connect:r->ok=connect(*r);break;case Json:r->ok=json(*r);break;case FileDownload:r->ok=download(*r);break;case Inspect:r->ok=inspect(*r);break;case VerifyFiles:r->ok=(!r->checkFirmware||verifyFile("/drive-update/firmware.bin",r->firmware,*r))&&(!r->checkHmi||verifyFile("/drive-update/display.tft",r->hmi,*r))&&(!r->checkMaintenance||verifyFile("/drive-update/maintenance.bin",r->maintenance,*r));if(!r->ok&&!stopped(*r))r->error="Arquivo ausente ou corrompido.";break;}}r->elapsed=millis()-at;r->password="";r->token="";xQueueSend(completed,&r,portMAX_DELAY);}}
+inline bool inspect(Request&r){const auto*main=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_OTA_0,"drive");if(main&&main->address==0x150000)r.firmwareMatch=verifyPartition(main,r.firmware,r);r.maintenanceMatch=!r.hasMaintenance||verifyPartition(esp_ota_get_running_partition(),r.maintenance,r);if(stopped(r))return false;r.cachedFirmware=!r.firmwareMatch&&verifyFile("/drive-update/firmware.bin",r.firmware,r);r.cachedHmi=r.checkHmi&&verifyFile("/drive-update/display.tft",r.hmi,r);r.cachedMaintenance=r.hasMaintenance&&!r.maintenanceMatch&&verifyFile("/drive-update/maintenance.bin",r.maintenance,r);return !stopped(r);}
+inline void worker(void*){for(;;){Request*r=nullptr;if(xQueueReceive(incoming,&r,pdMS_TO_TICKS(250))!=pdTRUE){httpConnection.expire();continue;}uint32_t at=millis();if(!stopped(*r)){switch(r->kind){case Scan:r->ok=scan(*r);break;case Connect:r->ok=connect(*r);break;case Json:r->ok=json(*r);break;case FileDownload:r->ok=download(*r);break;case Inspect:r->ok=inspect(*r);break;case VerifyFiles:r->ok=(!r->checkFirmware||verifyFile("/drive-update/firmware.bin",r->firmware,*r))&&(!r->checkHmi||verifyFile("/drive-update/display.tft",r->hmi,*r))&&(!r->checkMaintenance||verifyFile("/drive-update/maintenance.bin",r->maintenance,*r));if(!r->ok&&!stopped(*r))r->error="Arquivo ausente ou corrompido.";break;}}r->elapsed=millis()-at;r->password="";r->token="";xQueueSend(completed,&r,portMAX_DELAY);}}
 inline bool begin(){incoming=xQueueCreate(2,sizeof(Request*));completed=xQueueCreate(4,sizeof(Request*));if(!incoming||!completed){if(incoming)vQueueDelete(incoming);if(completed)vQueueDelete(completed);incoming=completed=nullptr;return false;}if(xTaskCreatePinnedToCore(worker,"drive-net",12288,nullptr,1,nullptr,0)!=pdPASS){vQueueDelete(incoming);vQueueDelete(completed);incoming=completed=nullptr;return false;}return true;}
 }
