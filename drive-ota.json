@@ -1,0 +1,24 @@
+{
+  "format": "drive-sd-update-v2",
+  "target": "esp32-classic-recovery-v1",
+  "nextion": "NX4832T035_011",
+  "version": "3.1.7",
+  "uiVersion": 3003,
+  "uiSignature": 142362085,
+  "maintenanceProtocol": 1,
+  "firmware": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/745999085",
+    "size": 1444848,
+    "sha256": "51cbce3adf930a0e386627fc273835ce44b728497770e8883af296991d42b1e7"
+  },
+  "ihm": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/745998785",
+    "size": 15429436,
+    "sha256": "fecd8d240095bd9f883456488a3f17a67afc2f63a863715130d2217083de9ca4"
+  },
+  "maintenance": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/745999166",
+    "size": 1230576,
+    "sha256": "3cd1badae5a41e9aa7707aca59eaa8d844ecdac7ffc2a4e0a3b8e305944ef0f8"
+  }
+}
