@@ -13,11 +13,14 @@ struct Wifi{void mode(int){}}WiFi;
 constexpr int SERIAL_8N1=0,WIFI_STA=1;
 void delay(unsigned){}void usb(){usbCalls++;}void cmd(const char*){}bool displayValue(const char*,uint32_t&){return false;}
 void home(){homeCalls++;}void recover(){recoverCalls++;}void showNetworks(){networkCalls++;}bool connectWifi(){networkCalls++;return true;}bool fetchVersions(){networkCalls++;return true;}void showError(const String&){}String failure;
+namespace NetworkJobs {bool begin(){return true;}}
+uint32_t observedUiVersion=0,observedUiSignature=0;bool observedUiKnown=false;
 void setup(){
  Serial.begin(115200);settings.begin("drive-ota",false);display.begin(115200,SERIAL_8N1,16,17);for(unsigned i=0;i<24;i++){usb();delay(50);}cmd("bkcmd=0");cmd("sleep=0");cmd("tm0.en=0");cmd("tsw 255,0");cmd("sendxy=1");
  uint32_t observedUi=0,observedSig=0;nativeUi=displayValue("ui",observedUi)&&displayValue("uisig",observedSig)&&((observedUi==3000&&observedSig==142362082)||(observedUi==3001&&observedSig==142362083)||(observedUi==3002&&observedSig==142362084)||(observedUi==3003&&observedSig==142362085));
+ observedUiVersion=observedUi;observedUiSignature=observedSig;observedUiKnown=observedSig!=0;
  uint32_t theme=0;if(displayValue("theme",theme)&&theme<5){uiTheme=theme;const uint16_t accents[]={64448,14047,2016,65535,42325};ORANGE=accents[theme];}
  SPI.begin(18,19,23,27);mounted=SD.begin(27,SPI,4000000);if(mounted)SD.mkdir("/drive-update");WiFi.mode(WIFI_STA);
- recoveryConsoleReady=true;usb();if(settings.getUChar("phase",0))recover();else home();
+ recoveryConsoleReady=true;usb();if(!NetworkJobs::begin()){showError("Sem memoria para iniciar a rede.");return;}if(settings.getUChar("phase",0))recover();else home();
 }
 int main(){for(phaseValue=0;phaseValue<8;phaseValue++)for(int v=0;v<2;v++){saved=v;homeCalls=recoverCalls=networkCalls=usbCalls=0;recoveryConsoleReady=false;setup();assert(recoveryConsoleReady&&usbCalls>=25);assert(networkCalls==0);assert(homeCalls==(phaseValue==0));assert(recoverCalls==(phaseValue!=0));}puts("Actual recovery setup: idle boot never connects/scans Wi-Fi; saved/empty credentials and pending phases passed.");}

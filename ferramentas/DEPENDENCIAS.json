@@ -1,0 +1,9 @@
+{
+  "ArduinoJson": {
+    "version": "7.4.3",
+    "source": "https://github.com/bblanchon/ArduinoJson/releases/download/v7.4.3/ArduinoJson-v7.4.3.h",
+    "sha256": "ab5fbb8268b846b5f4bc5a5fee11bb2c96f7b8b846f5bef6540afb6a9cc76a5b",
+    "license": "MIT",
+    "bundled": true
+  }
+}

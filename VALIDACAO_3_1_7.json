@@ -1,6 +1,6 @@
 {
   "status": "candidato de teste - nao gravado no aparelho",
-  "firmware": "3.1.3",
+  "firmware": "3.1.7",
   "ui": "3.0.3",
   "githubPublished": false,
   "partitionLayout": "esp32-classic-recovery-v1",
@@ -49,7 +49,7 @@
     ]
   ],
   "firmwareBytes": 1444848,
-  "recoveryBytes": 1209440,
+  "recoveryBytes": 1230576,
   "tftBytes": 15429436,
   "checks": [
     "duas compilacoes",
@@ -64,13 +64,33 @@
     "real installer with mock SDK: 76 fault scenarios",
     "actual setup body with fake IO: 16 saved-credential/pending-phase combinations; idle boot offline",
     "clock fallback, saved UTC and HTTP Date validation",
-    "actual connectWifi with fake IO: blocked NTP, available NTP, network failure, cancel",
+    "actual worker connect with fake IO: blocked NTP, available NTP, network failure, cancel",
+    "actual UI dispatcher: delayed response, stale/cancelled result, queue full, ticket rollover",
+    "actual streamed release filter: 144105 bytes to 725 bytes, bounded allocator, chunks 1/7/1024, OOM, cancellation, incomplete JSON, wrong schema, trailing data",
+    "3.1.6 live API filter metrics retained; filter/parser unchanged in 3.1.7",
+    "actual NativeUi.h with fake serial: progress message update 2 commands instead of 11 on page reload; unchanged fields omitted; shrink/empty lists and keyboard transitions",
+    "display frame reader and nonblocking page timing: mixed packets, queue full, rollover",
+    "worker reuses same SSID and password, reconnects on changes; clock/certificate policy retained",
+    "actual HTTPS client: EOF-only bounded retry; certificate bundle required; TLS 1.2; token isolated from signed redirect; 401 and cancellation",
     "40 base backgrounds reconstructed exactly; base controls/events preserved",
     "software compositor reproduced old bug and verified 22 button captions after initialization",
     "visibility order corrected and explicit caption refresh added",
+    "HTTP TX: long signed request reproduces default 512-byte truncation; 8192 URL lengths checked",
+    "previous 3.1.4 redirect probe retained as fixture; no new private network probe in 3.1.7",
     "new project TFT guard: 16,000,000 bytes; release budget 15,500,000 bytes"
   ],
+  "releaseListFilter": {
+    "liveApiInputBytes": 44319,
+    "compactOutputBytes": 470,
+    "hostParserPeakBytes": 17108,
+    "allocatorLimitBytes": 32768,
+    "physicalValidation": false
+  },
+  "latencyPhysicalValidation": false,
   "pending": [
+    "confirmar reducao dos 2-3 segundos com OTA TOQUE e OTA TELA; causa fisica ainda nao medida",
+    "causa e resolucao do EOF TLS na rede do usuario; TLS 1.2 ja era padrao do SDK",
+    "download HTTPS com URLs assinadas no ESP real",
     "teste SD/Wi-Fi/Nextion fisico",
     "teste queda de energia",
     "cancelamento e troca de Wi-Fi no aparelho",
