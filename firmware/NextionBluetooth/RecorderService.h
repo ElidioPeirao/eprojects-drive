@@ -1,4 +1,5 @@
 #pragma once
+#include "DtcLibrary.h"
 #include <LittleFS.h>
 #include <esp_partition.h>
 #include "RecordingStore.h"
@@ -53,12 +54,12 @@ void processJob(const Job&j){
 }
 void worker(void*){
  store.begin();publish();Job j;
- for(;;)if(xQueueReceive(requests,&j,pdMS_TO_TICKS(100))==pdTRUE)processJob(j);
+ for(;;){if(xQueueReceive(requests,&j,pdMS_TO_TICKS(100))==pdTRUE)processJob(j);DtcLibrary::work();}
 }
 
 bool submit(const Job&j){return requests&&xQueueSend(requests,&j,0)==pdTRUE;}
 void poll(){if(mutex&&xSemaphoreTake(mutex,0)==pdTRUE){cached=shared;cachedView=sharedView;if(cachedGraph.revision!=sharedGraph.revision)cachedGraph=sharedGraph;xSemaphoreGive(mutex);}}
-void begin(){mutex=xSemaphoreCreateMutex();requests=xQueueCreate(8,sizeof(Job));replies=xQueueCreate(2,sizeof(Reply));if(!mutex||!requests||!replies){snprintf(cached.message,sizeof(cached.message),"Memoria insuficiente para REC");return;}if(xTaskCreatePinnedToCore(worker,"rec-storage",6144,nullptr,1,nullptr,1)!=pdPASS)snprintf(cached.message,sizeof(cached.message),"Falha iniciando armazenamento");}
+void begin(){DtcLibrary::begin();mutex=xSemaphoreCreateMutex();requests=xQueueCreate(8,sizeof(Job));replies=xQueueCreate(2,sizeof(Reply));if(!mutex||!requests||!replies){DtcLibrary::unavailable();snprintf(cached.message,sizeof(cached.message),"Memoria insuficiente para REC");return;}if(xTaskCreatePinnedToCore(worker,"rec-storage",6144,nullptr,1,nullptr,1)!=pdPASS){DtcLibrary::unavailable();snprintf(cached.message,sizeof(cached.message),"Falha iniciando armazenamento");}}
 void feedback(const char*value){diagnosticLog.write("REC",value);if(mutex&&xSemaphoreTake(mutex,0)==pdTRUE){snprintf(shared.message,sizeof(shared.message),"%s",value);++shared.revision;xSemaphoreGive(mutex);}}
 bool start(){poll();if(!cached.ready||cached.active||pendingStart||closing){diagnosticLog.write("REC",cached.ready?"Aguarde a gravacao atual.":cached.message);return false;}if(!dataSession()){feedback("Conecte o veiculo ou ative Modo Teste.");return false;}captured={};unsigned ids[SIGNAL_COUNT];unsigned n=selectedList(ids);if(!n||n>CHANNELS)return false;captured.count=n;captured.simulated=demoActive.load();captured.unixTime=unixBase?unixBase+(millis()-unixAt)/1000:0;for(unsigned i=0;i<n;i++){captured.ids[i]=ids[i];captured.mask|=1UL<<ids[i];}snprintf(captured.profile,sizeof(captured.profile),"%s",profileTitle().c_str());snprintf(captured.peer,sizeof(captured.peer),"%s",peerName.c_str());Job j;j.op=START;j.header=captured;j.id=startTicket+1;if(!submit(j))return false;++startTicket;pendingStart=true;began=millis();source=captured.simulated;closing=false;memset(lastAt,0,sizeof(lastAt));dropped=0;diagnosticLog.write("REC","Gravacao manual solicitada / intervalo 2,5s.");return true;}
 void stop(Reason why=MANUAL){if((!cached.active&&!pendingStart)||closing)return;Job j;j.op=STOP;j.duration=min((uint32_t)(millis()-began),SESSION_MS);j.reason=why;j.id=stopTicket+1;if(submit(j)){++stopTicket;pendingStart=false;closing=true;schedule.armed=false;diagnosticLog.write("REC","Finalizando gravacao.");}}

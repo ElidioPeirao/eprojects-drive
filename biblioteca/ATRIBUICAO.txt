@@ -1,0 +1,11 @@
+Biblioteca DRIVE DTC 2026.11.14.1
+
+Base derivada: ODbL-1.0. Conteudos: DbCL-1.0.
+Attribution: OBDex (CC0-1.0), AutoDiag2 contributors (ODbL-1.0/DbCL-1.0), Wal33D/Waleed Judah (MIT).
+Fontes: https://github.com/foerbsnavi/obdex ; https://github.com/autodiag2/database ; https://github.com/Wal33D/dtc-database
+As licencas originais e commits utilizados estao incluidos. O codigo original dos aplicativos DRIVE e do leitor nao foi copiado desses programas.
+
+Fonte modificavel/reproduzivel: biblioteca/fontes_normalizadas.json.gz, definicoes.csv, ORIGENS.json, CONFLITOS.json e ferramentas/construir_biblioteca_dtc.py no pacote FONTES da versao 3.2.0.
+https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.2.0
+
+Descricoes comunitarias de referencia; confirme marca/ECU, ano e motor. Nao e uma publicacao oficial das montadoras. Definicoes padronizadas tem prioridade sobre listas de fabricante. Reservados/placeholders e registros sem fabricante foram excluidos. Originais EN e subconjunto de titulos PT revisados. A interface identifica o idioma.

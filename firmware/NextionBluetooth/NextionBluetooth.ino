@@ -18,6 +18,7 @@
 #include "PanelUi.h"
 #include "ThemeUi.h"
 #include "DiagnosticLog.h"
+#include "DtcLibrary.h"
 #include "PcTelemetry.h"
 #include "NextionMaintenance.h"
 #include "RaceEngine.h"
@@ -225,6 +226,7 @@ uint32_t indicatorDrawAt=0,indicatorRepairAt=0,indicatorResetUntil=0;
 String indicatorShown[4],indicatorResetShown="";
 IndicatorStats *activeIndicators(){return demoActive?demoIndicators:realIndicators;}
 void renderIndicator();void indicatorTap(int,int);
+namespace DtcLibraryUi{bool opened();void cancel();void open();void openEntry(uint16_t);void render();void tap(int,int);bool shortcut(int,int);void systemButton();}
 void indicatorText(unsigned,unsigned,unsigned,unsigned,const String &,uint16_t,uint16_t);
 bool replacementMode=false;unsigned replacementOld=0,replacementChoice=0;
 uint32_t replacementMask=0;int replacementProfile=-1;
@@ -259,6 +261,7 @@ unsigned selectedList(unsigned *out){
  return experienceList(&currentExperience(),selectedSignals,out);
 }
 void navigate(const String &name,int id){
+ DtcLibraryUi::cancel();
  if(kilometerOpen){if(kilometerBusy)obd.cancelDiagnostics();kilometerOpen=false;}
  if(freezeOpen){if(freezeBusy)obd.cancelDiagnostics();freezeOpen=false;}
  recordingUiOpen=false;indicatorOpen=false;indicatorResetUntil=0;dtcClearModal=false;
@@ -652,7 +655,7 @@ const char *dtcStateLabel(unsigned state){
  default:return "Ainda nao consultado";
  }
 }
-String dtcDescription(uint16_t code){
+String dtcBuiltinDescription(uint16_t code){
  if(code>=0x0301&&code<=0x0308)return "Falha de combustao no cilindro "+String(code-0x0300);
  switch(code){
  case 0x0100:return "Circuito do sensor de fluxo de ar (MAF)";
@@ -673,6 +676,8 @@ String dtcDescription(uint16_t code){
  default:return "Consulte a definicao no manual do veiculo.";
  }
 }
+String dtcDescription(uint16_t code){DtcDb::Result result;bool complete=DtcLibrary::lookup(code,false,result);if(complete&&result.status==DtcDb::Found)return (result.scope?"["+String(DtcLibrary::scopeName(result.scope))+"] ":String(""))+result.text;String built=dtcBuiltinDescription(code);if(!built.startsWith("Consulte"))return built;if(!complete)return "Consultando biblioteca no cartao...";if(result.status==DtcDb::NotFound)return "Sem definicao; consulte a marca/ECU na Base DTC.";return "Biblioteca indisponivel; consulte a Base DTC.";}
+
 void renderDtc(){
  if(activePage==13){
   text("tStatus",dtcStatus,56);
@@ -769,8 +774,8 @@ void renderDtcDesign(){
   int cut=description.length()>51?description.lastIndexOf(' ',51):description.length();if(cut<1)cut=51;
   dtcText("tDesc1",description.substring(0,cut),1);
   dtcText("tDesc2",description.length()>(unsigned)cut?description.substring(cut+1):"",2);
-  dtcText("tOrigin",String("ECU ")+e.ecu+" / consulte a montadora",3);
-  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,themeAccent());dtcShown[4]="drawn";}return;
+  dtcText("tOrigin",String("ECU ")+e.ecu+" / "+(DtcLibrary::scope()?String(DtcLibrary::scopeName(DtcLibrary::scope()))+" (referencia)":String("Padrao SAE")),3);
+  if(dtcShown[4]=="\x01"){indicatorText(12,235,456,33,"Freeze Frame / dados da falha",UI_BG,themeAccent());dtcShown[4]="drawn";}if(dtcShown[5]=="\x01"){indicatorText(188,48,280,29,"Ver na biblioteca",65535,UI_CARD);dtcShown[5]="drawn";}return;
  }
  const auto &g=dtcGroups[dtcTab];unsigned pages=max(1U,(g.count+2)/3);if(dtcPage>=pages)dtcPage=pages-1;
  dtcText("tStatus",dtcBusy?dtcStatus:dtcStatus.length()?dtcStatus:dtcStateLabel(g.state),0,38066);
@@ -778,7 +783,7 @@ void renderDtcDesign(){
  dtcText("tPager",String(dtcPage+1)+"/"+String(pages),2,38066);
  dtcText("tRun",dtcBusy?"Cancelar":"Ler falhas",3,UI_BG);
  if(dtcShown[4]=="\x01"){
-  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,88,29,"Apagar",UI_BG,themeAccent());indicatorText(110,45,92,29,"KM",UI_BG,themeAccent());dtcShown[4]="drawn";
+  command("fill 12,45,190,29,"+String(UI_BG));indicatorText(12,45,60,29,"Apagar",UI_BG,themeAccent());indicatorText(78,45,40,29,"KM",UI_BG,themeAccent());indicatorText(124,45,78,29,"Base DTC",UI_BG,themeAccent());dtcShown[4]="drawn";
  }
  if(dtcTabShown!=(int)dtcTab){
   static const char *tabs[3]={"Confirmados","Pendentes","Permanentes"};
@@ -816,8 +821,9 @@ void renderDtcModal(){
 void diagnosticTap(int x,int y){
  if(activePage!=13||!uiAction(&uiSession,uiSession.token))return;
  if(kilometerOpen){kilometerTap(x,y);return;}
- if(!dtcClearModal&&x>=110&&x<202&&y>=45&&y<74){kilometerOpen=true;startKilometers();dirty=true;return;}
- if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<100&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
+ if(!dtcClearModal&&x>=124&&x<202&&y>=45&&y<74){DtcLibraryUi::open();return;}
+ if(!dtcClearModal&&x>=78&&x<118&&y>=45&&y<74){kilometerOpen=true;startKilometers();dirty=true;return;}
+ if(!dtcClearModal){if(!dtcBusy&&x>=12&&x<72&&y>=45&&y<74){dtcClearModal=true;dtcModalPainted=false;dirty=true;}return;}
  if(y<220||y>=264)return;
  if(x>=20&&x<230){navigate("diagnostico",13);return;}
  if(x<250||x>=460||dtcBusy)return;
@@ -834,6 +840,7 @@ void diagnosticTap(int x,int y){
 #include "FleetUi.h"
 #include "DemoMode.h"
 #include "RecorderUi.h"
+#include "DtcLibraryUi.h"
 
 void openReplacement(int x,int y){
  if(!panelVisible()||indicatorOpen||replacementMode||!dataSession())return;
@@ -999,6 +1006,7 @@ void enqueue(JobType type,const Device *device) {
 }
 void render() {
  if(hmiV12&&!uiCanDraw(&uiSession))return;
+ if(hmiV12&&DtcLibraryUi::opened()){DtcLibraryUi::render();dirty=false;lastRender=millis();return;}
  if(hmiLegacyDesign&&activePage==18){text("tInfo","Instale DRIVE 1.1.3. Atualizacao continua disponivel.",60);dirty=false;lastRender=millis();return;}
  if(!hmiV12&&activePage!=0&&activePage!=1&&activePage!=12&&activePage!=15){
   text(activePage==11?"tMenuStatus":activePage==9?"tHint":activePage==10?"tLog":"tStatus","Instale a interface DRIVE 1.1.3 pelo menu Atualizar.",56);
@@ -1547,7 +1555,9 @@ void loop() {
     if(recordingUiOpen&&direction&&uiAction(&uiSession,uiSession.token))recordingSwipe(direction);
     if(!recordingUiOpen&&panelVisible()&&!indicatorOpen&&direction&&signalCount(selectedSignals)>6)handle(String("DO:")+String(uiSession.token)+":"+(direction>0?"UI:NEXT":"UI:PREV"));
     if(replacementMode&&activePage==9&&uiAction(&uiSession,uiSession.token)&&gesturePressPacket(&touchGesture))replacementAwaitPress=false;
-    if((touchGesture.tapped||touchGesture.longEvent)&&uiAction(&uiSession,uiSession.token)&&recordingTap(touchGesture.tapX,touchGesture.tapY)){}
+    if((touchGesture.tapped||touchGesture.longEvent)&&uiAction(&uiSession,uiSession.token)&&DtcLibraryUi::opened()){DtcLibraryUi::tap(touchGesture.tapX,touchGesture.tapY);}
+    else if((touchGesture.tapped||touchGesture.longEvent)&&DtcLibraryUi::shortcut(touchGesture.tapX,touchGesture.tapY)){}
+    else if((touchGesture.tapped||touchGesture.longEvent)&&uiAction(&uiSession,uiSession.token)&&recordingTap(touchGesture.tapX,touchGesture.tapY)){}
     else if(activePage==14&&(touchGesture.tapped||touchGesture.longEvent))freezeTap(touchGesture.tapX,touchGesture.tapY);
     else if(activePage==13&&(touchGesture.tapped||touchGesture.longEvent))diagnosticTap(touchGesture.tapX,touchGesture.tapY);
     else if(touchGesture.longEvent&&uiAction(&uiSession,uiSession.token))openReplacement(touchGesture.tapX,touchGesture.tapY);
@@ -1568,6 +1578,7 @@ void loop() {
   if(previousBusy!=busy.load()){previousBusy=busy.load();dirty=true;}
   serviceDemo();
   Recorder::tick();
+  static uint32_t dtcLibraryRevision=0;if(dtcLibraryRevision!=DtcLibrary::revision()){dtcLibraryRevision=DtcLibrary::revision();dirty=true;}
   serviceWifiHandoff();
   static uint32_t recStateRev=0,recViewRev=0,recGraphRev=0;
   if(recStateRev!=Recorder::cached.revision||recViewRev!=Recorder::cachedView.revision||recGraphRev!=Recorder::cachedGraph.revision){recGraphRev=Recorder::cachedGraph.revision;recStateRev=Recorder::cached.revision;recViewRev=Recorder::cachedView.revision;dirty=true;}

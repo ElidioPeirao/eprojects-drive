@@ -10,7 +10,7 @@ bool submitNetwork(NetworkJobs::Request*r){
  display.flush();Serial.printf("OTA UI: pedido=%lu tipo=%u enfileirado\n",(unsigned long)r->ticket,(unsigned)r->kind);return true;
 }
 void beginBrowse(bool resume){
- homeStatus="";if(!resume)timing={};
+ homeStatus="";if(!resume){timing={};libraryOnly=false;}
  if(settings.getString("ssid","").isEmpty()){working=false;showNetworks();return;}
  auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){working=false;showError("Sem memoria para conectar.");return;}
  r->kind=NetworkJobs::Connect;r->flow=resume?NetworkJobs::ResumeConnected:NetworkJobs::BrowseConnected;r->ssid=settings.getString("ssid","");r->password=settings.getString("wifi","");r->savedTime=settings.getUInt("tlsTime",0);progress("Conectando ao Wi-Fi...");submitNetwork(r);
@@ -25,8 +25,40 @@ void beginDownload(unsigned next){
 }
 void beginFileVerification(){auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){working=false;showError("Sem memoria para verificar arquivos.");return;}r->kind=NetworkJobs::VerifyFiles;r->flow=NetworkJobs::FilesVerified;r->firmware=job.firmware;r->hmi=job.hmi;r->maintenance=job.maintenance;r->checkFirmware=plan.firmware;r->checkHmi=plan.hmi;r->checkMaintenance=plan.maintenance;progress("Verificando a atualizacao...");submitNetwork(r);}
 void applyNetworkTime(uint32_t utc){if(!utc)return;struct timeval tv={};tv.tv_sec=utc;settimeofday(&tv,nullptr);uint32_t saved=settings.getUInt("tlsTime",0);if(utc>saved&&utc-saved>=300)settings.putUInt("tlsTime",utc);}
+String libraryPath(){return "/drive-dtc/"+job.library.hash+".bin";}
+bool publishLibrary(){String path=libraryPath();return settings.putString("dtcFile",path)==path.length();}
+void libraryConnect(){
+ auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Biblioteca pendente: sem memoria para rede.");return;}
+ r->kind=NetworkJobs::Connect;r->flow=NetworkJobs::LibraryConnected;r->ssid=settings.getString("ssid","");r->password=settings.getString("wifi","");r->savedTime=settings.getUInt("tlsTime",0);
+ progress("Conectando para atualizar a biblioteca...");submitNetwork(r);
+}
+void libraryDownload(){
+ if(!SD.exists("/drive-dtc")&&!SD.mkdir("/drive-dtc")){showError("Biblioteca pendente: nao foi possivel criar a pasta.");return;}
+ auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Biblioteca pendente: sem memoria para baixar.");return;}
+ r->kind=NetworkJobs::FileDownload;r->flow=NetworkJobs::LibraryDone;r->firmware=job.library;r->total=job.library.size;r->path=libraryPath();progress("Baixando biblioteca de diagnostico...");submitNetwork(r);
+}
+void beginLibrarySync(){
+ libraryUpdating=true;working=false;if(!job.libraryCompatible){showError("Biblioteca pendente: atualize o sistema correspondente.");return;}auto*r=new(std::nothrow) NetworkJobs::Request;if(!r){showError("Biblioteca pendente: sem memoria para conferir.");return;}
+ r->kind=NetworkJobs::LibraryCheck;r->flow=NetworkJobs::LibraryChecked;r->hasLibrary=true;r->library=job.library;r->libraryPath=libraryPath();r->libraryTrusted=settings.getString("dtcFile","")==r->libraryPath;
+ progress("Conferindo biblioteca de diagnostico...");submitNetwork(r);
+}
+void finishWithLibrary(){if(job.hasLibrary){beginLibrarySync();return;}::completed();}
+bool acceptLibraryResult(NetworkJobs::Request&r){
+ using namespace NetworkJobs;
+ if(r.flow==LibraryChecked||r.flow==LibraryValidated){if(r.ok){if(!publishLibrary()){showError("Biblioteca pendente: falha ao salvar referencia.");return true;}libraryUpdating=false;::completed();}else if(r.flow==LibraryValidated)showError("Biblioteca pendente: arquivo incompativel ou danificado.");else libraryConnect();return true;}
+ if(r.flow==LibraryConnected||r.flow==LibraryDone){
+  if(!r.ok){working=false;showError("Biblioteca pendente: "+r.error);return true;}
+  applyNetworkTime(r.verifiedTime);
+  if(r.flow==LibraryConnected){libraryDownload();return true;}
+  if(settings.putUInt("sdClock",NetworkJobs::cardClock)!=4){showError("Biblioteca pendente: falha salvando configuracao do cartao.");return true;}
+  auto*next=new(std::nothrow) Request;if(!next){showError("Biblioteca pendente: sem memoria para confirmar.");return true;}
+  next->kind=LibraryCheck;next->flow=LibraryValidated;next->hasLibrary=true;next->library=job.library;next->libraryPath=libraryPath();next->libraryTrusted=true;progress("Validando biblioteca recebida...");submitNetwork(next);return true;
+ }
+ return false;
+}
 void acceptNetworkResult(NetworkJobs::Request&r){
  using namespace NetworkJobs;
+ if(acceptLibraryResult(r))return;
  if(!r.ok){scanRequested=false;working=false;showError(r.error.length()?r.error:"Operacao de rede interrompida.");return;}
  applyNetworkTime(r.verifiedTime);
  if(r.flow==ScanDone){scanRequested=false;networks=r.count;for(int i=0;i<networks;i++)cachedWifi[i]=r.wifi[i];if(listOffset>=networks)listOffset=networks>0?(networks-1)/4*4:0;networksPage();return;}
@@ -42,14 +74,18 @@ void acceptNetworkResult(NetworkJobs::Request&r){
  }
  if(r.flow==ManifestDone){
   if(!decodeJob(r.body)){showError(failure);return;}if(!SdExperience::same(r.expectedVersion.c_str(),job.version.c_str())){showError("Versao do manifesto difere da versao escolhida.");return;}
-  pendingManifest=r.body;auto*next=new(std::nothrow) Request;if(!next){showError("Sem memoria para comparar versoes.");return;}next->kind=Inspect;next->flow=InspectDone;next->firmware=job.firmware;next->hmi=job.hmi;next->maintenance=job.maintenance;next->hasMaintenance=job.hasMaintenance;String installedHash=settings.getString("hmiSha","");bool differs=observedUiKnown&&settings.getUInt("hmiSig",0)==observedUiSignature&&installedHash.length()&&installedHash!=job.hmi.hash;next->checkHmi=SdPolicy::choose(false,observedUiKnown,observedUiVersion,observedUiSignature,job.uiVersion,job.uiSignature,differs).hmi;progress("Comparando firmware e interface...");submitNetwork(next);return;
+  pendingManifest=r.body;auto*next=new(std::nothrow) Request;if(!next){showError("Sem memoria para comparar versoes.");return;}next->kind=Inspect;next->flow=InspectDone;next->firmware=job.firmware;next->hmi=job.hmi;next->maintenance=job.maintenance;next->hasMaintenance=job.hasMaintenance;next->hasLibrary=job.hasLibrary&&job.libraryCompatible;next->library=job.library;next->libraryPath=libraryPath();next->libraryTrusted=settings.getString("dtcFile","")==next->libraryPath;String installedHash=settings.getString("hmiSha","");bool differs=observedUiKnown&&settings.getUInt("hmiSig",0)==observedUiSignature&&installedHash.length()&&installedHash!=job.hmi.hash;next->checkHmi=SdPolicy::choose(false,observedUiKnown,observedUiVersion,observedUiSignature,job.uiVersion,job.uiSignature,differs).hmi;progress("Comparando firmware e interface...");submitNetwork(next);return;
  }
  if(r.flow==InspectDone){
   String hash=settings.getString("hmiSha","");bool hashDiff=observedUiKnown&&settings.getUInt("hmiSig",0)==observedUiSignature&&hash.length()&&hash!=job.hmi.hash;
   plan=SdPolicy::choose(r.firmwareMatch,observedUiKnown,observedUiVersion,observedUiSignature,job.uiVersion,job.uiSignature,hashDiff);plan.maintenance=job.hasMaintenance&&!r.maintenanceMatch;
-  if(!plan.firmware&&!plan.hmi&&!plan.maintenance){noUpdates();return;}
+  if(!plan.firmware&&!plan.hmi&&!plan.maintenance){
+   if(job.hasLibrary&&!job.libraryCompatible){showError("Biblioteca pendente: catalogo requer outra versao do sistema.");return;}
+   if(job.hasLibrary&&!r.cachedLibrary){libraryOnly=true;uint32_t seconds=SdExperience::ceildiv(job.library.size,max((uint32_t)4096,settings.getUInt("netRate",262144)))+8;timing={seconds,0,0,2,seconds+2};summary();return;}
+   if(job.hasLibrary&&!publishLibrary()){showError("Biblioteca pendente: falha ao salvar referencia.");return;}noUpdates();return;
+  }libraryOnly=false;
   uint32_t missing=0;if(plan.firmware&&!r.cachedFirmware)missing+=job.firmware.size;if(plan.hmi&&!r.cachedHmi)missing+=job.hmi.size;if(plan.maintenance&&!r.cachedMaintenance)missing+=job.maintenance.size;
-  timing=SdExperience::estimate(plan,job.firmware.size,job.hmi.size,missing,settings.getUInt("netRate",262144),job.maintenance.size);summary();return;
+  timing=SdExperience::estimate(plan,job.firmware.size,job.hmi.size,missing,settings.getUInt("netRate",262144),job.maintenance.size);if(job.hasLibrary&&!r.cachedLibrary){uint32_t extra=SdExperience::ceildiv(job.library.size,max((uint32_t)4096,settings.getUInt("netRate",262144)))+8;timing.download+=extra;timing.total+=extra;}summary();return;
  }
  if(r.flow==FirmwareDone||r.flow==DisplayDone||r.flow==MaintenanceDone){if(settings.getUInt("sdClock",SdClockPolicy::Default)!=NetworkJobs::cardClock&&settings.putUInt("sdClock",NetworkJobs::cardClock)!=4){working=false;showError("Falha salvando configuracao do cartao.");return;}if(r.elapsed>1000&&r.bytes.load()){uint64_t rate=(uint64_t)r.bytes.load()*1000/r.elapsed;settings.putUInt("netRate",min((uint32_t)2097152,max((uint32_t)4096,(uint32_t)rate)));}beginDownload(r.flow==FirmwareDone?1:r.flow==DisplayDone?2:3);return;}
  if(r.flow==FilesVerified){payloadsChecked=true;recover();return;}

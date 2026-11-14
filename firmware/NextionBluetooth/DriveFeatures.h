@@ -51,7 +51,7 @@ void renderDrive(){
   driveText("tVersion",PRODUCT_VERSION,0);driveText("tSys0",String(PRODUCT_VERSION)+" / "+(hmiV12?PRODUCT_UI_LABEL:"incompativel"),1);
   driveText("tSys1",demoActive?"SIMULADO / sem adaptador real":linkUp?peerName:"Desconectado",2);driveText("tSys2",demoActive?"SIMULACAO":driveProtocol(obd.protocol()),3);
   driveText("tSys3",demoActive?String(speedPeriod)+" ms / dados simulados":obdReading?String(obd.responseMs())+" ms / "+String(obd.failures())+" falhas":"Leitura pausada",4);
-  driveText("tSys4",driveDuration(millis()),5);
+  driveText("tSys4",driveDuration(millis()),5);DtcLibraryUi::systemButton();
  }else if(activePage==21){
   driveText("tProfilePage",String(profilePage+1)+" / 2",0);
   for(int row=0;row<3;++row){

@@ -1,23 +1,133 @@
 [
   {
+    "path": "biblioteca/ATRIBUICAO.txt",
+    "sha256": "752c6f1d87ef391bac3572c78aa6a8823764284d3169469c4300f0f2b2e02830",
+    "size": 1064
+  },
+  {
+    "path": "biblioteca/build.log",
+    "sha256": "29ee54be8a8d1b807797ed85f6468274bb1270a6db5a96730261ee67d7e2e3bf",
+    "size": 1824
+  },
+  {
+    "path": "biblioteca/CONFLITOS.json",
+    "sha256": "2174c504f6664610f52f3c0472a4d5abdec2087946f54fdf802dc83c34c70720",
+    "size": 1315497
+  },
+  {
+    "path": "biblioteca/definicoes.csv",
+    "sha256": "3e107c69bb851c51081be8bd792b526d4ae76d061d1ede5892d2628048f53010",
+    "size": 1954218
+  },
+  {
+    "path": "biblioteca/fontes_normalizadas.json.gz",
+    "sha256": "6decc016658203e424f6a4e1813f981bc8ee0c6c9db7b4835c5bd0eb52e8a811",
+    "size": 530172
+  },
+  {
+    "path": "biblioteca/licencas/autodiag2_LICENSE.txt",
+    "sha256": "50a8762802c3303f5612c002bd35a3e617dcc7315ff7073f784b8682ea646cb5",
+    "size": 1536
+  },
+  {
+    "path": "biblioteca/licencas/DbCL-1.0.txt",
+    "sha256": "e0a14a0d15b42bb83b57cdffaba2454b8663fc551e2fbcf17589ccfa32bd19a5",
+    "size": 28248
+  },
+  {
+    "path": "biblioteca/licencas/foerbsnavi_LICENSE-DATA.txt",
+    "sha256": "2f0d80d2bf20d5637b0077983b503efec8ed943222d8ca14cc1b1295f9eaab3c",
+    "size": 709
+  },
+  {
+    "path": "biblioteca/licencas/ODbL-1.0.txt",
+    "sha256": "77d2692c3d64efdd4db18dce2407699baf62930e2b50d6e5ed90b48acf16b7c1",
+    "size": 25289
+  },
+  {
+    "path": "biblioteca/licencas/Wal33D_LICENSE.txt",
+    "sha256": "5106ad327a989f9f864f55f9111d055530af80c3109e9f26026bc2cd486087f5",
+    "size": 1078
+  },
+  {
+    "path": "biblioteca/MANIFESTO.json",
+    "sha256": "29ee54be8a8d1b807797ed85f6468274bb1270a6db5a96730261ee67d7e2e3bf",
+    "size": 1824
+  },
+  {
+    "path": "biblioteca/ORIGENS.json",
+    "sha256": "82f331b20f419537d29629e2de14b342fd21797a8b346309f6d6fed7fb1fc113",
+    "size": 415
+  },
+  {
+    "path": "cartao/drive-dtc/ATRIBUICAO.txt",
+    "sha256": "752c6f1d87ef391bac3572c78aa6a8823764284d3169469c4300f0f2b2e02830",
+    "size": 1064
+  },
+  {
+    "path": "cartao/drive-dtc/LEIA_PRIMEIRO.txt",
+    "sha256": "fb6a67b0573a0aad1caf71a4dc728a6ed968f4f20f8eba7d395b682c79acd32a",
+    "size": 274
+  },
+  {
+    "path": "cartao/drive-dtc/library.bin",
+    "sha256": "59337556f78e7d7478c18236de655eacae391bec6d8d1d150a9c1585efd010af",
+    "size": 2241741
+  },
+  {
+    "path": "cartao/drive-dtc/licencas/autodiag2_LICENSE.txt",
+    "sha256": "50a8762802c3303f5612c002bd35a3e617dcc7315ff7073f784b8682ea646cb5",
+    "size": 1536
+  },
+  {
+    "path": "cartao/drive-dtc/licencas/DbCL-1.0.txt",
+    "sha256": "e0a14a0d15b42bb83b57cdffaba2454b8663fc551e2fbcf17589ccfa32bd19a5",
+    "size": 28248
+  },
+  {
+    "path": "cartao/drive-dtc/licencas/foerbsnavi_LICENSE-DATA.txt",
+    "sha256": "2f0d80d2bf20d5637b0077983b503efec8ed943222d8ca14cc1b1295f9eaab3c",
+    "size": 709
+  },
+  {
+    "path": "cartao/drive-dtc/licencas/ODbL-1.0.txt",
+    "sha256": "77d2692c3d64efdd4db18dce2407699baf62930e2b50d6e5ed90b48acf16b7c1",
+    "size": 25289
+  },
+  {
+    "path": "cartao/drive-dtc/licencas/Wal33D_LICENSE.txt",
+    "sha256": "5106ad327a989f9f864f55f9111d055530af80c3109e9f26026bc2cd486087f5",
+    "size": 1078
+  },
+  {
+    "path": "cartao/drive-dtc/MANIFESTO.json",
+    "sha256": "29ee54be8a8d1b807797ed85f6468274bb1270a6db5a96730261ee67d7e2e3bf",
+    "size": 1824
+  },
+  {
     "path": "ferramentas/arduino-cli.yaml",
     "sha256": "83e32ebbce2c66e3d8447621499b44860c387cc9086462237d0c70c0737ebe58",
     "size": 338
   },
   {
     "path": "ferramentas/build_painel_final.log",
-    "sha256": "cef8abda893a0eb286a1b6620a001567abf2fe30a7d46146faf34baa14f33b96",
+    "sha256": "e289c2fdf7a8b4be9fea9d74f272e691900e54953932c093e620e170c7a79228",
     "size": 211
   },
   {
     "path": "ferramentas/build_recovery_final.log",
-    "sha256": "8165716c0a1b0a6549bd1284e6a9916679f8eea7049217afd42e590882d43d2a",
+    "sha256": "ae59af940cd9a42f317999db093b7055292c121187824bde0b5f71e2dccbaa3f",
     "size": 211
   },
   {
+    "path": "ferramentas/construir_biblioteca_dtc.py",
+    "sha256": "e03762ccc5f2a7db407ca6f2afd8fe6c5e86de66fa33a18311544dba026b4936",
+    "size": 14117
+  },
+  {
     "path": "ferramentas/criar_manifesto_ota.py",
-    "sha256": "763cd41eb30467252c6aa6ad1850d6896bc6ec24fafcc3895456de4d6dda5e6c",
-    "size": 1644
+    "sha256": "47d47861c7a76e1b9d809442d8ab8600559cc510b2dfd2f44f0659d09fffde05",
+    "size": 2027
   },
   {
     "path": "ferramentas/DEPENDENCIAS.json",
@@ -31,13 +141,13 @@
   },
   {
     "path": "ferramentas/finalizar_entrega.py",
-    "sha256": "8f54880598bc9d165b1cefe79ef94e0562fed75b95147776a28ef8d5824e8f02",
-    "size": 6897
+    "sha256": "b3f4a84c9115b12a87e5c8a1d4f9c0e58569cc9ad3ec7ca63e893195b9dc8986",
+    "size": 6988
   },
   {
     "path": "ferramentas/testar_revisao.py",
-    "sha256": "e3722ecb301ec5a8fc6ee2dfe391a30a72da84aca9dfba177b20aaa4fc7fc2bf",
-    "size": 4626
+    "sha256": "82ecf7039fc70189514b0b5c7a0ff26b10d257d9e14a88a5caf5c0afb52d41dc",
+    "size": 4908
   },
   {
     "path": "firmware/NextionBluetooth/AlertEngine.h",
@@ -96,8 +206,33 @@
   },
   {
     "path": "firmware/NextionBluetooth/DriveFeatures.h",
-    "sha256": "3da1866bae158e8305e5174515ee4f2c3ef1e921e26bd8de9818255c7dea5fcc",
-    "size": 10947
+    "sha256": "a550074abed39c983532c09bb90c878aed6f758ad4d1694f9c63155cc071f4b8",
+    "size": 10976
+  },
+  {
+    "path": "firmware/NextionBluetooth/DtcCatalog.h",
+    "sha256": "94b24949fdd9cc3717d2e793432e9588c06b374e8cae104870fa3d4b2df64e7a",
+    "size": 777
+  },
+  {
+    "path": "firmware/NextionBluetooth/DtcDatabase.h",
+    "sha256": "2850cfbf39cd61619ecfb00c40572956f304032f6ad6383a7d6fc61f75958b4c",
+    "size": 3204
+  },
+  {
+    "path": "firmware/NextionBluetooth/DtcLibrary.cpp",
+    "sha256": "5807cd7cc8f23b58adbab87f8bd7cea5b1a9fd5afc175dcfc8e8b204f499f31a",
+    "size": 4810
+  },
+  {
+    "path": "firmware/NextionBluetooth/DtcLibrary.h",
+    "sha256": "f7759889b849856e2184c0e97be396b2536c512042b911b9462a604fb4d9c2ec",
+    "size": 546
+  },
+  {
+    "path": "firmware/NextionBluetooth/DtcLibraryUi.h",
+    "sha256": "5a382738234c06c4e29bb017a539e04f891d7e5184b9c125ed73a3627c844b73",
+    "size": 7645
   },
   {
     "path": "firmware/NextionBluetooth/DtcParser.h",
@@ -146,8 +281,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/FreezeUi.h",
-    "sha256": "ab74f970f020daf7ac6b10d8bdd71f5e7666c115c13273c405ade73f23a0675a",
-    "size": 5181
+    "sha256": "9a5ce1cd14bfe92b8968fc40e19e1d434b542ec8191d398cede335bcb39bbfa8",
+    "size": 5332
   },
   {
     "path": "firmware/NextionBluetooth/HmiControl.h",
@@ -176,8 +311,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/NextionBluetooth.ino",
-    "sha256": "eeb9a9f2b702d7cc49393b55ee42f227238c84908390b05335c5eb9508fd4ffc",
-    "size": 98759
+    "sha256": "fcbdeaf6c4a11015596557e3529e6e04bd8846b2cde108466b0bbb6818a48e46",
+    "size": 100434
   },
   {
     "path": "firmware/NextionBluetooth/NextionMaintenance.h",
@@ -246,8 +381,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/PcService.h",
-    "sha256": "b0c000e9a838460cecfcbafa62cf7c34a114c958efcb2a72ec5b440079f05b66",
-    "size": 8606
+    "sha256": "7c666c69cba0d422d4beb01e0e5c111253b140d8a2c66be221403848efdfa7b1",
+    "size": 8850
   },
   {
     "path": "firmware/NextionBluetooth/PcTelemetry.cpp",
@@ -266,8 +401,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/Product.h",
-    "sha256": "5ff224c7bb67f4aa61590e5b6ee36dfb49536e617096c77d855a51b1aab4924a",
-    "size": 237
+    "sha256": "aac1d5dea554cca08ea28666cbca89b4f93a1bb063f17979665f87a2ee61a6a4",
+    "size": 236
   },
   {
     "path": "firmware/NextionBluetooth/Protocol.h",
@@ -301,8 +436,8 @@
   },
   {
     "path": "firmware/NextionBluetooth/RecorderService.h",
-    "sha256": "d81e5d1f086344b1e6faf4451f300ab670734d9aef7259ae8eaaf61cba72e136",
-    "size": 11372
+    "sha256": "06bbb8efc3867af2491bde22fc4fc3b1ea6a6902e5600bd316f5788f6bc5b808",
+    "size": 11492
   },
   {
     "path": "firmware/NextionBluetooth/RecorderUi.h",
@@ -431,8 +566,8 @@
   },
   {
     "path": "instalacao/firmware.bin",
-    "sha256": "02b7b6e58a366c6a230b37b3835f2df2a6ae596e4d2f6bceed7cd9d43ee14b47",
-    "size": 1448192
+    "sha256": "582703168ebcbc80bcfb8b90a234d1ab3e52ac0b8479bb997681e01f56c56148",
+    "size": 1467872
   },
   {
     "path": "instalacao/otadata-inicial.bin",
@@ -446,13 +581,13 @@
   },
   {
     "path": "instalacao/recovery.bin",
-    "sha256": "4c06def5e709a43033ee817296f3c609804c6c8d6535953fcf2e273298969419",
-    "size": 1240176
+    "sha256": "1ddca8f9d73ba5d307e25bcad4e76db2f2db98870faddb0f499d95165296380a",
+    "size": 1246384
   },
   {
-    "path": "LEIA_PRIMEIRO_3_1_11.md",
-    "sha256": "3a21cfb6ffd5c305ef7f77995159202f299a21056a4969255e12a00319d747de",
-    "size": 5581
+    "path": "LEIA_PRIMEIRO_3_2_0.md",
+    "sha256": "d0e1a4e167f9eba2c7608e21c511be6c62b84e61faa6a6056da190a765bfef9f",
+    "size": 6576
   },
   {
     "path": "previas/antes_camadas.png",
@@ -491,8 +626,18 @@
   },
   {
     "path": "recovery/DriveRecovery/DriveRecovery.ino",
-    "sha256": "78c2e07e4ea8938a568b920bb6e91f4fc0f9071b5c3d95e41876d0793f9d480d",
-    "size": 36042
+    "sha256": "d900e4c2bf3b31270fd48e2655d97040dec017dbb34b7d7b1f3dc4161ef573fd",
+    "size": 37289
+  },
+  {
+    "path": "recovery/DriveRecovery/DtcCatalog.h",
+    "sha256": "94b24949fdd9cc3717d2e793432e9588c06b374e8cae104870fa3d4b2df64e7a",
+    "size": 777
+  },
+  {
+    "path": "recovery/DriveRecovery/DtcDatabase.h",
+    "sha256": "2850cfbf39cd61619ecfb00c40572956f304032f6ad6383a7d6fc61f75958b4c",
+    "size": 3204
   },
   {
     "path": "recovery/DriveRecovery/HttpBufferPolicy.h",
@@ -516,8 +661,8 @@
   },
   {
     "path": "recovery/DriveRecovery/NativeUi.h",
-    "sha256": "ea4ce09b2ea9c40ba1a0e5b826205bc6ff9a1059ff15b94acd6255869c0b89fc",
-    "size": 6884
+    "sha256": "38341046d3cdf84addaed64f4911710fdd354cc2f7041f625e703c600c57f73a",
+    "size": 6949
   },
   {
     "path": "recovery/DriveRecovery/NetworkGate.h",
@@ -526,13 +671,13 @@
   },
   {
     "path": "recovery/DriveRecovery/NetworkJobs.h",
-    "sha256": "e7c2f091a3c0f3c546f6c0a73f027947f871bac0f9f4442f359f929dc0bf87c5",
-    "size": 20583
+    "sha256": "e19cbf4fbdb8faa610312e94d861345face59e1e46050aeb65c7e1fc561c6460",
+    "size": 21516
   },
   {
     "path": "recovery/DriveRecovery/NetworkUi.h",
-    "sha256": "1073fa770edc92cdaa2e1890331126d376707b494071ae55a3d61d8b8f6cf31e",
-    "size": 9851
+    "sha256": "7a42a864e3a63943e310516dbde20d2303daf08e295863c0c2d09efec9be99f1",
+    "size": 13715
   },
   {
     "path": "recovery/DriveRecovery/partitions.csv",
@@ -541,8 +686,8 @@
   },
   {
     "path": "recovery/DriveRecovery/RecoveryBuild.h",
-    "sha256": "a162e600b5051a982d93404e06b71f93da1229dcf74abb6266337dc8d52d65e3",
-    "size": 55
+    "sha256": "4465684ba5a3c10f7a02054d035283f36647ee0f4eb970a505cb4497746cdeac",
+    "size": 54
   },
   {
     "path": "recovery/DriveRecovery/RecoveryLayout.h",
@@ -570,11 +715,6 @@
     "size": 1292
   },
   {
-    "path": "testes/AUDITORIA_TELAS_3_1_11.json",
-    "sha256": "82185eb638f9b9c3f972db0c02febfcc74ddbd3261e41a021fb21831144cf22b",
-    "size": 4503
-  },
-  {
     "path": "testes/button_repaint_regression.json",
     "sha256": "7a2ba61901489ad24a5a80f99732cb284bc625ba3218ab571bb35c17bb5d448a",
     "size": 1348
@@ -588,6 +728,36 @@
     "path": "testes/compact_baseline.json",
     "sha256": "50cc837a43b70259e90876c3d5fb2f2160e1d3dde778578721215b7a7fcffc67",
     "size": 101822
+  },
+  {
+    "path": "testes/dtc_mock_sdk/Arduino.h",
+    "sha256": "b075af7896b5bcd25851ca6bc0d2ac28f5ba72a61d96830386299f0a4235e331",
+    "size": 37
+  },
+  {
+    "path": "testes/dtc_mock_sdk/dtc_mock.h",
+    "sha256": "cf3791f471063f621a33c3bc98135a0ab499ca3aea965a50d214df914da1d576",
+    "size": 3097
+  },
+  {
+    "path": "testes/dtc_mock_sdk/freertos/queue.h",
+    "sha256": "bf65711a26dff8e324ab004ff73b43a4332326508322db4b0d996ec5370c8764",
+    "size": 40
+  },
+  {
+    "path": "testes/dtc_mock_sdk/Preferences.h",
+    "sha256": "b075af7896b5bcd25851ca6bc0d2ac28f5ba72a61d96830386299f0a4235e331",
+    "size": 37
+  },
+  {
+    "path": "testes/dtc_mock_sdk/SD.h",
+    "sha256": "b075af7896b5bcd25851ca6bc0d2ac28f5ba72a61d96830386299f0a4235e331",
+    "size": 37
+  },
+  {
+    "path": "testes/dtc_mock_sdk/SPI.h",
+    "sha256": "b075af7896b5bcd25851ca6bc0d2ac28f5ba72a61d96830386299f0a4235e331",
+    "size": 37
   },
   {
     "path": "testes/EVIDENCIA_ATUALIZACAO_3_1_9.json",
@@ -645,9 +815,9 @@
     "size": 19
   },
   {
-    "path": "testes/RESULTADO_3_1_11.json",
-    "sha256": "6fa0310c9f998aa4bca93c19e879d2150196b004c5834b92853b44148f2c53c2",
-    "size": 3937
+    "path": "testes/RESULTADO_3_2_0.json",
+    "sha256": "399c5db408b1fb7f6caca5fabbe733e81cbe13db9b7673d14b3aa4cfc9cab6a2",
+    "size": 4361
   },
   {
     "path": "testes/REVISAO_GERAL.json",
@@ -656,7 +826,7 @@
   },
   {
     "path": "testes/suite_run.log",
-    "sha256": "846397e27a09f4f07f16336b8b5914b9b446390401c8e14e06b2915560d388e2",
+    "sha256": "e91faa127bc0e9f1d672ea7cfc762b6623c159993d18e5fdd8eb8f4b30c8e6a6",
     "size": 17
   },
   {
@@ -738,6 +908,56 @@
     "path": "testes/test_dtc.log",
     "sha256": "c603a6b1b2d5e617c8eb41d75ca8870c599723d4abf6dff80b98b36d0f6cbd8f",
     "size": 81
+  },
+  {
+    "path": "testes/test_dtc_dataset.log",
+    "sha256": "a9b96e9cf0195e7bfccb5a64918af365eea344355ab16422d6c71ddfc1f57d85",
+    "size": 174
+  },
+  {
+    "path": "testes/test_dtc_dataset.py",
+    "sha256": "37357cbbfa545d1680a179e7da4f9e9b1cb78db3e0caf1207c17b3c48eb63277",
+    "size": 2395
+  },
+  {
+    "path": "testes/test_dtc_library.cpp",
+    "sha256": "49eb2bd05fccfc5c12c1dfb31600ae0f1b1741231557824c775fee6309379c7c",
+    "size": 3693
+  },
+  {
+    "path": "testes/test_dtc_library.log",
+    "sha256": "da4b263cd3162f24a2286bfc3240e304b17134871a0781d672e1c703e0462d2b",
+    "size": 257
+  },
+  {
+    "path": "testes/test_dtc_library_ota.cpp",
+    "sha256": "17f653ab91d6bf34b807035a74d4a6cfbfffc5420f96a630177b80e6ea9bd546",
+    "size": 4144
+  },
+  {
+    "path": "testes/test_dtc_library_ota.log",
+    "sha256": "d9ec059b68fa62be29d3233965f83640549a6ada14f66baafe3fe6a9e39d8286",
+    "size": 217
+  },
+  {
+    "path": "testes/test_dtc_library_service.cpp",
+    "sha256": "af220dcfa91e7fb213ecd4511568538fcde65685b1d3342711db513b46abe65d",
+    "size": 3082
+  },
+  {
+    "path": "testes/test_dtc_library_service.log",
+    "sha256": "afcde50af844ead905457fd5752f4179a09bc93b1285376fc77a0cb8a98580fb",
+    "size": 251
+  },
+  {
+    "path": "testes/test_dtc_library_ui.cpp",
+    "sha256": "f33a202275dfe6387ec3f618a64883c9d04b42734444589c9a0360064d664758",
+    "size": 4100
+  },
+  {
+    "path": "testes/test_dtc_library_ui.log",
+    "sha256": "78725cd2814f0cf15537bf01bcd1cecdbbbd4d6e657f2d89c1bfa8ca3812859e",
+    "size": 248
   },
   {
     "path": "testes/test_experience_1_0_12.c",
@@ -861,8 +1081,8 @@
   },
   {
     "path": "testes/test_native_latency.cpp",
-    "sha256": "86c95899a5d526faf692e330618ad72db2a6ac9093db572c7737f997b4abf581",
-    "size": 3957
+    "sha256": "c7a389a0e35dee61d16b3bac662bb64d4292139d40238b0835404e08c2f3a890",
+    "size": 4004
   },
   {
     "path": "testes/test_native_latency.log",
@@ -886,7 +1106,7 @@
   },
   {
     "path": "testes/test_network_ui.log",
-    "sha256": "8e09e32a1e444270a0760530155ae07c49f53b7982ac5a43fc8f32d3f8d0b691",
+    "sha256": "b24a2e1dcd3a04046c4d5f411114a662e26cc016f2f660429682fe84f1f58d6d",
     "size": 161
   },
   {
@@ -1130,8 +1350,8 @@
     "size": 232
   },
   {
-    "path": "VALIDACAO_3_1_11.json",
-    "sha256": "4165a9615333106c7e2fc5033a1c27479476977b094d39d9d5512dddff1aae4d",
-    "size": 2458
+    "path": "VALIDACAO_3_2_0.json",
+    "sha256": "f8a39acf750fdcced310bd679d612f3534b2a1639e5b75558ed00fe444657a91",
+    "size": 4364
   }
 ]

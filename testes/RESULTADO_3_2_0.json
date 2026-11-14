@@ -115,6 +115,26 @@
     "exit": 0
   },
   {
+    "test": "test_dtc_library.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_dtc_library_ota.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_dtc_library_service.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_dtc_library_ui.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_handoff.cpp",
     "pass": true,
     "exit": 0
@@ -231,6 +251,11 @@
   },
   {
     "test": "test_native_project.py",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_dtc_dataset.py",
     "pass": true,
     "exit": 0
   }

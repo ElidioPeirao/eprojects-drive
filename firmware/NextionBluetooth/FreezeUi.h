@@ -61,6 +61,7 @@ void renderFreeze(){
 void freezeTap(int x,int y){
  if(activePage!=14||!uiAction(&uiSession,uiSession.token))return;
  if(!freezeOpen){
+  if(x>=188&&x<468&&y>=48&&y<77){const auto&g=dtcGroups[dtcTab];if(dtcSelected<g.count)DtcLibraryUi::openEntry(g.entries[dtcSelected].value);return;}
   if(x>=12&&x<468&&y>=235&&y<268){freezeOpen=true;startFreeze();dirty=true;}
   return;
  }

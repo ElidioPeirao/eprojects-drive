@@ -1,3 +1,4 @@
+bool libraryOnly=false,libraryUpdating=false;
 #include <string>
 #include <vector>
 #include <algorithm>

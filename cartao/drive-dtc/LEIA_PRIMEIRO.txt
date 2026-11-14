@@ -1,0 +1,2 @@
+Biblioteca DRIVE DTC 2026.11.14.1
+Copie a pasta drive-dtc para a raiz do cartao com o aparelho desligado. Nao formate nem apague outros arquivos. Para uma biblioteca ja gerenciada pelo Wi-Fi, use Buscar atualizacoes. Fontes modificaveis e licencas no pacote FONTES 3.2.0.

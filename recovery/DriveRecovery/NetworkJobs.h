@@ -16,15 +16,17 @@
 #include "ReleaseFilter.h"
 #include "RecoveryBuild.h"
 #include "SdClockPolicy.h"
+#include "DtcDatabase.h"
+#include "DtcCatalog.h"
 namespace NetworkJobs {
 struct Payload {String url,hash;uint32_t size=0;};
-enum Kind {Scan,Connect,Json,FileDownload,Inspect,VerifyFiles};
-enum Flow {ScanDone,BrowseConnected,ResumeConnected,ReleasePage,ManifestDone,InspectDone,FirmwareDone,DisplayDone,MaintenanceDone,FilesVerified};
+enum Kind {Scan,Connect,Json,FileDownload,Inspect,VerifyFiles,LibraryCheck};
+enum Flow {ScanDone,BrowseConnected,ResumeConnected,ReleasePage,ManifestDone,InspectDone,FirmwareDone,DisplayDone,MaintenanceDone,FilesVerified,LibraryChecked,LibraryConnected,LibraryDone,LibraryValidated};
 struct WifiItem {String ssid;int rssi=0;bool locked=false;};
 struct Request {
  uint32_t ticket=0;Kind kind=Json;Flow flow=ReleasePage;std::atomic<bool> cancel{false};
  String url,token,ssid,password,path,body,error,expectedVersion;String manifestHash;uint32_t manifestSize=0;size_t limit=0;unsigned page=0;
- Payload firmware,hmi,maintenance;bool hasMaintenance=false,checkFirmware=false,checkHmi=false,checkMaintenance=false;
+ Payload firmware,hmi,maintenance,library;String libraryPath;bool hasLibrary=false,libraryTrusted=false,cachedLibrary=false;bool hasMaintenance=false,checkFirmware=false,checkHmi=false,checkMaintenance=false;
  WifiItem wifi[32];int count=0;uint32_t savedTime=0,verifiedTime=0,elapsed=0;
  std::atomic<unsigned> step{0};std::atomic<uint32_t> bytes{0};uint32_t total=0;
  bool ok=false,firmwareMatch=false,maintenanceMatch=false,cachedFirmware=false,cachedHmi=false,cachedMaintenance=false;
@@ -158,6 +160,13 @@ inline bool download(Request&r){
  return false;
 }
 inline bool inspect(Request&r){const auto*main=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_APP_OTA_0,"drive");if(main&&main->address==0x150000)r.firmwareMatch=verifyPartition(main,r.firmware,r);r.maintenanceMatch=!r.hasMaintenance||verifyPartition(esp_ota_get_running_partition(),r.maintenance,r);if(stopped(r))return false;r.cachedFirmware=!r.firmwareMatch&&verifyFile("/drive-update/firmware.bin",r.firmware,r);r.cachedHmi=r.checkHmi&&verifyFile("/drive-update/display.tft",r.hmi,r);r.cachedMaintenance=r.hasMaintenance&&!r.maintenanceMatch&&verifyFile("/drive-update/maintenance.bin",r.maintenance,r);return !stopped(r);}
-inline void worker(void*){for(;;){Request*r=nullptr;if(xQueueReceive(incoming,&r,pdMS_TO_TICKS(250))!=pdTRUE){httpConnection.expire();continue;}uint32_t at=millis();if(!stopped(*r)){switch(r->kind){case Scan:r->ok=scan(*r);break;case Connect:r->ok=connect(*r);break;case Json:r->ok=json(*r);break;case FileDownload:r->ok=download(*r);break;case Inspect:r->ok=inspect(*r);break;case VerifyFiles:r->ok=(!r->checkFirmware||verifyFile("/drive-update/firmware.bin",r->firmware,*r))&&(!r->checkHmi||verifyFile("/drive-update/display.tft",r->hmi,*r))&&(!r->checkMaintenance||verifyFile("/drive-update/maintenance.bin",r->maintenance,*r));if(!r->ok&&!stopped(*r))r->error="Arquivo ausente ou corrompido.";break;}}r->elapsed=millis()-at;r->password="";r->token="";xQueueSend(completed,&r,portMAX_DELAY);}}
+struct LibraryAccess:DtcDb::Access{File file;uint32_t size()override{return file?file.size():0;}bool read(uint32_t at,void*p,size_t n)override{return file&&file.seek(at)&&file.read((uint8_t*)p,n)==n;}};
+inline bool libraryCache(Request&r){
+ if(!r.hasLibrary||stopped(r))return false;
+ if(!r.libraryTrusted&&!verifyFile(r.libraryPath.c_str(),r.library,r))return false;
+ LibraryAccess access;access.file=SD.open(r.libraryPath,FILE_READ);if(!access.file||access.size()!=r.library.size)return false;
+ DtcDb::Database db(access);return db.open(DtcCatalog::Signature)&&db.scopeCount()==DtcCatalog::ScopeCount;
+}
+inline void worker(void*){for(;;){Request*r=nullptr;if(xQueueReceive(incoming,&r,pdMS_TO_TICKS(250))!=pdTRUE){httpConnection.expire();continue;}uint32_t at=millis();if(!stopped(*r)){switch(r->kind){case Scan:r->ok=scan(*r);break;case Connect:r->ok=connect(*r);break;case Json:r->ok=json(*r);break;case FileDownload:r->ok=download(*r);break;case Inspect:r->ok=inspect(*r);if(r->ok&&r->hasLibrary)r->cachedLibrary=libraryCache(*r);break;case LibraryCheck:r->ok=libraryCache(*r);break;case VerifyFiles:r->ok=(!r->checkFirmware||verifyFile("/drive-update/firmware.bin",r->firmware,*r))&&(!r->checkHmi||verifyFile("/drive-update/display.tft",r->hmi,*r))&&(!r->checkMaintenance||verifyFile("/drive-update/maintenance.bin",r->maintenance,*r));if(!r->ok&&!stopped(*r))r->error="Arquivo ausente ou corrompido.";break;}}r->elapsed=millis()-at;r->password="";r->token="";xQueueSend(completed,&r,portMAX_DELAY);}}
 inline bool begin(){incoming=xQueueCreate(2,sizeof(Request*));completed=xQueueCreate(4,sizeof(Request*));if(!incoming||!completed){if(incoming)vQueueDelete(incoming);if(completed)vQueueDelete(completed);incoming=completed=nullptr;return false;}if(xTaskCreatePinnedToCore(worker,"drive-net",12288,nullptr,1,nullptr,0)!=pdPASS){vQueueDelete(incoming);vQueueDelete(completed);incoming=completed=nullptr;return false;}return true;}
 }

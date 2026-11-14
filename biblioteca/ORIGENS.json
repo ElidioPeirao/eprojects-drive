@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "repo": "https://github.com/foerbsnavi/obdex",
+    "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60"
+  },
+  {
+    "id": 2,
+    "repo": "https://github.com/autodiag2/database",
+    "commit": "11e73fd6d105a071fa472f426d23225344921a19"
+  },
+  {
+    "id": 3,
+    "repo": "https://github.com/Wal33D/dtc-database",
+    "commit": "04c43d72e7db7197658b6f72fe582c5076d9eee8"
+  }
+]
