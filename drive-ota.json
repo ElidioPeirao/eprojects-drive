@@ -1,0 +1,32 @@
+{
+  "format": "drive-sd-update-v2",
+  "target": "esp32-classic-recovery-v1",
+  "nextion": "NX4832T035_011",
+  "version": "3.2.1",
+  "uiVersion": 3003,
+  "uiSignature": 142362085,
+  "maintenanceProtocol": 1,
+  "firmware": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/748631154",
+    "size": 1469232,
+    "sha256": "a3349f343c64ed57f4671ccf54ba6cefb985f0e78730a9858213d5f1f1ae2ae7"
+  },
+  "ihm": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/748630753",
+    "size": 15429436,
+    "sha256": "fecd8d240095bd9f883456488a3f17a67afc2f63a863715130d2217083de9ca4"
+  },
+  "maintenance": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/748631212",
+    "size": 1246384,
+    "sha256": "6c179e709500810de3a210471f8e7c19ff76d049400abd2bd886458f58a0a5b0"
+  },
+  "dtcLibrary": {
+    "url": "https://api.github.com/repos/ElidioPeirao/eprojects-drive/releases/assets/748631274",
+    "size": 2241741,
+    "sha256": "59337556f78e7d7478c18236de655eacae391bec6d8d1d150a9c1585efd010af",
+    "format": "drive-dtc-library-v1",
+    "catalogCRC": 2353205938,
+    "version": "2026.11.14.1"
+  }
+}
