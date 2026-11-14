@@ -1,0 +1,77 @@
+{
+  "status": "candidato de teste - nao gravado no aparelho",
+  "firmware": "3.1.11",
+  "ui": "3.0.3",
+  "githubPublished": false,
+  "partitionLayout": "esp32-classic-recovery-v1",
+  "hostSuites": 47,
+  "hmiChanged": false,
+  "checks": [
+    "two ESP32 SDK compilations with final staged source comparison; actual partition limits",
+    "native persistent card labels and units; all native updates before raw sprites; periodic caption repair",
+    "actual renderPanel plus production numeric drawing/formatting: 186 layout/signal combinations, stable readings, unknown/unsupported/no-data transitions, zero/decimal, pagination",
+    "conservative host underlay model reproduces prior transient-caption loss; not a complete Nextion emulator",
+    "actual header renderer: 36 cases; elapsed time, text geometry, previous/next/REC boxes; no title/status overlap; actual HmiGesture packets including zero release",
+    "actual handoff functions: partition/NVS/boot-selection failure; feedback and flush before reboot; no exit during protected flash phases",
+    "one-shot markers plus software reset required; warm return skips baud detection and 600 ms; warm entry skips 1200 ms; cold/USB paths preserved",
+    "all existing OBD, racing, profiles, diagnostics, recordings, network, SD and update regressions retained",
+    "real maintenance installer with mock SDK: 80 fault scenarios",
+    "48 HMI pages, 40 pixel-exact backgrounds, 22 caption layers; HMI/TFT identical to 3.1.10"
+  ],
+  "hardwareValidation": false,
+  "pending": [
+    "physical caption visibility for 1-6 items and profile changes",
+    "physical REC and pager taps, elapsed-time readability",
+    "measured transition latency and real Bluetooth reconnect",
+    "shared USB power/SD stability and full update",
+    "real power-cut recovery"
+  ],
+  "latestOnly": true,
+  "partitions": [
+    [
+      "nvs",
+      36864,
+      20480,
+      1,
+      2
+    ],
+    [
+      "otadata",
+      57344,
+      8192,
+      1,
+      0
+    ],
+    [
+      "rescue",
+      65536,
+      1310720,
+      0,
+      0
+    ],
+    [
+      "drive",
+      1376256,
+      1835008,
+      0,
+      16
+    ],
+    [
+      "spiffs",
+      3211264,
+      917504,
+      1,
+      130
+    ],
+    [
+      "coredump",
+      4128768,
+      65536,
+      1,
+      3
+    ]
+  ],
+  "firmwareBytes": 1448192,
+  "recoveryBytes": 1240176,
+  "tftBytes": 15429436
+}

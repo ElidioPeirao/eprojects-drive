@@ -1,41 +1,45 @@
-# DRIVE 3.1.10 — acesso conservador ao cartão de atualização
+# DRIVE 3.1.11 — nomes dos cartões e transição da atualização
 
-Controlador 3.1.10; IHM 3.0.3. Fontes e compilados incluídos. Nenhuma gravação/leitura USB ou controle de janelas foi realizado nesta revisão.
+Controlador 3.1.11; IHM 3.0.3. Fontes e compilados incluídos. Não houve acesso à USB do aparelho, gravação ou controle de janelas nesta revisão.
 
-## Resultado da atualização para 3.1.9 observada no log
-A instalação terminou. O log enviado pelo usuário confirma download do firmware de 1.446.496 bytes, download do atualizador de 1.239.808 bytes, validação do atualizador novo, fase 4 (concluída) e inicialização normal do DRIVE 3.1.9. Não há panic ou brownout nessa captura. Os resets por software correspondem à troca de aplicações e ao retorno ao painel.
+## Nomes e unidades dos indicadores
+O firmware anterior ocultava tLabel/tUnit e desenhava seus textos separadamente. Uma repintura de componentes podia apagar esse desenho sem invalidar o cache dos nomes. Os valores continuavam sendo desenhados, deixando cartões sem identificação, como na foto com seis itens.
 
-Houve uma falha de escrita real: offset 314.880, pedido 512, gravado 0, posição 0xFFFFFFFF e errno=5 (EIO), durante o download do atualizador a 4 MHz. O cartão tinha espaço disponível. A tentativa limitada desde zero a 1 MHz completou o arquivo, que foi verificado antes da instalação. O mecanismo impediu instalar esse arquivo incompleto.
+Os nomes e unidades passam a usar os campos nativos já existentes na IHM. A atualização dos campos/visibilidades de todos os cartões termina antes de começar o desenho dos números. Se um campo nativo muda, todos os valores numéricos visíveis são redesenhados; nomes e unidades também participam da reparação periódica, mesmo sem nova amostra OBD.
 
-O status inicial phase=7 SD=0 foi emitido antes da montagem do cartão; depois aparece phase=4 SD=1. Esse status inicial não é uma segunda falha de cartão. A resposta da página concluída de 1.515 ms é uma medida de latência. A linha com caracteres corrompidos não permite identificar sua causa pelo arquivo de texto e não vem acompanhada de panic/reset inesperado.
+Foram preservados valores com zero inicial, decimais, unidades, estados SEM PID/SEM INFO/sem amostra, seleção, troca por toque longo, perfis, estatísticas e estilos. Valores longos que não cabem nos sprites usam o campo de texto nativo antes da pintura dos demais cartões.
 
-O usuário confirmou fios de aproximadamente 10 cm, Nextion alimentada pelo 5V/VIN do ESP via USB e SD pelo 3,3V do ESP. O log não comprova se a origem física foi cartão, contato, sinal SPI ou alimentação. Sucesso em uma tentativa a 1 MHz não garante estabilidade em todas as situações.
+## Cabeçalho e controles
+A posição antiga de REC sobrepunha o paginador e seu botão Próximo. No painel, paginação e REC agora são desenhados numa faixa compacta entre o título e o ícone de conexão. Os botões de paginação continuam disponíveis e o REC mantém o tempo decorrido em uma segunda linha enquanto grava. As áreas de toque usam as mesmas coordenadas do desenho; os hotspots originais sobrepostos são desativados.
 
-## Correção desta versão
-- Acesso ao cartão começa em 1 MHz, inclusive quando ainda existe uma configuração antiga de 4 MHz ou um valor inválido.
-- Uma configuração conservadora já salva de 400 kHz é respeitada. O firmware principal e o atualizador usam a mesma política para download, recuperação e instalação do atualizador.
-- Uma falha de armazenamento/integridade ainda admite somente uma repetição do arquivo inteiro, agora a 400 kHz. Se o arquivo completar e for verificado, essa velocidade é salva. Não há repetição infinita, promoção para clock maior nem formatação automática.
-- O log informa explicitamente o início e o resultado da montagem para distinguir inicialização de falha.
-- O arquivo só assume o nome definitivo após tamanho e SHA-256 corretos. Os componentes são conferidos antes de começar a instalação.
+Não há tentativa de alterar x/y/w/h de componentes no Nextion Basic em execução. O paginador nativo é ocultado e seu desenho/toque é tratado pelo firmware. O título do perfil, o ícone e o texto da conexão mantêm suas áreas. Nas outras páginas, REC conserva a posição anterior. O leitor de gestos aceita o toque no cabeçalho também quando o Basic informa 0,0 na soltura.
 
-A 3.1.9 já salva 1 MHz depois da tentativa que funcionou. Portanto, o aparelho desse log deve continuar nessa velocidade nas próximas atualizações. A 3.1.10 torna esse comportamento o padrão também para configurações antigas e acrescenta a tentativa inferior.
+## Pausa ao abrir a atualização e voltar
+O usuário confirmou que a tela retomava depois de alguns segundos. Essa troca executa um reinício intencional do ESP entre painel e atualizador. O painel voltava a esperar 900 ms e procurar a velocidade serial começando em 9600, embora a tela já estivesse ligada em 115200; depois esperava mais 600 ms.
+
+O retorno confirmado por marcador de uso único e reset por software usa a velocidade conhecida, dispensando essa procura e a espera de 600 ms. A entrada confirmada no atualizador dispensa a espera fixa de 1.200 ms destinada à partida da tela. Na partida normal e nos caminhos de manutenção USB, a detecção continua disponível. Os marcadores são consumidos e não permitem acelerar uma partida após queda de energia apenas por existir um registro antigo.
+
+O botão mostra Preparando atualização imediatamente, antes das gravações de estado. Antes de reiniciar, aparece Abrindo atualizações ou Voltando ao painel. A UART é drenada para a mensagem chegar à tela. O reinício e a inicialização do rádio continuam existindo; esta revisão não promete transição instantânea ou latência física ainda não medida.
 
 ## Instalação
-No DRIVE Studio, carregue Pacote_DRIVE_3_1_10.zip e marque SOMENTE Controlador. A IHM 3.0.3 não mudou; não é necessário reenviá-la. Fontes do ESP e o HMI também estão incluídos.
+No DRIVE Studio, carregue Pacote_DRIVE_3_1_11.zip e marque SOMENTE Controlador. Essa seleção instala painel e atualizador, ambos revisados. A IHM 3.0.3 já contém os campos necessários e não mudou: não precisa recompilar nem reenviar o TFT.
 
-Depois de receber a release mais recente, o atualizador 3.1.9 pode oferecer a 3.1.10 por Wi-Fi. O plano automático inclui os componentes diferentes e conserva a tela já correspondente. A mudança de clock do próprio atualizador entra em vigor quando a nova aplicação é instalada; o download inicial é feito pelo atualizador atualmente em execução, que neste aparelho já salvou 1 MHz.
+Pelo Wi-Fi, o plano automático compara os componentes; deve preservar a tela 3.0.3 já correspondente. O primeiro download e a transição até a nova aplicação ainda usam o atualizador atualmente instalado.
 
-Layout: painel 0x150000 e recuperador 0x10000. O Upload padrão do Arduino IDE não equivale à instalação completa por Studio.
+Layout mantido: painel em 0x150000, recuperador em 0x10000. Upload padrão do Arduino IDE não equivale à instalação completa pelo Studio. A política conservadora do SD da 3.1.10 continua ativa: 1 MHz por padrão e uma tentativa limitada a 400 kHz em falha de armazenamento.
 
 ## Validação
-44 suites de host aprovadas. A política de clock cobre configurações antigas de 4 MHz, inválidas, padrão 1 MHz e 400 kHz salvos. O downloader real com filesystem/HTTP simulados cobre escritas parciais, falha recuperável/persistente, remount a 400 kHz, cancelamento, falta de espaço, interrupção de rede e SHA incorreto. O instalador real com SDK simulado passa por 80 cenários, incluindo clocks migrados e salvos. As regressões de OBD, racing, perfis, diagnósticos, gravações, interface, rede e recuperação permanecem incluídas.
+47 suites de host aprovadas, incluindo:
+- renderizador real em 186 combinações de quantidade (1 a 6) e indicador, com perda de amostra/retorno, leitura constante, reparação periódica, zero/decimal e SEM PID;
+- cabeçalho real em 36 combinações de layout/paginação/REC, conferindo texto, tempo, cache, geometria, ausência de sobreposição e pacotes de toque normais/soltura em 0,0;
+- troca real de aplicação com falha de partição/NVS/seleção de boot, mensagem antes do reset, bloqueio de saída nas fases críticas e caminhos de retorno normal/rápido;
+- inicialização do atualizador com marcador, reset por software ou partida fria, mantendo recuperação pendente;
+- regressões de OBD, racing, perfis, diagnósticos, gravações, rede, SD e atualização, incluindo 80 cenários do instalador com SDK simulado.
 
-As duas aplicações são compiladas com DIO/40 MHz e os fontes são comparados com os builds finais. HMI/TFT são idênticos aos da 3.1.9; as 48 páginas, 40 fundos e 22 legendas permanecem conferidos.
+O modelo de repintura do teste é conservador; não constitui uma emulação completa do Nextion. As duas aplicações ESP32 são compiladas, os fontes comparados com o build final, e os limites de partição/TFT e as 48 páginas da IHM são conferidos. HMI e TFT são byte a byte iguais aos da 3.1.10.
 
-## Limites e conferência física
-Esta versão não foi gravada no aparelho durante a revisão. Ainda é necessário confirmar novas gravações no cartão, instalação completa, alimentação durante Wi-Fi e escrita, e comportamento em quedas reais de energia. Código não impede todas as falhas físicas de I/O. Reduzir clock é uma mitigação; não substitui verificar a alimentação e o cartão se o erro persistir.
-
-Referência técnica: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sdspi_share.html — a Espressif descreve a redução de clock como medida para investigar instabilidade de sinal no barramento SPI. Isso não determina a causa no aparelho do usuário.
+## Ainda depende do aparelho
+Confirmar nomes/unidades nos layouts de 1 a 6 cartões, troca de perfis, estado SEM PID e retorno ao painel com valores estáveis. Medir novamente a transição para confirmar a redução de espera. Conferir paginação, REC e seu tempo na tela física. Verificações de alimentação, gravação no SD e cortes reais de energia continuam pendentes. Testes de software não garantem ausência de todas as falhas.
 
 ## Release
-https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.10
+https://github.com/ElidioPeirao/eprojects-drive/releases/tag/v3.1.11

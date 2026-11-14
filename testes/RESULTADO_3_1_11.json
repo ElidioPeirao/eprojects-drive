@@ -115,6 +115,11 @@
     "exit": 0
   },
   {
+    "test": "test_handoff.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
     "test": "test_http_buffer.cpp",
     "pass": true,
     "exit": 0
@@ -151,6 +156,16 @@
   },
   {
     "test": "test_network_ui.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_panel_captions.cpp",
+    "pass": true,
+    "exit": 0
+  },
+  {
+    "test": "test_panel_header.cpp",
     "pass": true,
     "exit": 0
   },

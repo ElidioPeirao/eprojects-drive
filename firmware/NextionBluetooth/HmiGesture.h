@@ -18,6 +18,7 @@ static int gestureByte(HmiGesture *g,uint8_t c,int panel,uint32_t now,int *direc
   g->pressed=0;
   // Alguns Basic zeram as coordenadas no Release: usa a ultima posicao capturada a 50 ms.
   if(g->dragAt!=g->began&&now-g->dragAt<=250){x=g->lastX;y=g->lastY;}
+  else if(panel==2&&g->y<40&&x==0&&y==0){x=g->x;y=g->y;} // Header tap on Basic releases that report 0,0.
   if(x>=480||(panel==2?(y<0||y>=320):(y<40||y>=270)))return 1;
   int dx=x-g->x,dy=y-g->y;uint32_t elapsed=now-g->began;
   if(g->longFired)return 1;

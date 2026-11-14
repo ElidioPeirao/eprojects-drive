@@ -217,7 +217,7 @@ unsigned panelPage=0,selectorPage=0;
 struct SensorValue {int32_t value=0;uint32_t at=0;bool valid=false;};
 SensorValue readings[SIGNAL_COUNT];
 IndicatorStats realIndicators[SIGNAL_COUNT]={},demoIndicators[SIGNAL_COUNT]={};
-extern bool recordingUiOpen;
+extern bool recordingUiOpen;extern String recordingHeader;
 bool recordingTouchPage();bool recordingTap(int,int);bool recorderCommand(const String&);bool recorderPcSend();
 void recordingRender();void recordingRenderHeader();bool recordingNeedsFrame();bool recordingSwipe(int);
 bool indicatorOpen=false,indicatorDrawn=false;unsigned indicatorId=0;
@@ -305,19 +305,16 @@ void drawDecimal(unsigned x,unsigned y,const DigitSet &g){
  command("line "+String(x+m.x+m.w-1)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY)+","+String(themeAccent()));
  command("line "+String(x+m.x+m.w-2)+","+String(y+m.y+m.h-1)+","+String(x+m.tailX)+","+String(y+m.tailY-1)+","+String(themeAccent()));
 }
+const DigitSet*panelNumberGlyphs(unsigned slot,const String&s,unsigned&width){
+ const UiBox&box=VALUE_BOXES[activePage-3][slot];unsigned firstSet=activePage==3?0:activePage==4?1:2;
+ for(unsigned gi=firstSet;gi<DIGIT_COUNT;++gi){const auto&g=DIGITS[gi];unsigned candidate=0;
+  for(unsigned i=0;i<s.length();++i)candidate+=s[i]=='.'?g.dot:g.w;
+  if(candidate<=box.w&&g.h<=box.h){width=candidate;return &g;}
+ }return nullptr;
+}
 void drawNumber(unsigned slot,const String &value){
- unsigned layout=activePage-3;
- const UiBox &box=VALUE_BOXES[layout][slot];
- String name="tV"+String(slot);
- auto choose=[&](const String &s,unsigned &width)->const DigitSet*{
-  unsigned firstSet=activePage==3?0:activePage==4?1:2;
-  for(unsigned gi=firstSet;gi<DIGIT_COUNT;++gi){
-   const auto &g=DIGITS[gi];unsigned candidate=0;
-   for(unsigned i=0;i<s.length();++i)candidate+=s[i]=='.'?g.dot:g.w;
-   if(candidate<=box.w&&g.h<=box.h){width=candidate;return &g;}
-  }
-  return nullptr;
- };
+ const UiBox &box=VALUE_BOXES[activePage-3][slot];String name="tV"+String(slot);
+ auto choose=[&](const String&s,unsigned&width){return panelNumberGlyphs(slot,s,width);};
  unsigned width=0;const DigitSet *chosen=choose(value,width);
  if(!chosen){text(name.c_str(),value,16);command("vis "+name+",1");return;}
  bool previousNumeric=cardValues[slot].startsWith("N:");
@@ -327,7 +324,7 @@ void drawNumber(unsigned slot,const String &value){
  if(sameCells)for(unsigned i=0;i<value.length();++i)if((value[i]=='.')!=(previous[i]=='.'))sameCells=false;
  // Oculta o componente nativo antes do desenho. .txt="" pode repintar seu
  // fundo depois dos sprites, apagando o primeiro digito ou a virgula.
- if(!oldSet)command("vis "+name+",0");
+ // Visibility is staged for all cards by renderPanel before any sprite.
  if(!sameCells)command("fill "+String(box.x)+","+String(box.y)+","+String(box.w)+","+String(box.h)+","+String(UI_CARD));
  unsigned x=box.x+(box.w-width)/2,y=box.y+(box.h-chosen->h)/2;
  for(unsigned i=0;i<value.length();++i){
@@ -342,55 +339,52 @@ void drawNumber(unsigned slot,const String &value){
 void driveText(const char *,const String &,unsigned);
 String profileTitle();
 void renderPanel(){
-
  unsigned ids[SIGNAL_COUNT];unsigned total=selectedList(ids),pages=(total+5)/6;
+ if(!total||panelPage*6>=total)return;
  unsigned count=min(6U,total-panelPage*6);
- bool repair=!navDrawn||panelRepairDue(millis(),panelRepairAt);
+ bool repair=!navDrawn||panelRepairDue(millis(),panelRepairAt),nativeChanged=false;
  if(repair)panelRepairAt=millis();
- // Painel sem barras decorativas: foco no valor, nome e unidade.
  if(!navDrawn){
-  // Uma unica fonte visual por regiao: nomes/unidades nativos, valores em sprites.
-  // Ocultar todos os componentes vem antes de repintar qualquer cartao.
-  for(unsigned slot=0;slot<count;++slot){
-   command("vis tLabel"+String(slot)+",0");command("vis tUnit"+String(slot)+",0");command("vis tV"+String(slot)+",0");
+  // Persistent native captions survive component refreshes; bitmap values follow later.
+  // Basic Nextion geometry is fixed. Disable original header hotspots and
+  // paint/route the compact pager together with REC in recordingRenderHeader.
+  command("tsw hPrev,0");command("tsw hNext,0");command("vis tPager,0");
+  navDrawn=true;nativeChanged=true;
+ }
+ String values[6],keys[6];bool numeric[6]={};
+ // Complete all native property/visibility operations before painting any digits.
+ for(unsigned slot=0;slot<count;++slot){
+  unsigned index=ids[panelPage*6+slot];String label=String(index),n=String(slot);
+  if(label!=cardLabels[slot]||repair){
+   String name="tLabel"+n;text(name.c_str(),SHORT_LABELS[index],38);
+   command(name+".pco=42260");command("vis "+name+",1");cardLabels[slot]=label;nativeChanged=true;
   }
-  command(String("tsw hPrev,")+(pages>1?"1":"0"));command(String("tsw hNext,")+(pages>1?"1":"0"));
-  if(pages>1){command("vis tPager,1");text("tPager",String(panelPage+1)+"/"+String(pages),7);}
-  else {command("vis tPager,0");command("fill 190,6,105,28,"+String(UI_BG));}
-  navDrawn=true;
+  if(label!=cardUnits[slot]||repair){
+   String name="tUnit"+n;text(name.c_str(),SIGNALS[index].unit,24);
+   command(name+".pco=65535");command("vis "+name+",1");cardUnits[slot]=label;nativeChanged=true;
+  }
+  if((pidKnown&(1UL<<index))&&!(pidAvailable&(1UL<<index)))values[slot]="SEM PID";
+  else if(obdReading&&!(pidKnown&(1UL<<index)))values[slot]="SEM INFO";
+  else if(readings[index].valid){char buffer[24];signalFormat(index,readings[index].value,buffer,sizeof(buffer));values[slot]=buffer;unsigned width=0;numeric[slot]=panelNumberGlyphs(slot,values[slot],width)!=nullptr;}
+  else values[slot]="---";
+  keys[slot]=String(numeric[slot]?"N:":"T:")+values[slot];
+  String name="tV"+n;
+  if(numeric[slot]){if(!cardValues[slot].startsWith("N:")){command("vis "+name+",0");nativeChanged=true;}}
+  else if(keys[slot]!=cardValues[slot]||repair){text(name.c_str(),values[slot],18);command("vis "+name+",1");nativeChanged=true;}
  }
  for(unsigned slot=0;slot<count;++slot){
-  unsigned index=ids[panelPage*6+slot];const SignalDef &s=SIGNALS[index];
-  String label=String(index);
-  if(label!=cardLabels[slot]){
-   const UiBox &box=LABEL_BOXES[activePage-3][slot];indicatorText(box.x,box.y,box.w,box.h,SHORT_LABELS[index],42260,UI_CARD);cardLabels[slot]=label;
-  }
-  if(label!=cardUnits[slot]){
-   const UiBox &box=UNIT_BOXES[activePage-3][slot];
-   indicatorText(box.x,box.y,box.w,box.h,SIGNALS[index].unit,65535,UI_CARD);
+  if(numeric[slot]&&(keys[slot]!=cardValues[slot]||repair||nativeChanged))drawNumber(slot,values[slot]);
+  cardValues[slot]=keys[slot];
+ }
+ if(nativeChanged||repair){
+  for(unsigned slot=0;slot<count;++slot){unsigned index=ids[panelPage*6+slot];
    if(!currentExperience().compact&&(index==2||index==3||index==4||index==8)){
-    unsigned x=box.x+box.w-15,y=box.y+(box.h-14)/2;
-    if(index==8){
-     command("draw "+String(x)+","+String(y+3)+","+String(x+11)+","+String(y+11)+","+String(themeAccent()));
-     command("fill "+String(x+12)+","+String(y+5)+",2,4,"+String(themeAccent()));
-    }else{
-     command("draw "+String(x+4)+","+String(y)+","+String(x+8)+","+String(y+9)+","+String(themeAccent()));
-     command("cirs "+String(x+6)+","+String(y+10)+",3,"+String(themeAccent()));
-    }
+    const UiBox&box=UNIT_BOXES[activePage-3][slot];unsigned x=box.x+box.w-15,y=box.y+(box.h-14)/2;
+    if(index==8){command("draw "+String(x)+","+String(y+3)+","+String(x+11)+","+String(y+11)+","+String(themeAccent()));command("fill "+String(x+12)+","+String(y+5)+",2,4,"+String(themeAccent()));}
+    else{command("draw "+String(x+4)+","+String(y)+","+String(x+8)+","+String(y+9)+","+String(themeAccent()));command("cirs "+String(x+6)+","+String(y+10)+",3,"+String(themeAccent()));}
    }
-   cardUnits[slot]=label;
   }
-  String value;bool numeric=false;
-  if((pidKnown&(1UL<<index))&&!(pidAvailable&(1UL<<index)))value="SEM PID";
-  else if(obdReading&&!(pidKnown&(1UL<<index)))value="SEM INFO";
-  else if(readings[index].valid){char buffer[24];signalFormat(index,readings[index].value,buffer,sizeof(buffer));value=buffer;numeric=true;}
-  else value="---";
-  String key=String(numeric?"N:":"T:")+value;
-  if(key!=cardValues[slot]||(numeric&&repair)){
-   if(numeric)drawNumber(slot,value);
-   else {String name="tV"+String(slot);text(name.c_str(),value,18);command("vis "+name+",1");}
-   cardValues[slot]=key;
-  }
+  recordingHeader="";
  }
 }
 
@@ -1016,7 +1010,7 @@ void render() {
  if(hmiV12&&activePage==13&&kilometerOpen){renderKilometers();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==14&&freezeOpen){renderFreeze();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage==13&&dtcClearModal){renderDtcModal();dirty=false;lastRender=millis();return;}
- if(hmiV12){designHeader();renderExperienceHeader();recordingRenderHeader();}
+ if(hmiV12){designHeader();renderExperienceHeader();if(!panelVisible())recordingRenderHeader();}
  if(hmiV12&&activePage>=33){renderFleet();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage>=26){renderExperience();dirty=false;lastRender=millis();return;}
  if(hmiV12&&activePage>=20&&activePage<=25){renderDrive();dirty=false;lastRender=millis();return;}
@@ -1049,7 +1043,7 @@ void render() {
  }else if(activePage==1){
   text("tCfg",radioMode==CLASSIC?"CLASSICO / SPP":"BLE / GATT",26);
   text("tPin",String("PIN: ")+pinCode+(useSSP?" / SSP ligado":" / PIN legado"),36);text("tInfo",statusText,55);
- }else if(panelVisible()){if(indicatorOpen)renderIndicator();else renderPanel();}
+ }else if(panelVisible()){if(indicatorOpen)renderIndicator();else {renderPanel();recordingRenderHeader();}}
  else if(activePage==9)renderSelection();
  else if(activePage==10){
   char lines[8][64];uint32_t actualEnd=0;
@@ -1254,7 +1248,7 @@ void handle(String line) {
  }
  if(line=="UPDATE:WIFI"){
   if(activePage!=12||wifiHandoffPending||!updateConsume(&updateAccess,millis()))return;
-  wifiHandoffPending=true;wifiHandoffAt=millis();text("tWifi","Preparando atualizacao...",30);dirty=true;return;
+  wifiHandoffPending=true;wifiHandoffAt=millis();uiOutput.clear();wire("tWifi.txt=\"Preparando atualizacao...\"");Hmi.flush(true);dirty=true;return;
  }
 
  if(line=="UPDATE:START"){
@@ -1500,6 +1494,7 @@ void setup() {
   uiInit(&uiSession);activePage=-1;
   {Preferences meta;if(meta.begin("drive-ota",false)){if(meta.getString("fwVersion","")!=PRODUCT_VERSION)meta.putString("fwVersion",PRODUCT_VERSION);meta.end();}}
   preferences.begin("ep-bt",false);
+  bool fastReturn=esp_reset_reason()==ESP_RST_SW&&preferences.getBool("wifi_return",false);preferences.remove("wifi_return");
   bool permit=preferences.getBool("nxpermit",false);
   SerialMemory buffers=serialMemory(permit,preferences.getBool("nxbridge",false),preferences.getBool("nxconfirm",false));
   Serial.setRxBufferSize(buffers.usbRx);Serial.setTxBufferSize(buffers.usbTx);Serial.begin(115200);
@@ -1511,7 +1506,7 @@ void setup() {
   if(permit&&preferences.getBool("nxconfirm",false))NxMaintenance::completed(Hmi,preferences);
   if(permit&&preferences.getBool("nxbridge",false))NxMaintenance::bridge(Hmi,preferences);
   preferences.putBool("nxbridge",false);preferences.putBool("nxconfirm",false);preferences.putBool("nxpermit",false);
-  NxMaintenance::prepare(Hmi,false);
+  if(fastReturn&&!permit){NxMaintenance::send(Hmi,"sleep=0");}else NxMaintenance::prepare(Hmi,false);
   RaceStore savedRace;
   if(preferences.getBytesLength("race_v1")==sizeof(savedRace)){
    preferences.getBytes("race_v1",&savedRace,sizeof(savedRace));
@@ -1530,7 +1525,7 @@ void setup() {
   // Avoid flash mount/format IPC and storage allocations during radio startup.
   NxMaintenance::beforeUpload=Recorder::beforeUpdate;
   reconnectBegin(&bootReconnect,millis(),preferences.getBool("bt_auto",true)&&preferences.getString("lastmac","").length()==17);
-  delay(600);command("bkcmd=0");navigate("bluetooth",0);
+  if(!fastReturn)delay(600);command("bkcmd=0");navigate("bluetooth",0);
   if(xTaskCreatePinnedToCore(radioWorker,"bluetooth",8192,nullptr,1,nullptr,0)!=pdPASS){radioBootDone=true;status("Memoria insuficiente para iniciar o radio");}
 }
 void loop() {

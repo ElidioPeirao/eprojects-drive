@@ -241,7 +241,41 @@
       "components": 9
     }
   ],
-  "hmiTftUnchangedFrom319": true,
-  "blockingNextionDelayWhileFor": false,
-  "physicalValidationOf3110": false
+  "hmiTftUnchangedFrom3110": true,
+  "allCardCaptionsFont0AndAtLeast16px": true,
+  "header": {
+    "title": [
+      40,
+      10,
+      145,
+      20
+    ],
+    "previous": [
+      186,
+      6,
+      16,
+      28
+    ],
+    "pager": [
+      203,
+      8,
+      26,
+      22
+    ],
+    "next": [
+      230,
+      6,
+      16,
+      28
+    ],
+    "rec": [
+      248,
+      3,
+      48,
+      32
+    ],
+    "connectionIconX": 299,
+    "connectionTextX": 322
+  },
+  "physicalValidation": false
 }

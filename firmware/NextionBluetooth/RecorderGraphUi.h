@@ -78,11 +78,39 @@ void recordingRender(){
  if(recordingTable&&h&&recordingGraphRevision!=cachedView.revision){recText(58,38,364,32,String("VALORES ")+String(recordingChannel/3*3+1)+" - "+String(min((unsigned)h->count,recordingChannel/3*3+3)),themeAccent(),UI_CARD);recordingGraphRevision=cachedView.revision;}
  if(!recordingTable&&recordingGraphDrawn<DriveRec::GRAPH_BINS)recordingGraphPart();recordingValueRender();recordingDrawAt=millis();
 }
-void recordingRenderHeader(){if(!recordingTouchPage()||recordingUiOpen)return;String title=Recorder::cached.active?"REC "+recTime(millis()-Recorder::began):"REC / LOG";String key=title+String(activePage)+bannerShown;if(key==recordingHeader)return;recordingHeader=key;recordingButton(205,3,88,title,Recorder::cached.active?63488:UI_CARD,32);}
+UiBox recordingHeaderBox(){return panelVisible()?PANEL_REC_BOX:UiBox{205,3,88,32};}
+bool recordingHeaderHit(const UiBox&b,int x,int y){return x>=(int)b.x&&x<(int)(b.x+b.w)&&y>=(int)b.y&&y<(int)(b.y+b.h);}
+void recordingRenderHeader(){
+ if(!recordingTouchPage()||recordingUiOpen)return;
+ String elapsed=Recorder::cached.active?recTime(millis()-Recorder::began):"LOG";
+ String title=Recorder::cached.active?"REC "+elapsed:"REC / LOG";
+ unsigned ids[SIGNAL_COUNT],total=panelVisible()?selectedList(ids):0,pages=(total+5)/6;
+ String key=title+String(activePage)+bannerShown+designHeaderShown+String(panelPage)+":"+String(pages);
+ if(key==recordingHeader)return;recordingHeader=key;auto b=recordingHeaderBox();
+ if(panelVisible()){
+  recFill(186,3,112,32,UI_BG);
+  if(pages>1){
+   auto p=PANEL_PAGER_BOX;recText(p.x,p.y,p.w,p.h,String(panelPage+1)+"/"+String(pages),65535,UI_BG);
+   recLine(197,12,191,20,42325);recLine(191,20,197,28,42325);
+   recLine(235,12,241,20,42325);recLine(241,20,235,28,42325);
+  }
+  uint16_t color=Recorder::cached.active?63488:UI_CARD;recFill(b.x,b.y,b.w,b.h,color);
+  recText(b.x,b.y,b.w,16,"REC",65535,color);recText(b.x,b.y+16,b.w,16,elapsed,65535,color);
+ }else recordingButton(b.x,b.y,b.w,title,Recorder::cached.active?63488:UI_CARD,b.h);
+}
+
 void recordingStep(int amount){recordingSeekPending=false;unsigned count=0;for(unsigned i=0;i<Recorder::cached.count;i++)if(Recorder::cached.rows[i].id==recordingId)count=Recorder::cached.rows[i].samples;if(!count)return;int next=(int)recordingIndex+amount;if(next<0)next=0;if((unsigned)next>=count)next=count-1;recordingIndex=next;recordingRequestView();}
 bool recordingSwipe(int direction){if(!recordingUiOpen||!recordingId)return false;recordingStep(direction>0?12:-12);return true;}
 bool recordingTap(int x,int y){
- if(!recordingUiOpen){if(recordingTouchPage()&&x>=205&&x<294&&y<36){recordingOpen();return true;}return false;}
+ if(!recordingUiOpen){
+  if(panelVisible()){
+   unsigned ids[SIGNAL_COUNT];unsigned total=selectedList(ids);
+   if(total>6&&(recordingHeaderHit(PANEL_PREV_BOX,x,y)||recordingHeaderHit(PANEL_NEXT_BOX,x,y))){
+    handle(String("DO:")+String(uiSession.token)+":"+(recordingHeaderHit(PANEL_PREV_BOX,x,y)?"UI:PREV":"UI:NEXT"));return true;
+   }
+  }
+  auto b=recordingHeaderBox();if(recordingTouchPage()&&recordingHeaderHit(b,x,y)){recordingOpen();return true;}return false;
+ }
  if(x>=428&&y<36){recordingUiOpen=false;navigate(UI_PAGES[activePage],activePage);return true;}
  if(!recordingId){
   if(y>=272){if(x<150){if(Recorder::cached.active||Recorder::pendingStart)Recorder::stop();else Recorder::start();}else if(x<250){if(recordingListPage)--recordingListPage;}else if(x<350){if((recordingListPage+1)*2<Recorder::cached.count)++recordingListPage;}else{recordingUiOpen=false;navigate(UI_PAGES[activePage],activePage);return true;}}

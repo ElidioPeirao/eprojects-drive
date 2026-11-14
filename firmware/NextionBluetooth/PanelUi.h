@@ -1,6 +1,9 @@
 #pragma once
 #include <stdint.h>
 struct UiBox {uint16_t x,y,w,h;};
+static const UiBox PANEL_PAGER_BOX={203,8,26,22};
+static const UiBox PANEL_REC_BOX={248,3,48,32};
+static const UiBox PANEL_PREV_BOX={186,6,16,28},PANEL_NEXT_BOX={230,6,16,28};
 struct DigitSet {uint16_t first,w,h,dot;};
 static const uint32_t UI_SIGNATURE=142362085UL;
 static const uint16_t UI_BG=2146,UI_CARD=4291;
