@@ -1,0 +1,55 @@
+on wifiErro.load:
+  theme=0
+
+on wifiErro.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=46
+  page menu
+
+on hFoot0.up:
+  page wifiRedes
+
+on hFoot1.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":OTA:RETRY",0
+  printh 0A
+
+on hFoot2.up:
+  page wifiInicio
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }

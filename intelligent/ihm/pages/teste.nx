@@ -1,0 +1,72 @@
+on teste.load:
+  theme=0
+
+on teste.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=25
+  page menu
+
+on hFoot0.up:
+  page ajustes
+
+on hFoot1.up:
+  dmElapsed=0
+  dmStep=sRate.val+1
+  dmPhase=60
+  if(cbScenario.val==1)
+  {
+  dmPhase=118
+  }
+  if(cbScenario.val==2)
+  {
+  dmPhase=180
+  }
+  dmRamp=0
+  dmSpeed=0
+  dmSpeed10=0
+  dmRpm=900
+  dmLoad=15
+  dmTemp=89
+  dmVolt=138
+  dmRace=0
+  dmTicks=0
+  dmFault=0
+  page dmLive
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }
+
+on swDemo.up:
+  if(swDemo.val==1)
+  {
+  click hFoot1,0
+  }

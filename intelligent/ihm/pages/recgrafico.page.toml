@@ -1,0 +1,228 @@
+[page]
+name = "recgrafico"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "recgrafico"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "recgrafico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "GRÁFICO DA GRAVAÇÃO"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 53
+y = 383
+w = 41
+h = 22
+font = "S20"
+sta = 0
+picc = "recgrafico"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "00:00"
+txt_maxl = 29
+
+[[component]]
+name = "t2"
+type = "text"
+x = 733
+y = 378
+w = 41
+h = 22
+font = "S20"
+sta = 0
+picc = "recgrafico"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 29
+
+[[component]]
+name = "t3"
+type = "text"
+x = 63
+y = 73
+w = 600
+h = 26
+font = "S20"
+sta = 0
+picc = "recgrafico"
+pco = "#FF850B"
+xcen = 0
+ycen = 1
+txt = "AGUARDANDO GRAVAÇÃO"
+txt_maxl = 41
+
+[[component]]
+name = "t4"
+type = "text"
+x = 67
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "recgrafico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Voltar"
+txt_maxl = 30
+
+[[component]]
+name = "t5"
+type = "text"
+x = 263
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "recgrafico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Indicador"
+txt_maxl = 33
+
+[[component]]
+name = "t6"
+type = "text"
+x = 460
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "recgrafico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Anterior"
+txt_maxl = 32
+
+[[component]]
+name = "t7"
+type = "text"
+x = 657
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "recgrafico"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Próximo"
+txt_maxl = 31
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "recgrafico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "sGraph"
+type = "waveform"
+x = 54
+y = 100
+w = 716
+h = 270
+ch = 1
+sta = 1
+bco = "#161412"
+gdc = 10565
+gdw = 80
+gdh = 40
+pco0 = 64545
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 208
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 405
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot3"
+type = "hotspot"
+x = 602
+y = 420
+w = 186
+h = 50

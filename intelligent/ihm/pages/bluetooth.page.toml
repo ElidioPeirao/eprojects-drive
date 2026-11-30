@@ -1,0 +1,365 @@
+[page]
+name = "bluetooth"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "bluetooth"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "CONEXÃO BLUETOOTH"
+txt_maxl = 128
+
+[[component]]
+name = "tN0"
+type = "text"
+x = 70
+y = 84
+w = 690
+h = 28
+font = "S28"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Busque seu adaptador OBD"
+txt_maxl = 128
+
+[[component]]
+name = "tM0"
+type = "text"
+x = 70
+y = 112
+w = 690
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#FF850B"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tN1"
+type = "text"
+x = 70
+y = 161
+w = 690
+h = 28
+font = "S28"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tM1"
+type = "text"
+x = 70
+y = 189
+w = 690
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#FF850B"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tN2"
+type = "text"
+x = 70
+y = 238
+w = 690
+h = 28
+font = "S28"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tM2"
+type = "text"
+x = 70
+y = 266
+w = 690
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#FF850B"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tN3"
+type = "text"
+x = 70
+y = 315
+w = 690
+h = 28
+font = "S28"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tM3"
+type = "text"
+x = 70
+y = 343
+w = 690
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#FF850B"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "t9"
+type = "text"
+x = 67
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Ajustes"
+txt_maxl = 31
+
+[[component]]
+name = "t10"
+type = "text"
+x = 329
+y = 436
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Buscar"
+txt_maxl = 30
+
+[[component]]
+name = "t11"
+type = "text"
+x = 591
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "bluetooth"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Conectar"
+txt_maxl = 32
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "bluetooth"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hRow0"
+type = "hotspot"
+x = 12
+y = 80
+w = 776
+h = 64
+
+[[component]]
+name = "hRow1"
+type = "hotspot"
+x = 12
+y = 157
+w = 776
+h = 64
+
+[[component]]
+name = "hRow2"
+type = "hotspot"
+x = 12
+y = 234
+w = 776
+h = 64
+
+[[component]]
+name = "hRow3"
+type = "hotspot"
+x = 12
+y = 311
+w = 776
+h = 64
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 274
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 536
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "tBtPrev"
+type = "text"
+x = 24
+y = 383
+w = 112
+h = 29
+sta = 0
+picc = "bluetooth"
+font = "S20"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Anterior"
+txt_maxl = 120
+
+[[component]]
+name = "hBtPrev"
+type = "hotspot"
+x = 12
+y = 382
+w = 136
+h = 32
+
+[[component]]
+name = "tBtNext"
+type = "text"
+x = 664
+y = 383
+w = 112
+h = 29
+sta = 0
+picc = "bluetooth"
+font = "S20"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Próxima"
+txt_maxl = 120
+
+[[component]]
+name = "hBtNext"
+type = "hotspot"
+x = 652
+y = 382
+w = 136
+h = 32
+
+[[component]]
+name = "tBtInfo"
+type = "text"
+x = 158
+y = 383
+w = 484
+h = 29
+sta = 0
+picc = "bluetooth"
+font = "S19"
+pco = "#C3B7AA"
+xcen = 1
+ycen = 1
+txt = "Ligue o adaptador e toque em Buscar"
+txt_maxl = 120

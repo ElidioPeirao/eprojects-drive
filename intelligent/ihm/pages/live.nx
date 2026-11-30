@@ -1,0 +1,347 @@
+on live.load:
+  theme=0
+
+on live.loadend:
+  prints "@DI:SKIN:3",0
+  printh 0A
+  vis sMini0,0
+  vis sMini1,0
+  vis sMini2,0
+  vis sMini3,0
+  vis sMini4,0
+  editFrom=dp
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  editFrom=dp
+  backpg=dp
+  page menu
+
+on tmHold.timer:
+  tmHold.en=0
+  held=1
+  page custom
+
+on hCard0.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard0.down:
+  sel=0
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard1.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard1.down:
+  sel=1
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard2.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard2.down:
+  sel=2
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard3.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard3.down:
+  sel=3
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard4.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard4.down:
+  sel=4
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard5.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard5.down:
+  sel=5
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard6.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard6.down:
+  sel=6
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard7.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard7.down:
+  sel=7
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard8.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard8.down:
+  sel=8
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard9.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard9.down:
+  sel=9
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard10.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard10.down:
+  sel=10
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hCard11.up:
+  tmHold.en=0
+  if(held==0)
+  {
+  if(editMode==1)
+  {
+  page custom
+  }
+  else
+  {
+  detailDemo=0
+  page estatisticas
+  }
+  }
+
+on hCard11.down:
+  sel=11
+  editFrom=dp
+  held=0
+  tmHold.en=1
+
+on hLayouts.up:
+  page painel6
+
+on hThermal.up:
+  page thermal
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  tV0.txt="---"
+  tV1.txt="---"
+  if(tV2.txt!="---")
+  {
+  picq 228,181,118,84,48
+  tV2.txt="---"
+  ref tV2
+  ref tUnit2
+  }
+  if(tV3.txt!="---")
+  {
+  picq 453,181,118,84,48
+  tV3.txt="---"
+  ref tV3
+  ref tUnit3
+  }
+  tV4.txt="---"
+  tV5.txt="---"
+  tV6.txt="---"
+  tV7.txt="---"
+  tV8.txt="---"
+  tV9.txt="---"
+  tV10.txt="---"
+  tV11.txt="---"
+  j0.val=0
+  j1.val=0
+  jGauge2.val=0
+  jGauge3.val=0
+  j4.val=0
+  j5.val=0
+  j6.val=0
+  j7.val=0
+  j8.val=0
+  j9.val=0
+  j10.val=0
+  j11.val=0
+  }

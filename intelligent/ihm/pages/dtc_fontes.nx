@@ -1,0 +1,62 @@
+on dtc_fontes.load:
+  theme=0
+
+on dtc_fontes.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=74
+  page menu
+
+on hFoot0.up:
+  page biblioteca
+
+on hFoot1.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":LIB:SOURCE:PREV",0
+  printh 0A
+
+on hFoot2.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":LIB:SOURCE:NEXT",0
+  printh 0A
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }

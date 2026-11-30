@@ -1,0 +1,846 @@
+[page]
+name = "wifiSenha"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "wifiSenha"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "SENHA DA REDE WI-FI"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 19
+y = 72
+w = 106
+h = 28
+font = "S27"
+sta = 0
+picc = "wifiSenha"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "Minha rede"
+txt_maxl = 34
+
+[[component]]
+name = "tInput"
+type = "text"
+x = 32
+y = 100
+w = 736
+h = 54
+font = "S37"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 64
+pw = 1
+
+[[component]]
+name = "k00"
+type = "text"
+x = 20
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "1"
+txt_maxl = 25
+
+[[component]]
+name = "k01"
+type = "text"
+x = 97
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "2"
+txt_maxl = 25
+
+[[component]]
+name = "k02"
+type = "text"
+x = 174
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "3"
+txt_maxl = 25
+
+[[component]]
+name = "k03"
+type = "text"
+x = 250
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "4"
+txt_maxl = 25
+
+[[component]]
+name = "k04"
+type = "text"
+x = 327
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "5"
+txt_maxl = 25
+
+[[component]]
+name = "k05"
+type = "text"
+x = 404
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "6"
+txt_maxl = 25
+
+[[component]]
+name = "k06"
+type = "text"
+x = 481
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "7"
+txt_maxl = 25
+
+[[component]]
+name = "k07"
+type = "text"
+x = 558
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "8"
+txt_maxl = 25
+
+[[component]]
+name = "k08"
+type = "text"
+x = 634
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "9"
+txt_maxl = 25
+
+[[component]]
+name = "k09"
+type = "text"
+x = 711
+y = 166
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "0"
+txt_maxl = 25
+
+[[component]]
+name = "k10"
+type = "text"
+x = 20
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "Q"
+txt_maxl = 25
+
+[[component]]
+name = "k11"
+type = "text"
+x = 97
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "W"
+txt_maxl = 25
+
+[[component]]
+name = "k12"
+type = "text"
+x = 174
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "E"
+txt_maxl = 25
+
+[[component]]
+name = "k13"
+type = "text"
+x = 250
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "R"
+txt_maxl = 25
+
+[[component]]
+name = "k14"
+type = "text"
+x = 327
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "T"
+txt_maxl = 25
+
+[[component]]
+name = "k15"
+type = "text"
+x = 404
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "Y"
+txt_maxl = 25
+
+[[component]]
+name = "k16"
+type = "text"
+x = 481
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "U"
+txt_maxl = 25
+
+[[component]]
+name = "k17"
+type = "text"
+x = 558
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "I"
+txt_maxl = 25
+
+[[component]]
+name = "k18"
+type = "text"
+x = 634
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "O"
+txt_maxl = 25
+
+[[component]]
+name = "k19"
+type = "text"
+x = 711
+y = 214
+w = 69
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "P"
+txt_maxl = 25
+
+[[component]]
+name = "k20"
+type = "text"
+x = 44
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "A"
+txt_maxl = 25
+
+[[component]]
+name = "k21"
+type = "text"
+x = 124
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "S"
+txt_maxl = 25
+
+[[component]]
+name = "k22"
+type = "text"
+x = 204
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "D"
+txt_maxl = 25
+
+[[component]]
+name = "k23"
+type = "text"
+x = 284
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "F"
+txt_maxl = 25
+
+[[component]]
+name = "k24"
+type = "text"
+x = 364
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "G"
+txt_maxl = 25
+
+[[component]]
+name = "k25"
+type = "text"
+x = 444
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "H"
+txt_maxl = 25
+
+[[component]]
+name = "k26"
+type = "text"
+x = 524
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "J"
+txt_maxl = 25
+
+[[component]]
+name = "k27"
+type = "text"
+x = 604
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "K"
+txt_maxl = 25
+
+[[component]]
+name = "k28"
+type = "text"
+x = 684
+y = 262
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "L"
+txt_maxl = 25
+
+[[component]]
+name = "k30"
+type = "text"
+x = 124
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "Z"
+txt_maxl = 25
+
+[[component]]
+name = "k31"
+type = "text"
+x = 204
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "X"
+txt_maxl = 25
+
+[[component]]
+name = "k32"
+type = "text"
+x = 284
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 25
+
+[[component]]
+name = "k33"
+type = "text"
+x = 364
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "V"
+txt_maxl = 25
+
+[[component]]
+name = "k34"
+type = "text"
+x = 444
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "B"
+txt_maxl = 25
+
+[[component]]
+name = "k35"
+type = "text"
+x = 524
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "N"
+txt_maxl = 25
+
+[[component]]
+name = "k36"
+type = "text"
+x = 604
+y = 310
+w = 72
+h = 41
+font = "S31"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "M"
+txt_maxl = 25
+
+[[component]]
+name = "t39"
+type = "text"
+x = 136
+y = 376
+w = 26
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Aa"
+txt_maxl = 26
+
+[[component]]
+name = "t40"
+type = "text"
+x = 285
+y = 375
+w = 64
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "123 / !?"
+txt_maxl = 32
+
+[[component]]
+name = "t41"
+type = "text"
+x = 455
+y = 376
+w = 61
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Espaço"
+txt_maxl = 30
+
+[[component]]
+name = "t42"
+type = "text"
+x = 622
+y = 376
+w = 63
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Apagar"
+txt_maxl = 30
+
+[[component]]
+name = "t43"
+type = "text"
+x = 67
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Cancelar"
+txt_maxl = 32
+
+[[component]]
+name = "t44"
+type = "text"
+x = 329
+y = 436
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Mostrar"
+txt_maxl = 31
+
+[[component]]
+name = "t45"
+type = "text"
+x = 591
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "wifiSenha"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Conectar"
+txt_maxl = 32
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "wifiSenha"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hUtil0"
+type = "hotspot"
+x = 70
+y = 363
+w = 156
+h = 44
+
+[[component]]
+name = "hUtil1"
+type = "hotspot"
+x = 238
+y = 363
+w = 156
+h = 44
+
+[[component]]
+name = "hUtil2"
+type = "hotspot"
+x = 406
+y = 363
+w = 156
+h = 44
+
+[[component]]
+name = "hUtil3"
+type = "hotspot"
+x = 574
+y = 363
+w = 156
+h = 44
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 274
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 536
+y = 420
+w = 252
+h = 50

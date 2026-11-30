@@ -1,0 +1,125 @@
+on menu.load:
+  theme=0
+
+on menu.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  vis tEdit,0
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  page backpg
+
+on hTile0.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":HOME:LOCAL",0
+  printh 0A
+  editMode=0
+  page homepg
+
+on hTile1.up:
+  page racing
+
+on hTile2.up:
+  page diagnostico
+
+on hTile3.up:
+  page gravacoes
+
+on hTile4.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":UI:TRIPS",0
+  printh 0A
+
+on hTile5.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":UI:ECONOMY",0
+  printh 0A
+
+on hTile6.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":UI:MAINTENANCE",0
+  printh 0A
+
+on hTile7.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":UI:ALERTS",0
+  printh 0A
+
+on hTile8.up:
+  page bluetooth
+
+on hTile9.up:
+  page biblioteca
+
+on hTile10.up:
+  page atualizar
+
+on hTile11.up:
+  page ajustes
+
+on hFoot0.up:
+  page backpg
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }
+
+on bCustomize.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":EDIT:OPEN",0
+  printh 0A

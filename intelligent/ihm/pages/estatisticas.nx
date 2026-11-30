@@ -1,0 +1,734 @@
+on estatisticas.load:
+  theme=0
+
+on estatisticas.loadend:
+  vis tPlot,0
+  vis tPlotPart,0
+  dMode.val=0
+  vis pDetail,0
+  vis tDial,0
+  vis tDialUnit,0
+  vis tToggle,0
+  vis hToggle,0
+  vis dFmt,0
+  vis tTmp,0
+  picq 72,54,656,373,50
+  ref tTitle
+  ref tConn
+  ref tStat0
+  ref tUnit
+  ref tWindow
+  ref tTop
+  ref tBottom
+  ref tFrom
+  ref tNow
+  ref tState
+  ref tCaption1
+  ref tStat1
+  ref tCaption2
+  ref tStat2
+  ref tCaption3
+  ref tStat3
+  if(detailDemo==1)
+  {
+  tConn.txt="DEMO"
+  tState.txt="DEMO / JANELA DE 60 s"
+  dWait.val=0
+  if(sel<0||sel>11)
+  {
+  sel=0
+  }
+  if(detailSource==1&&sel==11)
+  {
+  sel=0
+  }
+  click hSummary,0
+  tmDetail.en=1
+  }
+  else
+  {
+  prints "@DI:SKIN:4",0
+  printh 0A
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":G2",0
+  printh 0A
+  }
+
+on hFoot0.up:
+  if(detailDemo==1)
+  {
+  detailDemo=0
+  if(detailSource==0)
+  {
+  page dmLive
+  }
+  else
+  {
+  page dmThermal
+  }
+  }
+  else
+  {
+  page editFrom
+  }
+
+on hToggle.up:
+  if(detailDemo==1)
+  {
+  dMode.val=1-dMode.val
+  if(dMode.val==1)
+  {
+  vis tStat0,0
+  vis tUnit,0
+  vis tWindow,0
+  vis tFrom,0
+  vis tNow,0
+  vis tTop,0
+  vis tBottom,0
+  fill 104,121,414,268,4259
+  vis pDetail,1
+  vis tDial,1
+  vis tDialUnit,1
+  tDialUnit.txt=tUnit.txt
+  tToggle.txt="Ver histórico"
+  dPhase.val=dmPhase
+  click hSample,0
+  click hFormat,0
+  sys0=dRaw.val*250
+  sys0/=dRange.val
+  sys0+=325
+  sys0%=360
+  if(pDetail.val!=sys0)
+  {
+  pDetail.val=sys0
+  }
+  sys0=dRaw.val*80
+  sys0/=dRange.val
+  sys0+=122
+  if(pDetail.pic!=sys0)
+  {
+  pDetail.pic=sys0
+  }
+  if(tDial.txt!=dFmt.txt)
+  {
+  tDial.txt=dFmt.txt
+  ref pDetail
+  ref tDial
+  ref tDialUnit
+  }
+  }
+  else
+  {
+  vis pDetail,0
+  vis tDial,0
+  vis tDialUnit,0
+  picq 104,121,414,268,50
+  vis tStat0,1
+  vis tUnit,1
+  vis tWindow,1
+  vis tFrom,1
+  vis tNow,1
+  vis tTop,1
+  vis tBottom,1
+  tToggle.txt="Exibir ponteiro"
+  click hSummary,0
+  }
+  }
+  else
+  {
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":STATS:TOGGLE",0
+  printh 0A
+  }
+
+on tmLink.timer:
+  if(detailDemo==0)
+  {
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  tStat0.txt="---"
+  tStat1.txt="---"
+  tStat2.txt="---"
+  tStat3.txt="---"
+  if(dMode.val==1&&tDial.txt!="---")
+  {
+  tDial.txt="---"
+  pDetail.val=325
+  pDetail.pic=122
+  ref pDetail
+  ref tDial
+  ref tDialUnit
+  }
+  }
+  }
+
+on hSample.up:
+  dRamp.val=dPhase.val
+  if(dPhase.val>240)
+  {
+  dRamp.val=480-dPhase.val
+  }
+  sys0=dRamp.val*2
+  sys0=720-sys0
+  dSpd.val=dRamp.val*dRamp.val
+  dSpd.val*=sys0
+  dSpd.val/=11520
+  dRpm.val=dSpd.val*4
+  dRpm.val+=900
+  dLoad.val=dSpd.val/20
+  dLoad.val+=15
+  dTemp.val=dRamp.val/60
+  dTemp.val+=89
+  dVolt.val=dRamp.val/60
+  dVolt.val+=138
+  if(detailSource==0)
+  {
+  if(sel==0)
+  {
+  dRaw.val=dTemp.val
+  }
+  else if(sel==1)
+  {
+  dRaw.val=dRamp.val/60+31
+  }
+  else if(sel==2)
+  {
+  dRaw.val=dRpm.val
+  }
+  else if(sel==3)
+  {
+  dRaw.val=dSpd.val/10
+  }
+  else if(sel==4)
+  {
+  dRaw.val=dLoad.val+35
+  }
+  else if(sel==5)
+  {
+  dRaw.val=dLoad.val
+  }
+  else if(sel==6)
+  {
+  dRaw.val=dLoad.val+14
+  }
+  else if(sel==7)
+  {
+  dRaw.val=dVolt.val
+  }
+  else if(sel==8)
+  {
+  dRaw.val=dLoad.val
+  }
+  else if(sel==9)
+  {
+  dRaw.val=dLoad.val*6
+  }
+  else if(sel==10)
+  {
+  dRaw.val=dLoad.val/4+8
+  }
+  else if(sel==11)
+  {
+  dRaw.val=dRamp.val/60-2
+  }
+  }
+  else
+  {
+  if(sel==0)
+  {
+  dRaw.val=dRpm.val/900+35
+  }
+  else if(sel==1)
+  {
+  dRaw.val=dTemp.val+10
+  }
+  else if(sel==2)
+  {
+  dRaw.val=dTemp.val
+  }
+  else if(sel==3)
+  {
+  dRaw.val=dRamp.val/60+31
+  }
+  else if(sel==4)
+  {
+  dRaw.val=dLoad.val*5+350
+  }
+  else if(sel==5)
+  {
+  dRaw.val=dLoad.val/12+36
+  }
+  else if(sel==6)
+  {
+  dRaw.val=dLoad.val/6
+  }
+  else if(sel==7)
+  {
+  dRaw.val=dLoad.val+35
+  }
+  else if(sel==8)
+  {
+  dRaw.val=dLoad.val*5+333
+  }
+  else if(sel==9)
+  {
+  dRaw.val=dVolt.val
+  }
+  else if(sel==10)
+  {
+  dRaw.val=dRamp.val/80+25
+  }
+  }
+
+on hFormat.up:
+  if(dDec.val==0)
+  {
+  covx dRaw.val,dFmt.txt,0,0
+  }
+  else
+  {
+  sys0=dRaw.val/10
+  covx sys0,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys0=dRaw.val%10
+  covx sys0,tTmp.txt,0,0
+  dFmt.txt+=tTmp.txt
+  }
+
+on hSummary.up:
+  if(detailSource==0)
+  {
+  if(sel==0)
+  {
+  tTitle.txt="TEMP. MOTOR"
+  tUnit.txt="C"
+  dRange.val=130
+  dDec.val=0
+  tTop.txt="130"
+  tBottom.txt="0"
+  }
+  else if(sel==1)
+  {
+  tTitle.txt="AR ADM."
+  tUnit.txt="C"
+  dRange.val=100
+  dDec.val=0
+  tTop.txt="100"
+  tBottom.txt="0"
+  }
+  else if(sel==2)
+  {
+  tTitle.txt="ROTACAO"
+  tUnit.txt="rpm"
+  dRange.val=8000
+  dDec.val=0
+  tTop.txt="8000"
+  tBottom.txt="0"
+  }
+  else if(sel==3)
+  {
+  tTitle.txt="VELOCIDADE"
+  tUnit.txt="km/h"
+  dRange.val=240
+  dDec.val=0
+  tTop.txt="240"
+  tBottom.txt="0"
+  }
+  else if(sel==4)
+  {
+  tTitle.txt="MAP"
+  tUnit.txt="kPa"
+  dRange.val=200
+  dDec.val=0
+  tTop.txt="200"
+  tBottom.txt="0"
+  }
+  else if(sel==5)
+  {
+  tTitle.txt="CARGA"
+  tUnit.txt="%"
+  dRange.val=100
+  dDec.val=0
+  tTop.txt="100"
+  tBottom.txt="0"
+  }
+  else if(sel==6)
+  {
+  tTitle.txt="VAZAO"
+  tUnit.txt="L/h"
+  dRange.val=120
+  dDec.val=1
+  tTop.txt="12"
+  tBottom.txt="0"
+  }
+  else if(sel==7)
+  {
+  tTitle.txt="BATERIA"
+  tUnit.txt="V"
+  dRange.val=160
+  dDec.val=1
+  tTop.txt="16"
+  tBottom.txt="0"
+  }
+  else if(sel==8)
+  {
+  tTitle.txt="BORBOLETA"
+  tUnit.txt="%"
+  dRange.val=100
+  dDec.val=0
+  tTop.txt="100"
+  tBottom.txt="0"
+  }
+  else if(sel==9)
+  {
+  tTitle.txt="MAF"
+  tUnit.txt="g/s"
+  dRange.val=600
+  dDec.val=1
+  tTop.txt="60"
+  tBottom.txt="0"
+  }
+  else if(sel==10)
+  {
+  tTitle.txt="AVANCO"
+  tUnit.txt="graus"
+  dRange.val=60
+  dDec.val=0
+  tTop.txt="60"
+  tBottom.txt="0"
+  }
+  else if(sel==11)
+  {
+  tTitle.txt="STFT"
+  tUnit.txt="%"
+  dRange.val=15
+  dDec.val=0
+  tTop.txt="15"
+  tBottom.txt="-5"
+  }
+  }
+  else
+  {
+  if(sel==0)
+  {
+  tTitle.txt="P. OLEO"
+  tUnit.txt="bar"
+  dRange.val=80
+  dDec.val=1
+  tTop.txt="8"
+  tBottom.txt="0"
+  }
+  else if(sel==1)
+  {
+  tTitle.txt="TEMP. OLEO"
+  tUnit.txt="C"
+  dRange.val=150
+  dDec.val=0
+  tTop.txt="150"
+  tBottom.txt="0"
+  }
+  else if(sel==2)
+  {
+  tTitle.txt="TEMP. MOTOR"
+  tUnit.txt="C"
+  dRange.val=130
+  dDec.val=0
+  tTop.txt="130"
+  tBottom.txt="0"
+  }
+  else if(sel==3)
+  {
+  tTitle.txt="AR ADM."
+  tUnit.txt="C"
+  dRange.val=100
+  dDec.val=0
+  tTop.txt="100"
+  tBottom.txt="0"
+  }
+  else if(sel==4)
+  {
+  tTitle.txt="CAT. B1"
+  tUnit.txt="C"
+  dRange.val=1200
+  dDec.val=0
+  tTop.txt="1200"
+  tBottom.txt="0"
+  }
+  else if(sel==5)
+  {
+  tTitle.txt="P. COMB."
+  tUnit.txt="bar"
+  dRange.val=60
+  dDec.val=1
+  tTop.txt="6"
+  tBottom.txt="0"
+  }
+  else if(sel==6)
+  {
+  tTitle.txt="BOOST"
+  tUnit.txt="bar"
+  dRange.val=30
+  dDec.val=1
+  tTop.txt="3"
+  tBottom.txt="0"
+  }
+  else if(sel==7)
+  {
+  tTitle.txt="MAP"
+  tUnit.txt="kPa"
+  dRange.val=200
+  dDec.val=0
+  tTop.txt="200"
+  tBottom.txt="0"
+  }
+  else if(sel==8)
+  {
+  tTitle.txt="CAT. B2"
+  tUnit.txt="C"
+  dRange.val=1200
+  dDec.val=0
+  tTop.txt="1200"
+  tBottom.txt="0"
+  }
+  else if(sel==9)
+  {
+  tTitle.txt="BATERIA"
+  tUnit.txt="V"
+  dRange.val=160
+  dDec.val=1
+  tTop.txt="16"
+  tBottom.txt="0"
+  }
+  else if(sel==10)
+  {
+  tTitle.txt="AMBIENTE"
+  tUnit.txt="C"
+  dRange.val=50
+  dDec.val=0
+  tTop.txt="50"
+  tBottom.txt="0"
+  }
+  }
+  if(detailSource==0&&sel>=2&&sel<=3)
+  {
+  vis tToggle,1
+  vis hToggle,1
+  }
+
+  dStart.val=dmElapsed/25
+  dDelta.val=25*dmStep
+  dPhase.val=dStart.val*dDelta.val
+  dPhase.val%=480
+  dPhase.val=480-dPhase.val
+  dPhase.val+=dmPhase
+  dPhase.val%=480
+  dStart.val=30-dStart.val
+  tPlot.txt=""
+  dSum.val=0
+  dCount.val=0
+  dLo.val=2147483647
+  dHi.val=-2147483647
+  while(dCount.val<=30)
+  {
+  if(dCount.val<dStart.val)
+  {
+  tPlot.txt+="999"
+  }
+  else
+  {
+  click hSample,0
+  if(dRaw.val<dLo.val)
+  {
+  dLo.val=dRaw.val
+  }
+  if(dRaw.val>dHi.val)
+  {
+  dHi.val=dRaw.val
+  }
+  dSum.val+=dRaw.val
+  sys0=dRaw.val
+  if(detailSource==0&&sel==11)
+  {
+  sys0+=5
+  }
+  sys0*=131
+  sys0/=dRange.val
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>131)
+  {
+  sys0=131
+  }
+  covx sys0,tPlotPart.txt,3,0
+  tPlot.txt+=tPlotPart.txt
+  dPhase.val+=dDelta.val
+  dPhase.val%=480
+  }
+  dCount.val++
+  }
+  if(dMode.val==0)
+  {
+  click hPlot,0
+  }
+  dRaw.val=dLo.val
+  click hFormat,0
+  tStat1.txt=dFmt.txt
+  dRaw.val=dHi.val
+  click hFormat,0
+  tStat2.txt=dFmt.txt
+  dStart.val=31-dStart.val
+  dRaw.val=dSum.val/dStart.val
+  click hFormat,0
+  tStat3.txt=dFmt.txt
+  if(dMode.val==0)
+  {
+  dPhase.val=dmPhase
+  click hSample,0
+  click hFormat,0
+  tStat0.txt=dFmt.txt
+  }
+
+on tmDetail.timer:
+  dmPhase+=dmStep
+  if(dmElapsed<750)
+  {
+  dmElapsed++
+  }
+  dmPhase%=480
+  dPhase.val=dmPhase
+  click hSample,0
+  click hFormat,0
+  if(dMode.val==1)
+  {
+  sys0=dRaw.val*250
+  sys0/=dRange.val
+  sys0+=325
+  sys0%=360
+  if(pDetail.val!=sys0)
+  {
+  pDetail.val=sys0
+  }
+  sys0=dRaw.val*80
+  sys0/=dRange.val
+  sys0+=122
+  if(pDetail.pic!=sys0)
+  {
+  pDetail.pic=sys0
+  }
+  if(tDial.txt!=dFmt.txt)
+  {
+  tDial.txt=dFmt.txt
+  ref pDetail
+  ref tDial
+  ref tDialUnit
+  }
+  }
+  else
+  {
+  if(tStat0.txt!=dFmt.txt)
+  {
+  tStat0.txt=dFmt.txt
+  }
+  }
+  dWait.val++
+  if(dWait.val>=25)
+  {
+  dWait.val=0
+  click hSummary,0
+  }
+
+
+on hPlot.up:
+  if(dMode.val!=0)
+  {
+  return
+  }
+  strlen tPlot.txt,gIndex.val
+  if(gIndex.val!=93)
+  {
+  return
+  }
+  picq 108,220,391,140,50
+  gIndex.val=0
+  gPrevY.val=999
+  while(gIndex.val<31)
+  {
+  gOffset.val=gIndex.val*3
+  substr tPlot.txt,tPlotPart.txt,gOffset.val,3
+  covx tPlotPart.txt,gHeight.val,0,0
+  if(gHeight.val<0||gHeight.val>131)
+  {
+  gPrevY.val=999
+  }
+  else
+  {
+  gX.val=gIndex.val*382
+  gX.val/=30
+  gX.val+=112
+  gY.val=355-gHeight.val
+  if(gPrevY.val!=999)
+  {
+  gStep.val=gX.val-gPrevX.val
+  gLeft.val=gPrevX.val
+  while(gLeft.val<gX.val)
+  {
+  gWidth.val=gX.val-gLeft.val
+  if(gWidth.val>3)
+  {
+  gWidth.val=3
+  }
+  gTop.val=gLeft.val-gPrevX.val
+  gHeight.val=gY.val-gPrevY.val
+  gTop.val*=gHeight.val
+  gTop.val/=gStep.val
+  gTop.val+=gPrevY.val
+  gHeight.val=356-gTop.val
+  fill gLeft.val,gTop.val,gWidth.val,gHeight.val,20900
+  gLeft.val+=gWidth.val
+  }
+  line gPrevX.val,gPrevY.val,gX.val,gY.val,64876
+  gPrevY.val++
+  gY.val++
+  line gPrevX.val,gPrevY.val,gX.val,gY.val,64876
+  gY.val--
+  }
+  else
+  {
+  fill gX.val,gY.val,2,2,64876
+  }
+  gPrevX.val=gX.val
+  gPrevY.val=gY.val
+  }
+  gIndex.val++
+  }

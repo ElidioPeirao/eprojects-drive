@@ -1,0 +1,365 @@
+[page]
+name = "diagnostico"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "diagnostico"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "DIAGNÓSTICO DO VEÍCULO"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 89
+y = 147
+w = 32
+h = 23
+font = "S21"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MIL"
+txt_maxl = 27
+
+[[component]]
+name = "tDtc0"
+type = "text"
+x = 22
+y = 170
+w = 164
+h = 42
+font = "B30"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t3"
+type = "text"
+x = 243
+y = 147
+w = 118
+h = 23
+font = "S21"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "CONFIRMADOS"
+txt_maxl = 35
+
+[[component]]
+name = "tDtc1"
+type = "text"
+x = 218
+y = 170
+w = 164
+h = 42
+font = "B30"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t5"
+type = "text"
+x = 452
+y = 147
+w = 91
+h = 23
+font = "S21"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "PENDENTES"
+txt_maxl = 33
+
+[[component]]
+name = "tDtc2"
+type = "text"
+x = 414
+y = 170
+w = 164
+h = 42
+font = "B30"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t7"
+type = "text"
+x = 636
+y = 147
+w = 114
+h = 23
+font = "S21"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "PERMANENTES"
+txt_maxl = 35
+
+[[component]]
+name = "tDtc3"
+type = "text"
+x = 610
+y = 170
+w = 164
+h = 42
+font = "B30"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t9"
+type = "text"
+x = 27
+y = 278
+w = 133
+h = 30
+font = "S28"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Origem / ECU"
+txt_maxl = 36
+
+[[component]]
+name = "tInfo0"
+type = "text"
+x = 260
+y = 271
+w = 510
+h = 34
+font = "S25"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 0
+ycen = 1
+txt = "Sem leitura"
+txt_maxl = 128
+
+[[component]]
+name = "t11"
+type = "text"
+x = 27
+y = 343
+w = 129
+h = 30
+font = "S28"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Última leitura"
+txt_maxl = 38
+
+[[component]]
+name = "tInfo1"
+type = "text"
+x = 260
+y = 340
+w = 510
+h = 34
+font = "S25"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 0
+ycen = 1
+txt = "Sem leitura"
+txt_maxl = 128
+
+[[component]]
+name = "t13"
+type = "text"
+x = 67
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Ler falhas"
+txt_maxl = 34
+
+[[component]]
+name = "t14"
+type = "text"
+x = 263
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Limpar grupo"
+txt_maxl = 36
+
+[[component]]
+name = "t15"
+type = "text"
+x = 460
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "diagnostico"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Freeze frame"
+txt_maxl = 36
+
+[[component]]
+name = "t16"
+type = "text"
+x = 657
+y = 435
+w = 123
+h = 26
+font = "S24"
+sta = 0
+picc = "diagnostico"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Biblioteca"
+txt_maxl = 34
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "diagnostico"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFaults"
+type = "hotspot"
+x = 208
+y = 76
+w = 580
+h = 160
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 208
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 405
+y = 420
+w = 186
+h = 50
+
+[[component]]
+name = "hFoot3"
+type = "hotspot"
+x = 602
+y = 420
+w = 186
+h = 50

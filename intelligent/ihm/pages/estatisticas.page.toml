@@ -1,0 +1,633 @@
+[page]
+name = "estatisticas"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 0
+
+[[component]]
+name = "pDetail"
+type = "gauge"
+x = 205
+y = 157
+w = 208
+h = 208
+sta = 2
+pic = "arc208_00"
+val = 325
+up = 101
+left = 96
+down = 8
+hig = 0
+pco = "#FFFFFF"
+vvs0 = 1
+vvs1 = 3
+vvs2 = 1
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 133
+y = 66
+w = 425
+h = 43
+txt = "DETALHES DO INDICADOR"
+font = "A36"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 565
+y = 69
+w = 95
+h = 31
+txt = "SEM ESP"
+font = "S17"
+sta = 0
+pco = "#FFA451"
+xcen = 1
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tStat0"
+type = "text"
+x = 108
+y = 121
+w = 249
+h = 55
+txt = "---"
+font = "B52"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tUnit"
+type = "text"
+x = 372
+y = 141
+w = 122
+h = 31
+txt = ""
+font = "S21"
+sta = 0
+pco = "#B8B4AF"
+xcen = 2
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tWindow"
+type = "text"
+x = 108
+y = 177
+w = 290
+h = 28
+txt = "HISTÓRICO / ÚLTIMOS 60 s"
+font = "S20"
+sta = 0
+pco = "#FFA451"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tTop"
+type = "text"
+x = 402
+y = 200
+w = 97
+h = 18
+txt = ""
+font = "S16"
+sta = 0
+pco = "#B8B4AF"
+xcen = 2
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tBottom"
+type = "text"
+x = 402
+y = 361
+w = 97
+h = 19
+txt = ""
+font = "S16"
+sta = 0
+pco = "#B8B4AF"
+xcen = 2
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tFrom"
+type = "text"
+x = 110
+y = 361
+w = 70
+h = 20
+txt = "-60 s"
+font = "S16"
+sta = 0
+pco = "#B8B4AF"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tNow"
+type = "text"
+x = 326
+y = 361
+w = 72
+h = 20
+txt = "AGORA"
+font = "S16"
+sta = 0
+pco = "#B8B4AF"
+xcen = 2
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tDial"
+type = "text"
+x = 248
+y = 223
+w = 122
+h = 60
+txt = "---"
+font = "B56"
+sta = 3
+pco = "#F4F2ED"
+xcen = 1
+ycen = 1
+txt_maxl = 48
+
+[[component]]
+name = "tDialUnit"
+type = "text"
+x = 260
+y = 283
+w = 98
+h = 25
+txt = ""
+font = "S21"
+sta = 3
+pco = "#B8B4AF"
+xcen = 1
+ycen = 1
+txt_maxl = 48
+
+[[component]]
+name = "tState"
+type = "text"
+x = 106
+y = 389
+w = 396
+h = 24
+txt = "ESTATÍSTICAS DA SESSÃO"
+font = "S17"
+sta = 0
+pco = "#B8B4AF"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tToggle"
+type = "text"
+x = 538
+y = 363
+w = 151
+h = 43
+txt = "Exibir ponteiro"
+font = "S19"
+sta = 0
+pco = "#FFA451"
+xcen = 1
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tCaption1"
+type = "text"
+x = 547
+y = 126
+w = 136
+h = 24
+txt = "MÍNIMA"
+font = "S19"
+sta = 0
+pco = "#58daff"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tStat1"
+type = "text"
+x = 547
+y = 150
+w = 136
+h = 40
+txt = "---"
+font = "S33"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tCaption2"
+type = "text"
+x = 547
+y = 203
+w = 136
+h = 24
+txt = "MÁXIMA"
+font = "S19"
+sta = 0
+pco = "#f7cb5a"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tStat2"
+type = "text"
+x = 547
+y = 227
+w = 136
+h = 40
+txt = "---"
+font = "S33"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tCaption3"
+type = "text"
+x = 547
+y = 280
+w = 136
+h = 24
+txt = "MÉDIA"
+font = "S19"
+sta = 0
+pco = "#64e5a4"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tStat3"
+type = "text"
+x = 547
+y = 304
+w = 136
+h = 40
+txt = "---"
+font = "S33"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "tmDetail"
+type = "timer"
+tim = 80
+en = 0
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 666
+y = 60
+w = 54
+h = 53
+
+[[component]]
+name = "hToggle"
+type = "hotspot"
+x = 538
+y = 363
+w = 151
+h = 43
+
+[[component]]
+name = "dMode"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dPhase"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dRamp"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dSpd"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dRpm"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dLoad"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dTemp"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dVolt"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dRaw"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dLo"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dHi"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dSum"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dCount"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dX"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dY"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dPrev"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dRange"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dDec"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dWait"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "hSample"
+type = "hotspot"
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "hSummary"
+type = "hotspot"
+x = 2
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "hFormat"
+type = "hotspot"
+x = 4
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "dFmt"
+type = "text"
+x = 5
+y = 2
+w = 21
+h = 19
+txt = ""
+font = "S17"
+sta = 0
+pco = "#F4F2ED"
+xcen = 0
+ycen = 1
+txt_maxl = 48
+picc = "estatisticas"
+
+[[component]]
+name = "tPlot"
+type = "text"
+x = 25
+y = 1
+w = 14
+h = 16
+font = "S16"
+txt = ""
+txt_maxl = 96
+
+[[component]]
+name = "tPlotPart"
+type = "text"
+x = 43
+y = 1
+w = 14
+h = 16
+font = "S16"
+txt = ""
+txt_maxl = 4
+
+[[component]]
+name = "hPlot"
+type = "hotspot"
+x = 61
+y = 1
+w = 2
+h = 2
+
+[[component]]
+name = "gIndex"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gOffset"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gPrevX"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gPrevY"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gX"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gY"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gStep"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gLeft"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gWidth"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gTop"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "gHeight"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dStart"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dDelta"
+type = "variable"
+sta = 0
+val = 0

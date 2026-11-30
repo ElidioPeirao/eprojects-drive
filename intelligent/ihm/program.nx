@@ -1,0 +1,15 @@
+// DRIVE Intelligent native UI / protocol DI 2. No Basic firmware compatibility assumed.
+int sys0=0,sys1=0,sys2=0
+int host=0,theme=0,sel=0,caps=0,symbols=0,night=0,nightdim=30,held=0
+int backpg=48,editret=0,editkind=0
+int navid=0,editMode=0,editFrom=48
+int dmPhase=0,dmRamp=0,dmSpeed=0,dmSpeed10=0,dmRpm=900,dmLoad=15,dmTemp=89,dmVolt=138,dmRace=0,dmTicks=0,dmFault=0
+int detailDemo=0,detailSource=0
+int homepg=48,openBridge=0
+int driveBuild=410103,dmStep=1,dmElapsed=0
+baud=115200
+bkcmd=0
+dim=80
+prints "@DI:BOOT:4100",0
+printh 0A
+page live

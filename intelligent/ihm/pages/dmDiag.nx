@@ -1,0 +1,64 @@
+on dmDiag.loadend:
+  vis dTmp,0
+  vis dFmt,0
+  prints "@DI:DEMO:ON",0
+  printh 0A
+  dtDtc0.txt="APAGADO"
+  dtDtc1.txt="0"
+  if(dmFault==1)
+  {
+  dtDtc0.txt="ACESO"
+  dtDtc1.txt="1"
+  }
+  dtDtc2.txt="0"
+  dtDtc3.txt="0"
+  dtInfo0.txt="ECU de demonstração"
+  dtInfo1.txt="Toque nos cartões para alternar a falha"
+
+on tmLocal.timer:
+  dtDtc0.txt="APAGADO"
+  dtDtc1.txt="0"
+  if(dmFault==1)
+  {
+  dtDtc0.txt="ACESO"
+  dtDtc1.txt="1"
+  }
+  dtDtc2.txt="0"
+  dtDtc3.txt="0"
+  dtInfo0.txt="ECU de demonstração"
+  dtInfo1.txt="Toque nos cartões para alternar a falha"
+
+on hDmNav0.up:
+  page dmLive
+
+on hDmNav1.up:
+  page dmThermal
+
+on hDmNav2.up:
+  page dmSprint
+
+on hDmNav3.up:
+  page dmDiag
+
+on hDmNav4.up:
+  host=0
+  editMode=0
+  page live
+
+on hDmFault.up:
+  dmFault=1-dmFault
+  dtDtc0.txt="APAGADO"
+  dtDtc1.txt="0"
+  if(dmFault==1)
+  {
+  dtDtc0.txt="ACESO"
+  dtDtc1.txt="1"
+  }
+  dtDtc2.txt="0"
+  dtDtc3.txt="0"
+  dtInfo0.txt="ECU de demonstração"
+  dtInfo1.txt="Toque nos cartões para alternar a falha"
+
+on hMenu.up:
+  backpg=dp
+  page menu

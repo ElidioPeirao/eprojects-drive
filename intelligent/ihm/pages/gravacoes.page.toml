@@ -1,0 +1,293 @@
+[page]
+name = "gravacoes"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "gravacoes"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "gravacoes"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "GRAVAÇÃO / REC"
+txt_maxl = 128
+
+[[component]]
+name = "tL0"
+type = "text"
+x = 248
+y = 84
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "gravacoes"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Gravação manual"
+txt_maxl = 128
+
+[[component]]
+name = "tR0"
+type = "text"
+x = 248
+y = 121
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = "Conecte o OBD para começar"
+txt_maxl = 128
+
+[[component]]
+name = "tL1"
+type = "text"
+x = 248
+y = 190
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "gravacoes"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Intervalo de amostragem"
+txt_maxl = 128
+
+[[component]]
+name = "tR1"
+type = "text"
+x = 248
+y = 227
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = "2,5 s"
+txt_maxl = 128
+
+[[component]]
+name = "tL2"
+type = "text"
+x = 248
+y = 296
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "gravacoes"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Histórico"
+txt_maxl = 128
+
+[[component]]
+name = "tR2"
+type = "text"
+x = 248
+y = 333
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = "Abra para ver sessões salvas"
+txt_maxl = 128
+
+[[component]]
+name = "t7"
+type = "text"
+x = 67
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Voltar"
+txt_maxl = 30
+
+[[component]]
+name = "t8"
+type = "text"
+x = 329
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Histórico"
+txt_maxl = 33
+
+[[component]]
+name = "t9"
+type = "text"
+x = 591
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "gravacoes"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Iniciar REC"
+txt_maxl = 35
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "gravacoes"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 274
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 536
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "tNotice"
+type = "text"
+x = 16
+y = 390
+w = 768
+h = 24
+font = "S20"
+sta = 0
+bco = "#161412"
+pco = "#FF850B"
+txt = ""
+txt_maxl = 120
+xcen = 1
+ycen = 1
+picc = "gravacoes"
+
+[[component]]
+name = "fbCsv"
+type = "file-browser"
+x = 23
+y = 130
+w = 176
+h = 204
+dir = "sd0/"
+filter = "*.csv"
+psta = 0
+fwarning = 0
+font = "S19"
+bco = "#202a36"
+pco = "#f5f7fa"
+bco2 = "#403346"
+pco2 = "#f5f7fa"
+borderc = "#354354"
+style = 0
+xcen = 0
+spax = 8
+spay = 8
+dis = 1
+
+[[component]]
+name = "tSdState"
+type = "text"
+x = 24
+y = 343
+w = 174
+h = 24
+sta = 0
+picc = "gravacoes"
+font = "S17"
+pco = "#c2cedc"
+txt = "Sem CSV no cartão"
+txt_maxl = 30
+xcen = 1
+ycen = 1

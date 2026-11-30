@@ -1,0 +1,198 @@
+[page]
+name = "dtc_vazio"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "dtc_vazio"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "dtc_vazio"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "NENHUMA FALHA RETORNADA"
+txt_maxl = 128
+
+[[component]]
+name = "tL0"
+type = "text"
+x = 248
+y = 84
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "dtc_vazio"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Consulta concluída"
+txt_maxl = 128
+
+[[component]]
+name = "tR0"
+type = "text"
+x = 248
+y = 121
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "dtc_vazio"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tL1"
+type = "text"
+x = 248
+y = 244
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "dtc_vazio"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Abrangência conforme suporte do veículo"
+txt_maxl = 128
+
+[[component]]
+name = "tR1"
+type = "text"
+x = 248
+y = 281
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "dtc_vazio"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "t5"
+type = "text"
+x = 67
+y = 435
+w = 320
+h = 26
+font = "S24"
+sta = 0
+picc = "dtc_vazio"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Voltar"
+txt_maxl = 30
+
+[[component]]
+name = "t6"
+type = "text"
+x = 460
+y = 436
+w = 320
+h = 26
+font = "S24"
+sta = 0
+picc = "dtc_vazio"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Ler novamente"
+txt_maxl = 37
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "dtc_vazio"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 383
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 405
+y = 420
+w = 383
+h = 50
+
+[[component]]
+name = "tNotice"
+type = "text"
+x = 16
+y = 390
+w = 768
+h = 24
+font = "S20"
+sta = 0
+bco = "#161412"
+pco = "#FF850B"
+txt = ""
+txt_maxl = 120
+xcen = 1
+ycen = 1
+picc = "dtc_vazio"

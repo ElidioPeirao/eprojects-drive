@@ -1,0 +1,582 @@
+[page]
+name = "racing"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "racing"
+
+[[component]]
+name = "pShift"
+type = "picture"
+x = 240
+y = 9
+w = 300
+h = 34
+pic = "shift_00"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 177
+h = 43
+font = "A36"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "RACING"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 322
+y = 93
+w = 159
+h = 38
+font = "S36"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "0 - 100 km/h"
+txt_maxl = 36
+
+[[component]]
+name = "tClock"
+type = "text"
+x = 252
+y = 138
+w = 246
+h = 110
+font = "B88"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "tBestLast"
+type = "text"
+x = 208
+y = 251
+w = 384
+h = 31
+font = "S25"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t4"
+type = "text"
+x = 509
+y = 214
+w = 16
+h = 35
+font = "S33"
+sta = 0
+picc = "racing"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "s"
+txt_maxl = 25
+
+[[component]]
+name = "tLabel0"
+type = "text"
+x = 54
+y = 83
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "VELOCIDADE"
+txt_maxl = 32
+
+[[component]]
+name = "tV0"
+type = "text"
+x = 20
+y = 110
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit0"
+type = "text"
+x = 22
+y = 145
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "racing"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "km/h"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel1"
+type = "text"
+x = 54
+y = 201
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "ROTAÇÃO"
+txt_maxl = 32
+
+[[component]]
+name = "tV1"
+type = "text"
+x = 20
+y = 228
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit1"
+type = "text"
+x = 22
+y = 263
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "racing"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "rpm"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel2"
+type = "text"
+x = 660
+y = 83
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BORBOLETA"
+txt_maxl = 32
+
+[[component]]
+name = "tV2"
+type = "text"
+x = 626
+y = 110
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit2"
+type = "text"
+x = 628
+y = 145
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "racing"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "%"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel3"
+type = "text"
+x = 660
+y = 201
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TENSÃO"
+txt_maxl = 32
+
+[[component]]
+name = "tV3"
+type = "text"
+x = 626
+y = 228
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit3"
+type = "text"
+x = 628
+y = 263
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "racing"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "V"
+txt_maxl = 16
+
+[[component]]
+name = "t17"
+type = "text"
+x = 61
+y = 328
+w = 89
+h = 24
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "0-60 km/h"
+txt_maxl = 33
+
+[[component]]
+name = "tTime0"
+type = "text"
+x = 22
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t19"
+type = "text"
+x = 242
+y = 328
+w = 118
+h = 24
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "100-200 km/h"
+txt_maxl = 36
+
+[[component]]
+name = "tTime1"
+type = "text"
+x = 218
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t21"
+type = "text"
+x = 457
+y = 328
+w = 81
+h = 24
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "1/8 milha"
+txt_maxl = 33
+
+[[component]]
+name = "tTime2"
+type = "text"
+x = 414
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t23"
+type = "text"
+x = 653
+y = 328
+w = 80
+h = 24
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "1/4 milha"
+txt_maxl = 33
+
+[[component]]
+name = "tTime3"
+type = "text"
+x = 610
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "t25"
+type = "text"
+x = 67
+y = 435
+w = 84
+h = 26
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Iniciar"
+txt_maxl = 31
+
+[[component]]
+name = "t26"
+type = "text"
+x = 224
+y = 436
+w = 84
+h = 26
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Rearmar"
+txt_maxl = 31
+
+[[component]]
+name = "t27"
+type = "text"
+x = 381
+y = 436
+w = 84
+h = 26
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Reset"
+txt_maxl = 29
+
+[[component]]
+name = "t28"
+type = "text"
+x = 539
+y = 435
+w = 84
+h = 26
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Histórico"
+txt_maxl = 33
+
+[[component]]
+name = "t29"
+type = "text"
+x = 696
+y = 435
+w = 84
+h = 26
+font = "S24"
+sta = 0
+picc = "racing"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Ajustes"
+txt_maxl = 31
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "racing"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 147
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 169
+y = 420
+w = 147
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 326
+y = 420
+w = 147
+h = 50
+
+[[component]]
+name = "hFoot3"
+type = "hotspot"
+x = 484
+y = 420
+w = 147
+h = 50
+
+[[component]]
+name = "hFoot4"
+type = "hotspot"
+x = 641
+y = 420
+w = 147
+h = 50

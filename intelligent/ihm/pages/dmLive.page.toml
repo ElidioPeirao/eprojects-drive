@@ -1,0 +1,1317 @@
+[page]
+name = "dmLive"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "dmLive"
+
+[[component]]
+name = "dpIcon0"
+type = "picture"
+x = 22
+y = 78
+w = 25
+h = 25
+pic = "icon_02"
+
+[[component]]
+name = "dpIcon1"
+type = "picture"
+x = 22
+y = 208
+w = 25
+h = 25
+pic = "icon_04"
+
+[[component]]
+name = "dpDial2"
+type = "gauge"
+x = 183
+y = 101
+w = 208
+h = 208
+sta = 2
+pic = "arc208_00"
+val = 325
+up = 101
+left = 96
+down = 8
+hig = 0
+pco = "#FFFFFF"
+vvs0 = 1
+vvs1 = 3
+vvs2 = 1
+
+[[component]]
+name = "dpDial3"
+type = "gauge"
+x = 408
+y = 101
+w = 208
+h = 208
+sta = 2
+pic = "arc208_00"
+val = 325
+up = 101
+left = 96
+down = 8
+hig = 0
+pco = "#FFFFFF"
+vvs0 = 1
+vvs1 = 3
+vvs2 = 1
+
+[[component]]
+name = "dpIcon4"
+type = "picture"
+x = 642
+y = 78
+w = 25
+h = 25
+pic = "icon_07"
+
+[[component]]
+name = "dpIcon5"
+type = "picture"
+x = 642
+y = 208
+w = 25
+h = 25
+pic = "icon_06"
+
+[[component]]
+name = "dpIcon6"
+type = "picture"
+x = 22
+y = 340
+w = 25
+h = 25
+pic = "icon_27"
+
+[[component]]
+name = "dpIcon7"
+type = "picture"
+x = 152
+y = 340
+w = 25
+h = 25
+pic = "icon_08"
+
+[[component]]
+name = "dpIcon8"
+type = "picture"
+x = 282
+y = 340
+w = 25
+h = 25
+pic = "icon_05"
+
+[[component]]
+name = "dpIcon9"
+type = "picture"
+x = 412
+y = 340
+w = 25
+h = 25
+pic = "icon_09"
+
+[[component]]
+name = "dpIcon10"
+type = "picture"
+x = 542
+y = 340
+w = 25
+h = 25
+pic = "icon_10"
+
+[[component]]
+name = "dpIcon11"
+type = "picture"
+x = 672
+y = 340
+w = 25
+h = 25
+pic = "icon_17"
+
+[[component]]
+name = "dtTitle"
+type = "text"
+x = 53
+y = 5
+w = 402
+h = 43
+font = "A36"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "LIVE OBD / MOTOR"
+txt_maxl = 128
+
+[[component]]
+name = "dtLabel0"
+type = "text"
+x = 54
+y = 75
+w = 108
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TEMP. MOTOR"
+txt_maxl = 32
+
+[[component]]
+name = "dtV0"
+type = "text"
+x = 20
+y = 103
+w = 140
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit0"
+type = "text"
+x = 22
+y = 137
+w = 136
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel1"
+type = "text"
+x = 54
+y = 205
+w = 108
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AR ADM."
+txt_maxl = 32
+
+[[component]]
+name = "dtV1"
+type = "text"
+x = 20
+y = 233
+w = 140
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit1"
+type = "text"
+x = 22
+y = 267
+w = 136
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtScale2_0"
+type = "text"
+x = 217
+y = 268
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "0"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale2_1"
+type = "text"
+x = 220
+y = 156
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "2000"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale2_2"
+type = "text"
+x = 265
+y = 128
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "4000"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale2_3"
+type = "text"
+x = 310
+y = 156
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "6000"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale2_4"
+type = "text"
+x = 313
+y = 268
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "8000"
+txt_maxl = 20
+
+[[component]]
+name = "dtLabel2"
+type = "text"
+x = 243
+y = 69
+w = 92
+h = 27
+font = "S25"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "ROTACAO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV2"
+type = "text"
+x = 228
+y = 181
+w = 118
+h = 60
+font = "B56"
+sta = 3
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit2"
+type = "text"
+x = 243
+y = 241
+w = 88
+h = 24
+font = "S24"
+sta = 3
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "rpm"
+txt_maxl = 16
+
+[[component]]
+name = "dtScale3_0"
+type = "text"
+x = 442
+y = 268
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "0"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale3_1"
+type = "text"
+x = 445
+y = 156
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "60"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale3_2"
+type = "text"
+x = 490
+y = 128
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "120"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale3_3"
+type = "text"
+x = 535
+y = 156
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "180"
+txt_maxl = 20
+
+[[component]]
+name = "dtScale3_4"
+type = "text"
+x = 538
+y = 268
+w = 44
+h = 20
+font = "S19"
+sta = 3
+pco = "#929AA5"
+xcen = 1
+ycen = 1
+txt = "240"
+txt_maxl = 20
+
+[[component]]
+name = "dtLabel3"
+type = "text"
+x = 456
+y = 73
+w = 115
+h = 27
+font = "S25"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "VELOCIDADE"
+txt_maxl = 32
+
+[[component]]
+name = "dtV3"
+type = "text"
+x = 453
+y = 181
+w = 118
+h = 60
+font = "B56"
+sta = 3
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit3"
+type = "text"
+x = 468
+y = 241
+w = 88
+h = 24
+font = "S24"
+sta = 3
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "km/h"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel4"
+type = "text"
+x = 674
+y = 75
+w = 108
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MAP"
+txt_maxl = 32
+
+[[component]]
+name = "dtV4"
+type = "text"
+x = 640
+y = 103
+w = 140
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit4"
+type = "text"
+x = 642
+y = 137
+w = 136
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "kPa"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel5"
+type = "text"
+x = 674
+y = 205
+w = 108
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "CARGA"
+txt_maxl = 32
+
+[[component]]
+name = "dtV5"
+type = "text"
+x = 640
+y = 233
+w = 140
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit5"
+type = "text"
+x = 642
+y = 267
+w = 136
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "%"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel6"
+type = "text"
+x = 54
+y = 337
+w = 78
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "VAZAO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV6"
+type = "text"
+x = 20
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit6"
+type = "text"
+x = 22
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "L/h"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel7"
+type = "text"
+x = 184
+y = 337
+w = 78
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BATERIA"
+txt_maxl = 32
+
+[[component]]
+name = "dtV7"
+type = "text"
+x = 150
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit7"
+type = "text"
+x = 152
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "V"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel8"
+type = "text"
+x = 314
+y = 337
+w = 78
+h = 27
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BORBOLETA"
+txt_maxl = 32
+
+[[component]]
+name = "dtV8"
+type = "text"
+x = 280
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit8"
+type = "text"
+x = 282
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "%"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel9"
+type = "text"
+x = 444
+y = 337
+w = 78
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MAF"
+txt_maxl = 32
+
+[[component]]
+name = "dtV9"
+type = "text"
+x = 410
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit9"
+type = "text"
+x = 412
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "g/s"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel10"
+type = "text"
+x = 574
+y = 337
+w = 78
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AVANCO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV10"
+type = "text"
+x = 540
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit10"
+type = "text"
+x = 542
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "graus"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel11"
+type = "text"
+x = 704
+y = 337
+w = 78
+h = 27
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "STFT"
+txt_maxl = 32
+
+[[component]]
+name = "dtV11"
+type = "text"
+x = 670
+y = 365
+w = 110
+h = 34
+font = "B34"
+sta = 0
+picc = "dmLive"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit11"
+type = "text"
+x = 672
+y = 399
+w = 106
+h = 23
+font = "S19"
+sta = 0
+picc = "dmLive"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "%"
+txt_maxl = 16
+
+[[component]]
+name = "dtConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S17"
+sta = 0
+picc = "dmLive"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "DEMO / SIMULADO"
+txt_maxl = 40
+
+[[component]]
+name = "dj0"
+type = "progress-bar"
+x = 25
+y = 162
+w = 130
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj1"
+type = "progress-bar"
+x = 25
+y = 292
+w = 130
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "djGauge2"
+type = "progress-bar"
+x = 207
+y = 314
+w = 160
+h = 7
+sta = 0
+bco = "#202a36"
+pco = "#ff953f"
+val = 0
+
+[[component]]
+name = "djGauge3"
+type = "progress-bar"
+x = 432
+y = 314
+w = 160
+h = 7
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "dj4"
+type = "progress-bar"
+x = 645
+y = 162
+w = 130
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#c4a5ff"
+val = 0
+
+[[component]]
+name = "dj5"
+type = "progress-bar"
+x = 645
+y = 292
+w = 130
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj6"
+type = "progress-bar"
+x = 25
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#64e5a4"
+val = 0
+
+[[component]]
+name = "dj7"
+type = "progress-bar"
+x = 155
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj8"
+type = "progress-bar"
+x = 285
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj9"
+type = "progress-bar"
+x = 415
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "dj10"
+type = "progress-bar"
+x = 545
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj11"
+type = "progress-bar"
+x = 675
+y = 428
+w = 100
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#64e5a4"
+val = 0
+
+[[component]]
+name = "dTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "dtNav0"
+type = "text"
+x = 12
+y = 453
+w = 143
+h = 25
+txt = "Live"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#FFAD5D"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav0"
+type = "hotspot"
+x = 8
+y = 452
+w = 151
+h = 28
+
+[[component]]
+name = "dtNav1"
+type = "text"
+x = 170
+y = 453
+w = 143
+h = 25
+txt = "Temperaturas"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav1"
+type = "hotspot"
+x = 166
+y = 452
+w = 151
+h = 28
+
+[[component]]
+name = "dtNav2"
+type = "text"
+x = 328
+y = 453
+w = 143
+h = 25
+txt = "Racing"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav2"
+type = "hotspot"
+x = 324
+y = 452
+w = 151
+h = 28
+
+[[component]]
+name = "dtNav3"
+type = "text"
+x = 486
+y = 453
+w = 143
+h = 25
+txt = "Diagnóstico"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav3"
+type = "hotspot"
+x = 482
+y = 452
+w = 151
+h = 28
+
+[[component]]
+name = "dtNav4"
+type = "text"
+x = 644
+y = 453
+w = 143
+h = 25
+txt = "Sair da DEMO"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmLive"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav4"
+type = "hotspot"
+x = 640
+y = 452
+w = 151
+h = 28
+
+[[component]]
+name = "dFmt"
+type = "text"
+x = 28
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLocal"
+type = "timer"
+tim = 80
+en = 1
+
+[[component]]
+name = "dValue2"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dDial2"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dValue3"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "dDial3"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "hView0"
+type = "hotspot"
+x = 54
+y = 75
+w = 106
+h = 62
+
+[[component]]
+name = "hView1"
+type = "hotspot"
+x = 54
+y = 205
+w = 106
+h = 62
+
+[[component]]
+name = "hView2"
+type = "hotspot"
+x = 183
+y = 101
+w = 208
+h = 208
+
+[[component]]
+name = "hView3"
+type = "hotspot"
+x = 408
+y = 101
+w = 208
+h = 208
+
+[[component]]
+name = "hView4"
+type = "hotspot"
+x = 674
+y = 75
+w = 106
+h = 62
+
+[[component]]
+name = "hView5"
+type = "hotspot"
+x = 674
+y = 205
+w = 106
+h = 62
+
+[[component]]
+name = "hView6"
+type = "hotspot"
+x = 54
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hView7"
+type = "hotspot"
+x = 184
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hView8"
+type = "hotspot"
+x = 314
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hView9"
+type = "hotspot"
+x = 444
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hView10"
+type = "hotspot"
+x = 574
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hView11"
+type = "hotspot"
+x = 704
+y = 337
+w = 76
+h = 62
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 742
+y = 3
+w = 52
+h = 47

@@ -1,0 +1,1050 @@
+[page]
+name = "dmThermal"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "dmThermal"
+
+[[component]]
+name = "dpIcon0"
+type = "picture"
+x = 22
+y = 78
+w = 25
+h = 25
+pic = "icon_30"
+
+[[component]]
+name = "dpIcon1"
+type = "picture"
+x = 218
+y = 78
+w = 25
+h = 25
+pic = "icon_03"
+
+[[component]]
+name = "dpIcon2"
+type = "picture"
+x = 415
+y = 78
+w = 25
+h = 25
+pic = "icon_02"
+
+[[component]]
+name = "dpIcon3"
+type = "picture"
+x = 612
+y = 78
+w = 25
+h = 25
+pic = "icon_04"
+
+[[component]]
+name = "dpIcon4"
+type = "picture"
+x = 22
+y = 204
+w = 25
+h = 25
+pic = "icon_25"
+
+[[component]]
+name = "dpIcon5"
+type = "picture"
+x = 218
+y = 204
+w = 25
+h = 25
+pic = "icon_13"
+
+[[component]]
+name = "dpIcon6"
+type = "picture"
+x = 415
+y = 204
+w = 25
+h = 25
+pic = "icon_15"
+
+[[component]]
+name = "dpIcon7"
+type = "picture"
+x = 612
+y = 204
+w = 25
+h = 25
+pic = "icon_07"
+
+[[component]]
+name = "dpIcon8"
+type = "picture"
+x = 22
+y = 330
+w = 25
+h = 25
+pic = "icon_26"
+
+[[component]]
+name = "dpIcon9"
+type = "picture"
+x = 284
+y = 330
+w = 25
+h = 25
+pic = "icon_08"
+
+[[component]]
+name = "dpIcon10"
+type = "picture"
+x = 546
+y = 330
+w = 25
+h = 25
+pic = "icon_14"
+
+[[component]]
+name = "dtTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TEMPERATURAS E PRESSÕES"
+txt_maxl = 128
+
+[[component]]
+name = "dtLabel0"
+type = "text"
+x = 54
+y = 75
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "P. OLEO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV0"
+type = "text"
+x = 20
+y = 103
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit0"
+type = "text"
+x = 22
+y = 137
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "bar"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel1"
+type = "text"
+x = 250
+y = 75
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TEMP. OLEO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV1"
+type = "text"
+x = 216
+y = 103
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit1"
+type = "text"
+x = 218
+y = 137
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel2"
+type = "text"
+x = 447
+y = 75
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TEMP. MOTOR"
+txt_maxl = 32
+
+[[component]]
+name = "dtV2"
+type = "text"
+x = 413
+y = 103
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit2"
+type = "text"
+x = 415
+y = 137
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel3"
+type = "text"
+x = 644
+y = 75
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AR ADM."
+txt_maxl = 32
+
+[[component]]
+name = "dtV3"
+type = "text"
+x = 610
+y = 103
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit3"
+type = "text"
+x = 612
+y = 137
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel4"
+type = "text"
+x = 54
+y = 201
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "CAT. B1"
+txt_maxl = 32
+
+[[component]]
+name = "dtV4"
+type = "text"
+x = 20
+y = 229
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit4"
+type = "text"
+x = 22
+y = 263
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel5"
+type = "text"
+x = 250
+y = 201
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "P. COMB."
+txt_maxl = 32
+
+[[component]]
+name = "dtV5"
+type = "text"
+x = 216
+y = 229
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit5"
+type = "text"
+x = 218
+y = 263
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "bar"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel6"
+type = "text"
+x = 447
+y = 201
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BOOST"
+txt_maxl = 32
+
+[[component]]
+name = "dtV6"
+type = "text"
+x = 413
+y = 229
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit6"
+type = "text"
+x = 415
+y = 263
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "bar"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel7"
+type = "text"
+x = 644
+y = 201
+w = 138
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MAP"
+txt_maxl = 32
+
+[[component]]
+name = "dtV7"
+type = "text"
+x = 610
+y = 229
+w = 170
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit7"
+type = "text"
+x = 612
+y = 263
+w = 166
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "kPa"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel8"
+type = "text"
+x = 54
+y = 327
+w = 204
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "CAT. B2"
+txt_maxl = 32
+
+[[component]]
+name = "dtV8"
+type = "text"
+x = 20
+y = 355
+w = 236
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit8"
+type = "text"
+x = 22
+y = 389
+w = 232
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel9"
+type = "text"
+x = 316
+y = 327
+w = 204
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BATERIA"
+txt_maxl = 32
+
+[[component]]
+name = "dtV9"
+type = "text"
+x = 282
+y = 355
+w = 236
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit9"
+type = "text"
+x = 284
+y = 389
+w = 232
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "V"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel10"
+type = "text"
+x = 578
+y = 327
+w = 204
+h = 27
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AMBIENTE"
+txt_maxl = 32
+
+[[component]]
+name = "dtV10"
+type = "text"
+x = 544
+y = 355
+w = 236
+h = 34
+font = "B34"
+sta = 0
+picc = "dmThermal"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit10"
+type = "text"
+x = 546
+y = 389
+w = 232
+h = 23
+font = "S19"
+sta = 0
+picc = "dmThermal"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "dtConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S17"
+sta = 0
+picc = "dmThermal"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "DEMO / SIMULADO"
+txt_maxl = 40
+
+[[component]]
+name = "dj0"
+type = "progress-bar"
+x = 25
+y = 160
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj1"
+type = "progress-bar"
+x = 222
+y = 160
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "dj2"
+type = "progress-bar"
+x = 418
+y = 160
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#ff953f"
+val = 0
+
+[[component]]
+name = "dj3"
+type = "progress-bar"
+x = 614
+y = 160
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "dj4"
+type = "progress-bar"
+x = 25
+y = 286
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#c4a5ff"
+val = 0
+
+[[component]]
+name = "dj5"
+type = "progress-bar"
+x = 222
+y = 286
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj6"
+type = "progress-bar"
+x = 418
+y = 286
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#64e5a4"
+val = 0
+
+[[component]]
+name = "dj7"
+type = "progress-bar"
+x = 614
+y = 286
+w = 160
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj8"
+type = "progress-bar"
+x = 25
+y = 412
+w = 226
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dj9"
+type = "progress-bar"
+x = 287
+y = 412
+w = 226
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "dj10"
+type = "progress-bar"
+x = 549
+y = 412
+w = 226
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "dTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "dtNav0"
+type = "text"
+x = 12
+y = 442
+w = 143
+h = 36
+txt = "Live"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav0"
+type = "hotspot"
+x = 8
+y = 441
+w = 151
+h = 39
+
+[[component]]
+name = "dtNav1"
+type = "text"
+x = 170
+y = 442
+w = 143
+h = 36
+txt = "Temperaturas"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#FFAD5D"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav1"
+type = "hotspot"
+x = 166
+y = 441
+w = 151
+h = 39
+
+[[component]]
+name = "dtNav2"
+type = "text"
+x = 328
+y = 442
+w = 143
+h = 36
+txt = "Racing"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav2"
+type = "hotspot"
+x = 324
+y = 441
+w = 151
+h = 39
+
+[[component]]
+name = "dtNav3"
+type = "text"
+x = 486
+y = 442
+w = 143
+h = 36
+txt = "Diagnóstico"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav3"
+type = "hotspot"
+x = 482
+y = 441
+w = 151
+h = 39
+
+[[component]]
+name = "dtNav4"
+type = "text"
+x = 644
+y = 442
+w = 143
+h = 36
+txt = "Sair da DEMO"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmThermal"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav4"
+type = "hotspot"
+x = 640
+y = 441
+w = 151
+h = 39
+
+[[component]]
+name = "dFmt"
+type = "text"
+x = 28
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLocal"
+type = "timer"
+tim = 80
+en = 1
+
+[[component]]
+name = "hView0"
+type = "hotspot"
+x = 54
+y = 75
+w = 136
+h = 62
+
+[[component]]
+name = "hView1"
+type = "hotspot"
+x = 250
+y = 75
+w = 136
+h = 62
+
+[[component]]
+name = "hView2"
+type = "hotspot"
+x = 447
+y = 75
+w = 136
+h = 62
+
+[[component]]
+name = "hView3"
+type = "hotspot"
+x = 644
+y = 75
+w = 136
+h = 62
+
+[[component]]
+name = "hView4"
+type = "hotspot"
+x = 54
+y = 201
+w = 136
+h = 62
+
+[[component]]
+name = "hView5"
+type = "hotspot"
+x = 250
+y = 201
+w = 136
+h = 62
+
+[[component]]
+name = "hView6"
+type = "hotspot"
+x = 447
+y = 201
+w = 136
+h = 62
+
+[[component]]
+name = "hView7"
+type = "hotspot"
+x = 644
+y = 201
+w = 136
+h = 62
+
+[[component]]
+name = "hView8"
+type = "hotspot"
+x = 54
+y = 327
+w = 202
+h = 62
+
+[[component]]
+name = "hView9"
+type = "hotspot"
+x = 316
+y = 327
+w = 202
+h = 62
+
+[[component]]
+name = "hView10"
+type = "hotspot"
+x = 578
+y = 327
+w = 202
+h = 62
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 742
+y = 3
+w = 52
+h = 47

@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0-beta.3",
+  "build": 410103,
+  "target": "NX8048P050-011C",
+  "ota_tag": "drive-intelligent-wifi",
+  "files": [
+    {
+      "name": "DRIVE_Intelligent_2.0.0_Beta_3.TFT",
+      "size": 17201812,
+      "sha256": "0a44b19fc2743cd5298f1071fcbbbb5561c3207ca5daf01e846b0be3d0516f4b"
+    },
+    {
+      "name": "DRIVE_Intelligent_2.0.0_Beta_3.HMI",
+      "size": 28205227,
+      "sha256": "e977c6591ece027744b58d19bdc7cd5595e24df32dc00493faa84c2296193aad"
+    }
+  ]
+}

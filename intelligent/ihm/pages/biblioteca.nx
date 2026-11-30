@@ -1,0 +1,54 @@
+on biblioteca.load:
+  theme=0
+
+on biblioteca.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=68
+  page menu
+
+on hRow3.up:
+  page dtc_fontes
+
+on hFoot0.up:
+  page diagnostico
+
+on hFoot1.up:
+  page dtcmarcas
+
+on hFoot2.up:
+  editret=68
+  editkind=0
+  menu.tEdit.txt=""
+  page dtcconsulta
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }

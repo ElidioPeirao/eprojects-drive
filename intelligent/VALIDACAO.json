@@ -1,0 +1,24 @@
+{
+  "pages": 95,
+  "touch_actions": 731,
+  "failures": [],
+  "checks": [
+    "long hold edit target",
+    "DI:2 token in command",
+    "menu current page",
+    "native keyboard",
+    "brightness requests ESP persistence",
+    "heartbeat clears stale data"
+  ],
+  "editor_gui": false,
+  "hardware": false,
+  "version": "2.0.0 Beta 3",
+  "compiler_errors": 0,
+  "compiler_warnings": 0,
+  "hmi_roundtrip_identical": true,
+  "tft_integrity_verified": true,
+  "connected_layouts_menu_tested": 14,
+  "demo_menu_tested": 4,
+  "graph_g2_preserved": true,
+  "esp_build_required": false
+}

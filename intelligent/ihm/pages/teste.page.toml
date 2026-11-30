@@ -1,0 +1,252 @@
+[page]
+name = "teste"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "teste"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "teste"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MODO DE DEMONSTRAÇÃO"
+txt_maxl = 128
+
+[[component]]
+name = "tL0"
+type = "text"
+x = 248
+y = 84
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "teste"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Demonstração no display"
+txt_maxl = 128
+
+[[component]]
+name = "tR0"
+type = "text"
+x = 248
+y = 121
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "teste"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = "Veja os instrumentos em movimento"
+txt_maxl = 128
+
+[[component]]
+name = "tL1"
+type = "text"
+x = 248
+y = 244
+w = 512
+h = 37
+font = "S29"
+sta = 0
+picc = "teste"
+pco = "#F5F2EE"
+xcen = 0
+ycen = 1
+txt = "Dados simulados"
+txt_maxl = 128
+
+[[component]]
+name = "tR1"
+type = "text"
+x = 248
+y = 281
+w = 512
+h = 29
+font = "S24"
+sta = 0
+picc = "teste"
+pco = "#C3B7AA"
+xcen = 0
+ycen = 1
+txt = "Live, temperaturas, Racing e diagnóstico"
+txt_maxl = 128
+
+[[component]]
+name = "t5"
+type = "text"
+x = 67
+y = 435
+w = 320
+h = 26
+font = "S24"
+sta = 0
+picc = "teste"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Voltar"
+txt_maxl = 30
+
+[[component]]
+name = "t6"
+type = "text"
+x = 460
+y = 435
+w = 320
+h = 26
+font = "S24"
+sta = 0
+picc = "teste"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 36
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "teste"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 383
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 408
+y = 426
+w = 237
+h = 43
+
+[[component]]
+name = "tNotice"
+type = "text"
+x = 16
+y = 390
+w = 768
+h = 24
+font = "S20"
+sta = 0
+bco = "#161412"
+pco = "#FF850B"
+txt = ""
+txt_maxl = 120
+xcen = 1
+ycen = 1
+picc = "teste"
+
+[[component]]
+name = "cbScenario"
+type = "combo-box"
+x = 459
+y = 327
+w = 300
+h = 44
+path = "Urbano\r\nEstrada\r\nPista"
+txt = "Urbano"
+font = "S19"
+bco = "#202a36"
+pco = "#f5f7fa"
+bco1 = "#141b24"
+pco1 = "#f5f7fa"
+bco2 = "#ff953f"
+pco2 = "#0b1017"
+borderc = "#354354"
+hig = 42
+qty = 3
+dir = 0
+
+[[component]]
+name = "swDemo"
+type = "switch"
+x = 668
+y = 428
+w = 102
+h = 35
+val = 0
+bco = "#ff953f"
+bco2 = "#202a36"
+pco = "#f5f7fa"
+pco2 = "#f5f7fa"
+font = "S19"
+txt = "Off/On"
+
+[[component]]
+name = "sRate"
+type = "select"
+x = 24
+y = 145
+w = 175
+h = 165
+val = 0
+font = "S19"
+hig = 47
+path = "Normal\r\n2x\r\n3x"
+txt = "Normal"
+bco = "#202a36"
+pco = "#f5f7fa"
+pco1 = "#f5f7fa"
+pco2 = "#ff953f"
+borderc = "#354354"

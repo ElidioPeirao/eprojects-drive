@@ -1,0 +1,1013 @@
+[page]
+name = "grade11"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "grade11"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "grade11"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "PAINEL / 11 INDICADORES"
+txt_maxl = 128
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "grade11"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmHold"
+type = "timer"
+tim = 2000
+en = 0
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 742
+y = 3
+w = 52
+h = 47
+
+[[component]]
+name = "pIcon0"
+type = "picture"
+x = 22
+y = 75
+w = 25
+h = 25
+pic = "icon_02"
+
+[[component]]
+name = "tLabel0"
+type = "text"
+x = 54
+y = 75
+w = 134
+h = 24
+txt = "TEMP. MOTOR"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV0"
+type = "text"
+x = 22
+y = 100
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit0"
+type = "text"
+x = 22
+y = 144
+w = 167
+h = 22
+txt = "C"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j0"
+type = "progress-bar"
+x = 24
+y = 174
+w = 163
+h = 7
+sta = 0
+pco = "#f7cb5a"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "sMini0"
+type = "waveform"
+x = 24
+y = 170
+w = 163
+h = 11
+sta = 1
+bco = "#211D19"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 30
+gdh = 11
+
+[[component]]
+name = "hCard0"
+type = "hotspot"
+x = 12
+y = 66
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon1"
+type = "picture"
+x = 218
+y = 75
+w = 25
+h = 25
+pic = "icon_04"
+
+[[component]]
+name = "tLabel1"
+type = "text"
+x = 250
+y = 75
+w = 134
+h = 24
+txt = "AR ADM."
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV1"
+type = "text"
+x = 218
+y = 100
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit1"
+type = "text"
+x = 218
+y = 144
+w = 167
+h = 22
+txt = "C"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j1"
+type = "progress-bar"
+x = 220
+y = 174
+w = 163
+h = 7
+sta = 0
+pco = "#58daff"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "sMini1"
+type = "waveform"
+x = 220
+y = 170
+w = 163
+h = 11
+sta = 1
+bco = "#211D19"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 30
+gdh = 11
+
+[[component]]
+name = "hCard1"
+type = "hotspot"
+x = 208
+y = 66
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon2"
+type = "picture"
+x = 414
+y = 75
+w = 25
+h = 25
+pic = "icon_00"
+
+[[component]]
+name = "tLabel2"
+type = "text"
+x = 446
+y = 75
+w = 134
+h = 24
+txt = "ROTACAO"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV2"
+type = "text"
+x = 414
+y = 100
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit2"
+type = "text"
+x = 414
+y = 144
+w = 167
+h = 22
+txt = "rpm"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j2"
+type = "progress-bar"
+x = 416
+y = 174
+w = 163
+h = 7
+sta = 0
+pco = "#ff953f"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "sMini2"
+type = "waveform"
+x = 416
+y = 170
+w = 163
+h = 11
+sta = 1
+bco = "#211D19"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 30
+gdh = 11
+
+[[component]]
+name = "hCard2"
+type = "hotspot"
+x = 404
+y = 66
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon3"
+type = "picture"
+x = 610
+y = 75
+w = 25
+h = 25
+pic = "icon_01"
+
+[[component]]
+name = "tLabel3"
+type = "text"
+x = 642
+y = 75
+w = 135
+h = 24
+txt = "VELOCIDADE"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV3"
+type = "text"
+x = 610
+y = 100
+w = 168
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit3"
+type = "text"
+x = 610
+y = 144
+w = 168
+h = 22
+txt = "km/h"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j3"
+type = "progress-bar"
+x = 612
+y = 174
+w = 164
+h = 7
+sta = 0
+pco = "#58daff"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "sMini3"
+type = "waveform"
+x = 612
+y = 170
+w = 164
+h = 11
+sta = 1
+bco = "#211D19"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 30
+gdh = 11
+
+[[component]]
+name = "hCard3"
+type = "hotspot"
+x = 600
+y = 66
+w = 188
+h = 121
+
+[[component]]
+name = "pIcon4"
+type = "picture"
+x = 22
+y = 205
+w = 25
+h = 25
+pic = "icon_07"
+
+[[component]]
+name = "tLabel4"
+type = "text"
+x = 54
+y = 205
+w = 134
+h = 24
+txt = "MAP"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV4"
+type = "text"
+x = 22
+y = 230
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit4"
+type = "text"
+x = 22
+y = 274
+w = 167
+h = 22
+txt = "kPa"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j4"
+type = "progress-bar"
+x = 24
+y = 304
+w = 163
+h = 7
+sta = 0
+pco = "#c4a5ff"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "sMini4"
+type = "waveform"
+x = 24
+y = 300
+w = 163
+h = 11
+sta = 1
+bco = "#211D19"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 30
+gdh = 11
+
+[[component]]
+name = "hCard4"
+type = "hotspot"
+x = 12
+y = 196
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon5"
+type = "picture"
+x = 218
+y = 205
+w = 25
+h = 25
+pic = "icon_06"
+
+[[component]]
+name = "tLabel5"
+type = "text"
+x = 250
+y = 205
+w = 134
+h = 24
+txt = "CARGA"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV5"
+type = "text"
+x = 218
+y = 230
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit5"
+type = "text"
+x = 218
+y = 274
+w = 167
+h = 22
+txt = "%"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j5"
+type = "progress-bar"
+x = 220
+y = 304
+w = 163
+h = 7
+sta = 0
+pco = "#f7cb5a"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard5"
+type = "hotspot"
+x = 208
+y = 196
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon6"
+type = "picture"
+x = 414
+y = 205
+w = 25
+h = 25
+pic = "icon_27"
+
+[[component]]
+name = "tLabel6"
+type = "text"
+x = 446
+y = 205
+w = 134
+h = 24
+txt = "VAZAO"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV6"
+type = "text"
+x = 414
+y = 230
+w = 167
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit6"
+type = "text"
+x = 414
+y = 274
+w = 167
+h = 22
+txt = "L/h"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j6"
+type = "progress-bar"
+x = 416
+y = 304
+w = 163
+h = 7
+sta = 0
+pco = "#64e5a4"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard6"
+type = "hotspot"
+x = 404
+y = 196
+w = 187
+h = 121
+
+[[component]]
+name = "pIcon7"
+type = "picture"
+x = 610
+y = 205
+w = 25
+h = 25
+pic = "icon_08"
+
+[[component]]
+name = "tLabel7"
+type = "text"
+x = 642
+y = 205
+w = 135
+h = 24
+txt = "BATERIA"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV7"
+type = "text"
+x = 610
+y = 230
+w = 168
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit7"
+type = "text"
+x = 610
+y = 274
+w = 168
+h = 22
+txt = "V"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j7"
+type = "progress-bar"
+x = 612
+y = 304
+w = 164
+h = 7
+sta = 0
+pco = "#f7cb5a"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard7"
+type = "hotspot"
+x = 600
+y = 196
+w = 188
+h = 121
+
+[[component]]
+name = "pIcon8"
+type = "picture"
+x = 22
+y = 335
+w = 25
+h = 25
+pic = "icon_05"
+
+[[component]]
+name = "tLabel8"
+type = "text"
+x = 54
+y = 335
+w = 199
+h = 24
+txt = "BORBOLETA"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV8"
+type = "text"
+x = 22
+y = 360
+w = 232
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit8"
+type = "text"
+x = 22
+y = 404
+w = 232
+h = 22
+txt = "%"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j8"
+type = "progress-bar"
+x = 24
+y = 434
+w = 228
+h = 7
+sta = 0
+pco = "#f7cb5a"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard8"
+type = "hotspot"
+x = 12
+y = 326
+w = 252
+h = 121
+
+[[component]]
+name = "pIcon9"
+type = "picture"
+x = 283
+y = 335
+w = 25
+h = 25
+pic = "icon_09"
+
+[[component]]
+name = "tLabel9"
+type = "text"
+x = 315
+y = 335
+w = 200
+h = 24
+txt = "MAF"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV9"
+type = "text"
+x = 283
+y = 360
+w = 233
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit9"
+type = "text"
+x = 283
+y = 404
+w = 233
+h = 22
+txt = "g/s"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j9"
+type = "progress-bar"
+x = 285
+y = 434
+w = 229
+h = 7
+sta = 0
+pco = "#58daff"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard9"
+type = "hotspot"
+x = 273
+y = 326
+w = 253
+h = 121
+
+[[component]]
+name = "pIcon10"
+type = "picture"
+x = 545
+y = 335
+w = 25
+h = 25
+pic = "icon_10"
+
+[[component]]
+name = "tLabel10"
+type = "text"
+x = 577
+y = 335
+w = 200
+h = 24
+txt = "AVANCO"
+txt_maxl = 32
+font = "S19"
+pco = "#F4F1ED"
+xcen = 0
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tV10"
+type = "text"
+x = 545
+y = 360
+w = 233
+h = 43
+txt = "---"
+txt_maxl = 32
+font = "B34"
+pco = "#F4F1ED"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "tUnit10"
+type = "text"
+x = 545
+y = 404
+w = 233
+h = 22
+txt = "graus"
+txt_maxl = 32
+font = "S16"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"
+
+[[component]]
+name = "j10"
+type = "progress-bar"
+x = 547
+y = 434
+w = 229
+h = 7
+sta = 0
+pco = "#f7cb5a"
+bco = "#202a36"
+val = 0
+
+[[component]]
+name = "hCard10"
+type = "hotspot"
+x = 535
+y = 326
+w = 253
+h = 121
+
+[[component]]
+name = "tTip"
+type = "text"
+x = 15
+y = 451
+w = 770
+h = 26
+txt = "Segure para personalizar"
+txt_maxl = 32
+font = "S17"
+pco = "#BDB3AA"
+xcen = 1
+ycen = 1
+sta = 0
+picc = "grade11"

@@ -1,0 +1,604 @@
+[page]
+name = "dmSprint"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "dmSprint"
+
+[[component]]
+name = "dpShift"
+type = "picture"
+x = 240
+y = 9
+w = 300
+h = 34
+pic = "shift_00"
+
+[[component]]
+name = "dtTitle"
+type = "text"
+x = 53
+y = 5
+w = 177
+h = 43
+font = "A36"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "RACING"
+txt_maxl = 128
+
+[[component]]
+name = "dt1"
+type = "text"
+x = 322
+y = 93
+w = 159
+h = 38
+font = "S36"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "0 - 100 km/h"
+txt_maxl = 36
+
+[[component]]
+name = "dtClock"
+type = "text"
+x = 252
+y = 138
+w = 246
+h = 110
+font = "B88"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dtBestLast"
+type = "text"
+x = 208
+y = 251
+w = 384
+h = 31
+font = "S25"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dt4"
+type = "text"
+x = 509
+y = 214
+w = 16
+h = 35
+font = "S33"
+sta = 0
+picc = "dmSprint"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "s"
+txt_maxl = 25
+
+[[component]]
+name = "dtLabel0"
+type = "text"
+x = 54
+y = 83
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "VELOCIDADE"
+txt_maxl = 32
+
+[[component]]
+name = "dtV0"
+type = "text"
+x = 20
+y = 110
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit0"
+type = "text"
+x = 22
+y = 145
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "dmSprint"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "km/h"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel1"
+type = "text"
+x = 54
+y = 201
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "ROTAÇÃO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV1"
+type = "text"
+x = 20
+y = 228
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit1"
+type = "text"
+x = 22
+y = 263
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "dmSprint"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "rpm"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel2"
+type = "text"
+x = 660
+y = 83
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "BORBOLETA"
+txt_maxl = 32
+
+[[component]]
+name = "dtV2"
+type = "text"
+x = 626
+y = 110
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit2"
+type = "text"
+x = 628
+y = 145
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "dmSprint"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "%"
+txt_maxl = 16
+
+[[component]]
+name = "dtLabel3"
+type = "text"
+x = 660
+y = 201
+w = 122
+h = 27
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TENSÃO"
+txt_maxl = 32
+
+[[component]]
+name = "dtV3"
+type = "text"
+x = 626
+y = 228
+w = 154
+h = 35
+font = "B34"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "dtUnit3"
+type = "text"
+x = 628
+y = 263
+w = 150
+h = 23
+font = "S19"
+sta = 0
+picc = "dmSprint"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "V"
+txt_maxl = 16
+
+[[component]]
+name = "dt17"
+type = "text"
+x = 61
+y = 328
+w = 89
+h = 24
+font = "S24"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "0-60 km/h"
+txt_maxl = 33
+
+[[component]]
+name = "dtTime0"
+type = "text"
+x = 22
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dt19"
+type = "text"
+x = 242
+y = 328
+w = 118
+h = 24
+font = "S24"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "100-200 km/h"
+txt_maxl = 36
+
+[[component]]
+name = "dtTime1"
+type = "text"
+x = 218
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dt21"
+type = "text"
+x = 457
+y = 328
+w = 81
+h = 24
+font = "S24"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "1/8 milha"
+txt_maxl = 33
+
+[[component]]
+name = "dtTime2"
+type = "text"
+x = 414
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dt23"
+type = "text"
+x = 653
+y = 328
+w = 80
+h = 24
+font = "S24"
+sta = 0
+picc = "dmSprint"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "1/4 milha"
+txt_maxl = 33
+
+[[component]]
+name = "dtTime3"
+type = "text"
+x = 610
+y = 352
+w = 164
+h = 37
+font = "B28"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 128
+
+[[component]]
+name = "dtConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S17"
+sta = 0
+picc = "dmSprint"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "DEMO / SIMULADO"
+txt_maxl = 40
+
+[[component]]
+name = "dTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "dtNav0"
+type = "text"
+x = 12
+y = 421
+w = 143
+h = 57
+txt = "Live"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav0"
+type = "hotspot"
+x = 8
+y = 420
+w = 151
+h = 60
+
+[[component]]
+name = "dtNav1"
+type = "text"
+x = 170
+y = 421
+w = 143
+h = 57
+txt = "Temperaturas"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav1"
+type = "hotspot"
+x = 166
+y = 420
+w = 151
+h = 60
+
+[[component]]
+name = "dtNav2"
+type = "text"
+x = 328
+y = 421
+w = 143
+h = 57
+txt = "Racing"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#FFAD5D"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav2"
+type = "hotspot"
+x = 324
+y = 420
+w = 151
+h = 60
+
+[[component]]
+name = "dtNav3"
+type = "text"
+x = 486
+y = 421
+w = 143
+h = 57
+txt = "Diagnóstico"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav3"
+type = "hotspot"
+x = 482
+y = 420
+w = 151
+h = 60
+
+[[component]]
+name = "dtNav4"
+type = "text"
+x = 644
+y = 421
+w = 143
+h = 57
+txt = "Sair da DEMO"
+txt_maxl = 64
+font = "S20"
+sta = 0
+picc = "dmSprint"
+pco = "#F5F2EE"
+xcen = 1
+ycen = 1
+
+[[component]]
+name = "hDmNav4"
+type = "hotspot"
+x = 640
+y = 420
+w = 151
+h = 60
+
+[[component]]
+name = "dFmt"
+type = "text"
+x = 28
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLocal"
+type = "timer"
+tim = 50
+en = 1
+
+[[component]]
+name = "hDmRace"
+type = "hotspot"
+x = 185
+y = 69
+w = 430
+h = 240
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 742
+y = 3
+w = 52
+h = 47

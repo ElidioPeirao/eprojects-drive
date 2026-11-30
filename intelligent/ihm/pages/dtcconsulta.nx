@@ -1,0 +1,189 @@
+on dtcconsulta.load:
+  theme=0
+
+on dtcconsulta.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  tInput.txt=menu.tEdit.txt
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=70
+  page menu
+
+on k00.up:
+  tInput.txt="P"
+
+on k01.up:
+  tInput.txt="C"
+
+on k02.up:
+  tInput.txt="B"
+
+on k03.up:
+  tInput.txt="U"
+
+on k10.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="0"
+  }
+
+on k11.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="1"
+  }
+
+on k12.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="2"
+  }
+
+on k13.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="3"
+  }
+
+on k20.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="4"
+  }
+
+on k21.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="5"
+  }
+
+on k22.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="6"
+  }
+
+on k23.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="7"
+  }
+
+on k30.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="8"
+  }
+
+on k31.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="9"
+  }
+
+on k32.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="A"
+  }
+
+on k33.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="B"
+  }
+
+on k40.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="C"
+  }
+
+on k41.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="D"
+  }
+
+on k42.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="E"
+  }
+
+on k43.up:
+  strlen tInput.txt,sys0
+  if(sys0>0&&sys0<5)
+  {
+  tInput.txt+="F"
+  }
+
+on hFoot0.up:
+  page biblioteca
+
+on hFoot1.up:
+  tInput.txt=""
+
+on hFoot2.up:
+  strlen tInput.txt,sys0
+  if(sys0==5)
+  {
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":LIB:QUERY:",0
+  prints tInput.txt,0
+  printh 0A
+  }
+  else
+  {
+  tConn.txt="Informe 5 caracteres"
+  }
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }

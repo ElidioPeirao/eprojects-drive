@@ -1,0 +1,507 @@
+[page]
+name = "painel4"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "painel4"
+
+[[component]]
+name = "pIcon0"
+type = "picture"
+x = 22
+y = 82
+w = 25
+h = 25
+pic = "icon_02"
+
+[[component]]
+name = "sMini0"
+type = "waveform"
+x = 24
+y = 221
+w = 358
+h = 20
+sta = 1
+bco = "#1c1918"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 40
+gdh = 20
+
+[[component]]
+name = "pIcon1"
+type = "picture"
+x = 416
+y = 82
+w = 25
+h = 25
+pic = "icon_04"
+
+[[component]]
+name = "sMini1"
+type = "waveform"
+x = 418
+y = 221
+w = 358
+h = 20
+sta = 1
+bco = "#1c1918"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 40
+gdh = 20
+
+[[component]]
+name = "pIcon2"
+type = "picture"
+x = 22
+y = 272
+w = 25
+h = 25
+pic = "icon_00"
+
+[[component]]
+name = "sMini2"
+type = "waveform"
+x = 24
+y = 411
+w = 358
+h = 20
+sta = 1
+bco = "#1c1918"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 40
+gdh = 20
+
+[[component]]
+name = "pIcon3"
+type = "picture"
+x = 416
+y = 272
+w = 25
+h = 25
+pic = "icon_01"
+
+[[component]]
+name = "sMini3"
+type = "waveform"
+x = 418
+y = 411
+w = 358
+h = 20
+sta = 1
+bco = "#1c1918"
+gdc = 8452
+pco0 = 64545
+ch = 1
+gdw = 40
+gdh = 20
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "PAINEL / 4 INDICADORES"
+txt_maxl = 128
+
+[[component]]
+name = "tLabel0"
+type = "text"
+x = 54
+y = 79
+w = 334
+h = 27
+font = "S20"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "TEMP. MOTOR"
+txt_maxl = 32
+
+[[component]]
+name = "tV0"
+type = "text"
+x = 20
+y = 111
+w = 366
+h = 64
+font = "B52"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit0"
+type = "text"
+x = 22
+y = 175
+w = 362
+h = 23
+font = "S21"
+sta = 0
+picc = "painel4"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel1"
+type = "text"
+x = 448
+y = 79
+w = 334
+h = 27
+font = "S20"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AR ADM."
+txt_maxl = 32
+
+[[component]]
+name = "tV1"
+type = "text"
+x = 414
+y = 111
+w = 366
+h = 64
+font = "B52"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit1"
+type = "text"
+x = 416
+y = 175
+w = 362
+h = 23
+font = "S21"
+sta = 0
+picc = "painel4"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "C"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel2"
+type = "text"
+x = 54
+y = 269
+w = 334
+h = 27
+font = "S20"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "ROTACAO"
+txt_maxl = 32
+
+[[component]]
+name = "tV2"
+type = "text"
+x = 20
+y = 301
+w = 366
+h = 64
+font = "B52"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit2"
+type = "text"
+x = 22
+y = 365
+w = 362
+h = 23
+font = "S21"
+sta = 0
+picc = "painel4"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "rpm"
+txt_maxl = 16
+
+[[component]]
+name = "tLabel3"
+type = "text"
+x = 448
+y = 269
+w = 334
+h = 27
+font = "S20"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "VELOCIDADE"
+txt_maxl = 32
+
+[[component]]
+name = "tV3"
+type = "text"
+x = 414
+y = 301
+w = 366
+h = 64
+font = "B52"
+sta = 0
+picc = "painel4"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "---"
+txt_maxl = 20
+
+[[component]]
+name = "tUnit3"
+type = "text"
+x = 416
+y = 365
+w = 362
+h = 23
+font = "S21"
+sta = 0
+picc = "painel4"
+pco = "#ADB1B5"
+xcen = 1
+ycen = 1
+txt = "km/h"
+txt_maxl = 16
+
+[[component]]
+name = "t13"
+type = "text"
+x = 15
+y = 460
+w = 38
+h = 18
+font = "S16"
+sta = 0
+picc = "painel4"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "DRIVE"
+txt_maxl = 29
+
+[[component]]
+name = "t14"
+type = "text"
+x = 387
+y = 456
+w = 29
+h = 18
+font = "S16"
+sta = 0
+picc = "painel4"
+pco = "#FF850B"
+xcen = 0
+ycen = 1
+txt = "4 / 6"
+txt_maxl = 29
+
+[[component]]
+name = "t15"
+type = "text"
+x = 580
+y = 456
+w = 208
+h = 18
+font = "S16"
+sta = 0
+picc = "painel4"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "TOQUE: DETALHES · SEGURE: TROCAR"
+txt_maxl = 56
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "painel4"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "j0"
+type = "progress-bar"
+x = 25
+y = 226
+w = 356
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#f7cb5a"
+val = 0
+
+[[component]]
+name = "j1"
+type = "progress-bar"
+x = 419
+y = 226
+w = 356
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "j2"
+type = "progress-bar"
+x = 25
+y = 416
+w = 356
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#ff953f"
+val = 0
+
+[[component]]
+name = "j3"
+type = "progress-bar"
+x = 419
+y = 416
+w = 356
+h = 9
+sta = 0
+bco = "#202a36"
+pco = "#58daff"
+val = 0
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmHold"
+type = "timer"
+tim = 2000
+en = 0
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 742
+y = 3
+w = 52
+h = 47
+
+[[component]]
+name = "hCard0"
+type = "hotspot"
+x = 12
+y = 72
+w = 382
+h = 178
+
+[[component]]
+name = "hCard1"
+type = "hotspot"
+x = 406
+y = 72
+w = 382
+h = 178
+
+[[component]]
+name = "hCard2"
+type = "hotspot"
+x = 12
+y = 262
+w = 382
+h = 178
+
+[[component]]
+name = "hCard3"
+type = "hotspot"
+x = 406
+y = 262
+w = 382
+h = 178
+
+[[component]]
+name = "hPrev"
+type = "hotspot"
+x = 12
+y = 447
+w = 140
+h = 33
+
+[[component]]
+name = "hNext"
+type = "hotspot"
+x = 648
+y = 447
+w = 140
+h = 33

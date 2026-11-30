@@ -1,0 +1,366 @@
+[page]
+name = "senha"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "senha"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "AUTORIZAR ATUALIZAÇÃO"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 19
+y = 71
+w = 160
+h = 29
+font = "S27"
+sta = 0
+picc = "senha"
+pco = "#929AA5"
+xcen = 0
+ycen = 1
+txt = "Código de acesso"
+txt_maxl = 40
+
+[[component]]
+name = "tInput"
+type = "text"
+x = 32
+y = 100
+w = 736
+h = 54
+font = "S37"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 32
+pw = 1
+
+[[component]]
+name = "k00"
+type = "text"
+x = 244
+y = 174
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "1"
+txt_maxl = 25
+
+[[component]]
+name = "k01"
+type = "text"
+x = 324
+y = 174
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "2"
+txt_maxl = 25
+
+[[component]]
+name = "k02"
+type = "text"
+x = 404
+y = 174
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "3"
+txt_maxl = 25
+
+[[component]]
+name = "k03"
+type = "text"
+x = 484
+y = 174
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "4"
+txt_maxl = 25
+
+[[component]]
+name = "k10"
+type = "text"
+x = 244
+y = 247
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "5"
+txt_maxl = 25
+
+[[component]]
+name = "k11"
+type = "text"
+x = 324
+y = 247
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "6"
+txt_maxl = 25
+
+[[component]]
+name = "k12"
+type = "text"
+x = 404
+y = 247
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "7"
+txt_maxl = 25
+
+[[component]]
+name = "k13"
+type = "text"
+x = 484
+y = 247
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "8"
+txt_maxl = 25
+
+[[component]]
+name = "k20"
+type = "text"
+x = 244
+y = 320
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "9"
+txt_maxl = 25
+
+[[component]]
+name = "k21"
+type = "text"
+x = 324
+y = 320
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "0"
+txt_maxl = 25
+
+[[component]]
+name = "k22"
+type = "text"
+x = 404
+y = 320
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = "."
+txt_maxl = 25
+
+[[component]]
+name = "k23"
+type = "text"
+x = 484
+y = 320
+w = 72
+h = 66
+font = "S31"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 1
+ycen = 1
+txt = ","
+txt_maxl = 25
+
+[[component]]
+name = "t15"
+type = "text"
+x = 67
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Cancelar"
+txt_maxl = 32
+
+[[component]]
+name = "t16"
+type = "text"
+x = 329
+y = 436
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "senha"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Apagar"
+txt_maxl = 30
+
+[[component]]
+name = "t17"
+type = "text"
+x = 591
+y = 435
+w = 189
+h = 26
+font = "S24"
+sta = 0
+picc = "senha"
+pco = "#080A0C"
+xcen = 0
+ycen = 1
+txt = "Continuar"
+txt_maxl = 33
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "senha"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot1"
+type = "hotspot"
+x = 274
+y = 420
+w = 252
+h = 50
+
+[[component]]
+name = "hFoot2"
+type = "hotspot"
+x = 536
+y = 420
+w = 252
+h = 50

@@ -1,0 +1,214 @@
+on dmSprint.loadend:
+  dmRace=0
+  dmTicks=0
+  dmSpeed=0
+  dmSpeed10=0
+  dmRpm=900
+  dmLoad=15
+  dtClock.txt="--.-"
+  dtBestLast.txt="Toque no cronômetro para iniciar"
+  vis dTmp,0
+  vis dFmt,0
+  prints "@DI:DEMO:ON",0
+  printh 0A
+  sys0=dmSpeed
+  covx sys0,dTmp.txt,0,0
+  if(dtV0.txt!=dTmp.txt)
+  {
+  dtV0.txt=dTmp.txt
+  }
+  sys0=dmRpm
+  covx sys0,dTmp.txt,0,0
+  if(dtV1.txt!=dTmp.txt)
+  {
+  dtV1.txt=dTmp.txt
+  }
+  sys0=dmLoad
+  covx sys0,dTmp.txt,0,0
+  if(dtV2.txt!=dTmp.txt)
+  {
+  dtV2.txt=dTmp.txt
+  }
+  sys0=dmVolt
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV3.txt!=dFmt.txt)
+  {
+  dtV3.txt=dFmt.txt
+  }
+  if(dmRace==1)
+  {
+  sys0=dmTicks/2
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtClock.txt!=dFmt.txt)
+  {
+  dtClock.txt=dFmt.txt
+  }
+  if(dmTicks==82)
+  {
+  dtTime0.txt="4.1 s"
+  }
+  }
+
+on tmLocal.timer:
+  if(dmRace==1)
+  {
+  dmTicks++
+  dmSpeed10=dmTicks*1000
+  dmSpeed10/=136
+  dmSpeed=dmSpeed10/10
+  dmRpm=dmSpeed10*47
+  dmRpm/=10
+  dmRpm+=900
+  sys0=dmSpeed
+  covx sys0,dTmp.txt,0,0
+  if(dtV0.txt!=dTmp.txt)
+  {
+  dtV0.txt=dTmp.txt
+  }
+  sys0=dmRpm
+  covx sys0,dTmp.txt,0,0
+  if(dtV1.txt!=dTmp.txt)
+  {
+  dtV1.txt=dTmp.txt
+  }
+  sys0=dmLoad
+  covx sys0,dTmp.txt,0,0
+  if(dtV2.txt!=dTmp.txt)
+  {
+  dtV2.txt=dTmp.txt
+  }
+  sys0=dmVolt
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV3.txt!=dFmt.txt)
+  {
+  dtV3.txt=dFmt.txt
+  }
+  if(dmRace==1)
+  {
+  sys0=dmTicks/2
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtClock.txt!=dFmt.txt)
+  {
+  dtClock.txt=dFmt.txt
+  }
+  if(dmTicks==82)
+  {
+  dtTime0.txt="4.1 s"
+  }
+  }
+  if(dmTicks>=136)
+  {
+  dmRace=2
+  dtBestLast.txt="Toque no cronômetro para repetir"
+  }
+  }
+  sys0=dmRpm*30
+  sys0/=6000
+  if(sys0>30)
+  {
+  sys0=30
+  }
+  sys0+=284
+  if(dpShift.pic!=sys0)
+  {
+  dpShift.pic=sys0
+  }
+
+
+on hDmNav0.up:
+  page dmLive
+
+on hDmNav1.up:
+  page dmThermal
+
+on hDmNav2.up:
+  page dmSprint
+
+on hDmNav3.up:
+  page dmDiag
+
+on hDmNav4.up:
+  host=0
+  editMode=0
+  page live
+
+on hDmRace.up:
+  dmRace=1
+  dmTicks=0
+  dmSpeed=0
+  dmSpeed10=0
+  dmRpm=900
+  dmLoad=100
+  dtTime0.txt="--.-"
+  dtBestLast.txt="ACELERANDO / SIMULADO"
+  sys0=dmSpeed
+  covx sys0,dTmp.txt,0,0
+  if(dtV0.txt!=dTmp.txt)
+  {
+  dtV0.txt=dTmp.txt
+  }
+  sys0=dmRpm
+  covx sys0,dTmp.txt,0,0
+  if(dtV1.txt!=dTmp.txt)
+  {
+  dtV1.txt=dTmp.txt
+  }
+  sys0=dmLoad
+  covx sys0,dTmp.txt,0,0
+  if(dtV2.txt!=dTmp.txt)
+  {
+  dtV2.txt=dTmp.txt
+  }
+  sys0=dmVolt
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV3.txt!=dFmt.txt)
+  {
+  dtV3.txt=dFmt.txt
+  }
+  if(dmRace==1)
+  {
+  sys0=dmTicks/2
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtClock.txt!=dFmt.txt)
+  {
+  dtClock.txt=dFmt.txt
+  }
+  if(dmTicks==82)
+  {
+  dtTime0.txt="4.1 s"
+  }
+  }
+
+on hMenu.up:
+  backpg=dp
+  page menu

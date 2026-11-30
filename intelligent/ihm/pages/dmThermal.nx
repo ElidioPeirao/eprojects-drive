@@ -1,0 +1,643 @@
+on dmThermal.loadend:
+  vis dTmp,0
+  vis dFmt,0
+  prints "@DI:DEMO:ON",0
+  printh 0A
+  dmRamp=dmPhase
+  if(dmPhase>240)
+  {
+  dmRamp=480-dmPhase
+  }
+  sys0=dmRamp*2
+  sys0=720-sys0
+  dmSpeed10=dmRamp*dmRamp
+  dmSpeed10*=sys0
+  dmSpeed10/=11520
+  dmSpeed=dmSpeed10/10
+  dmRpm=dmSpeed10*4
+  dmRpm+=900
+  dmLoad=dmSpeed10/20
+  dmLoad+=15
+  dmTemp=dmRamp/60
+  dmTemp+=89
+  dmVolt=dmRamp/60
+  dmVolt+=138
+  sys0=dmRpm/900+35
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV0.txt!=dFmt.txt)
+  {
+  dtV0.txt=dFmt.txt
+  }
+  sys0=dmRpm/900+35
+  sys0*=100
+  sys0/=80
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj0.val!=sys0)
+  {
+  dj0.val=sys0
+  }
+  sys0=dmTemp+10
+  covx sys0,dTmp.txt,0,0
+  if(dtV1.txt!=dTmp.txt)
+  {
+  dtV1.txt=dTmp.txt
+  }
+  sys0=dmTemp+10
+  sys0*=100
+  sys0/=150
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj1.val!=sys0)
+  {
+  dj1.val=sys0
+  }
+  sys0=dmTemp
+  covx sys0,dTmp.txt,0,0
+  if(dtV2.txt!=dTmp.txt)
+  {
+  dtV2.txt=dTmp.txt
+  }
+  sys0=dmTemp
+  sys0*=100
+  sys0/=130
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj2.val!=sys0)
+  {
+  dj2.val=sys0
+  }
+  sys0=dmRamp/60+31
+  covx sys0,dTmp.txt,0,0
+  if(dtV3.txt!=dTmp.txt)
+  {
+  dtV3.txt=dTmp.txt
+  }
+  sys0=dmRamp/60+31
+  sys0*=100
+  sys0/=100
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj3.val!=sys0)
+  {
+  dj3.val=sys0
+  }
+  sys0=dmLoad*5+350
+  covx sys0,dTmp.txt,0,0
+  if(dtV4.txt!=dTmp.txt)
+  {
+  dtV4.txt=dTmp.txt
+  }
+  sys0=dmLoad*5+350
+  sys0*=100
+  sys0/=1200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj4.val!=sys0)
+  {
+  dj4.val=sys0
+  }
+  sys0=dmLoad/12+36
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV5.txt!=dFmt.txt)
+  {
+  dtV5.txt=dFmt.txt
+  }
+  sys0=dmLoad/12+36
+  sys0*=100
+  sys0/=60
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj5.val!=sys0)
+  {
+  dj5.val=sys0
+  }
+  sys0=dmLoad/6
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV6.txt!=dFmt.txt)
+  {
+  dtV6.txt=dFmt.txt
+  }
+  sys0=dmLoad/6
+  sys0*=100
+  sys0/=30
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj6.val!=sys0)
+  {
+  dj6.val=sys0
+  }
+  sys0=dmLoad+35
+  covx sys0,dTmp.txt,0,0
+  if(dtV7.txt!=dTmp.txt)
+  {
+  dtV7.txt=dTmp.txt
+  }
+  sys0=dmLoad+35
+  sys0*=100
+  sys0/=200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj7.val!=sys0)
+  {
+  dj7.val=sys0
+  }
+  sys0=dmLoad*5+333
+  covx sys0,dTmp.txt,0,0
+  if(dtV8.txt!=dTmp.txt)
+  {
+  dtV8.txt=dTmp.txt
+  }
+  sys0=dmLoad*5+333
+  sys0*=100
+  sys0/=1200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj8.val!=sys0)
+  {
+  dj8.val=sys0
+  }
+  sys0=dmVolt
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV9.txt!=dFmt.txt)
+  {
+  dtV9.txt=dFmt.txt
+  }
+  sys0=dmVolt
+  sys0*=100
+  sys0/=160
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj9.val!=sys0)
+  {
+  dj9.val=sys0
+  }
+  sys0=dmRamp/80+25
+  covx sys0,dTmp.txt,0,0
+  if(dtV10.txt!=dTmp.txt)
+  {
+  dtV10.txt=dTmp.txt
+  }
+  sys0=dmRamp/80+25
+  sys0*=100
+  sys0/=50
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj10.val!=sys0)
+  {
+  dj10.val=sys0
+  }
+
+on tmLocal.timer:
+  dmPhase+=dmStep
+  if(dmElapsed<750)
+  {
+  dmElapsed++
+  }
+  if(dmPhase>=480)
+  {
+  dmPhase=0
+  }
+  dmRamp=dmPhase
+  if(dmPhase>240)
+  {
+  dmRamp=480-dmPhase
+  }
+  sys0=dmRamp*2
+  sys0=720-sys0
+  dmSpeed10=dmRamp*dmRamp
+  dmSpeed10*=sys0
+  dmSpeed10/=11520
+  dmSpeed=dmSpeed10/10
+  dmRpm=dmSpeed10*4
+  dmRpm+=900
+  dmLoad=dmSpeed10/20
+  dmLoad+=15
+  dmTemp=dmRamp/60
+  dmTemp+=89
+  dmVolt=dmRamp/60
+  dmVolt+=138
+  sys0=dmRpm/900+35
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV0.txt!=dFmt.txt)
+  {
+  dtV0.txt=dFmt.txt
+  }
+  sys0=dmRpm/900+35
+  sys0*=100
+  sys0/=80
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj0.val!=sys0)
+  {
+  dj0.val=sys0
+  }
+  sys0=dmTemp+10
+  covx sys0,dTmp.txt,0,0
+  if(dtV1.txt!=dTmp.txt)
+  {
+  dtV1.txt=dTmp.txt
+  }
+  sys0=dmTemp+10
+  sys0*=100
+  sys0/=150
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj1.val!=sys0)
+  {
+  dj1.val=sys0
+  }
+  sys0=dmTemp
+  covx sys0,dTmp.txt,0,0
+  if(dtV2.txt!=dTmp.txt)
+  {
+  dtV2.txt=dTmp.txt
+  }
+  sys0=dmTemp
+  sys0*=100
+  sys0/=130
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj2.val!=sys0)
+  {
+  dj2.val=sys0
+  }
+  sys0=dmRamp/60+31
+  covx sys0,dTmp.txt,0,0
+  if(dtV3.txt!=dTmp.txt)
+  {
+  dtV3.txt=dTmp.txt
+  }
+  sys0=dmRamp/60+31
+  sys0*=100
+  sys0/=100
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj3.val!=sys0)
+  {
+  dj3.val=sys0
+  }
+  sys0=dmLoad*5+350
+  covx sys0,dTmp.txt,0,0
+  if(dtV4.txt!=dTmp.txt)
+  {
+  dtV4.txt=dTmp.txt
+  }
+  sys0=dmLoad*5+350
+  sys0*=100
+  sys0/=1200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj4.val!=sys0)
+  {
+  dj4.val=sys0
+  }
+  sys0=dmLoad/12+36
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV5.txt!=dFmt.txt)
+  {
+  dtV5.txt=dFmt.txt
+  }
+  sys0=dmLoad/12+36
+  sys0*=100
+  sys0/=60
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj5.val!=sys0)
+  {
+  dj5.val=sys0
+  }
+  sys0=dmLoad/6
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV6.txt!=dFmt.txt)
+  {
+  dtV6.txt=dFmt.txt
+  }
+  sys0=dmLoad/6
+  sys0*=100
+  sys0/=30
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj6.val!=sys0)
+  {
+  dj6.val=sys0
+  }
+  sys0=dmLoad+35
+  covx sys0,dTmp.txt,0,0
+  if(dtV7.txt!=dTmp.txt)
+  {
+  dtV7.txt=dTmp.txt
+  }
+  sys0=dmLoad+35
+  sys0*=100
+  sys0/=200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj7.val!=sys0)
+  {
+  dj7.val=sys0
+  }
+  sys0=dmLoad*5+333
+  covx sys0,dTmp.txt,0,0
+  if(dtV8.txt!=dTmp.txt)
+  {
+  dtV8.txt=dTmp.txt
+  }
+  sys0=dmLoad*5+333
+  sys0*=100
+  sys0/=1200
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj8.val!=sys0)
+  {
+  dj8.val=sys0
+  }
+  sys0=dmVolt
+  sys1=sys0/10
+  covx sys1,dFmt.txt,0,0
+  dFmt.txt+="."
+  sys1=sys0%10
+  covx sys1,dTmp.txt,0,0
+  dFmt.txt+=dTmp.txt
+  if(dtV9.txt!=dFmt.txt)
+  {
+  dtV9.txt=dFmt.txt
+  }
+  sys0=dmVolt
+  sys0*=100
+  sys0/=160
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj9.val!=sys0)
+  {
+  dj9.val=sys0
+  }
+  sys0=dmRamp/80+25
+  covx sys0,dTmp.txt,0,0
+  if(dtV10.txt!=dTmp.txt)
+  {
+  dtV10.txt=dTmp.txt
+  }
+  sys0=dmRamp/80+25
+  sys0*=100
+  sys0/=50
+  if(sys0<0)
+  {
+  sys0=0
+  }
+  if(sys0>100)
+  {
+  sys0=100
+  }
+  if(dj10.val!=sys0)
+  {
+  dj10.val=sys0
+  }
+
+on hDmNav0.up:
+  page dmLive
+
+on hDmNav1.up:
+  page dmThermal
+
+on hDmNav2.up:
+  page dmSprint
+
+on hDmNav3.up:
+  page dmDiag
+
+on hDmNav4.up:
+  host=0
+  editMode=0
+  page live
+
+on hView0.up:
+  sel=0
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView1.up:
+  sel=1
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView2.up:
+  sel=2
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView3.up:
+  sel=3
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView4.up:
+  sel=4
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView5.up:
+  sel=5
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView6.up:
+  sel=6
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView7.up:
+  sel=7
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView8.up:
+  sel=8
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView9.up:
+  sel=9
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hView10.up:
+  sel=10
+  detailSource=1
+  detailDemo=1
+  page estatisticas
+
+on hMenu.up:
+  backpg=dp
+  page menu

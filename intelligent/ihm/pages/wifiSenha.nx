@@ -1,0 +1,482 @@
+on wifiSenha.load:
+  theme=0
+
+on wifiSenha.loadend:
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  tInput.txt=menu.tEdit.txt
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=43
+  page menu
+
+on k00.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k00.txt
+  }
+
+on k01.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k01.txt
+  }
+
+on k02.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k02.txt
+  }
+
+on k03.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k03.txt
+  }
+
+on k04.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k04.txt
+  }
+
+on k05.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k05.txt
+  }
+
+on k06.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k06.txt
+  }
+
+on k07.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k07.txt
+  }
+
+on k08.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k08.txt
+  }
+
+on k09.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k09.txt
+  }
+
+on k10.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k10.txt
+  }
+
+on k11.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k11.txt
+  }
+
+on k12.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k12.txt
+  }
+
+on k13.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k13.txt
+  }
+
+on k14.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k14.txt
+  }
+
+on k15.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k15.txt
+  }
+
+on k16.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k16.txt
+  }
+
+on k17.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k17.txt
+  }
+
+on k18.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k18.txt
+  }
+
+on k19.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k19.txt
+  }
+
+on k20.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k20.txt
+  }
+
+on k21.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k21.txt
+  }
+
+on k22.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k22.txt
+  }
+
+on k23.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k23.txt
+  }
+
+on k24.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k24.txt
+  }
+
+on k25.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k25.txt
+  }
+
+on k26.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k26.txt
+  }
+
+on k27.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k27.txt
+  }
+
+on k28.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k28.txt
+  }
+
+on k30.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k30.txt
+  }
+
+on k31.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k31.txt
+  }
+
+on k32.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k32.txt
+  }
+
+on k33.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k33.txt
+  }
+
+on k34.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k34.txt
+  }
+
+on k35.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k35.txt
+  }
+
+on k36.up:
+  strlen tInput.txt,sys0
+  if(sys0<64)
+  {
+  tInput.txt+=k36.txt
+  }
+
+on hUtil0.up:
+  symbols=0
+  caps=1-caps
+  if(caps==1)
+  {
+  k00.txt="1"
+  k01.txt="2"
+  k02.txt="3"
+  k03.txt="4"
+  k04.txt="5"
+  k05.txt="6"
+  k06.txt="7"
+  k07.txt="8"
+  k08.txt="9"
+  k09.txt="0"
+  k10.txt="q"
+  k11.txt="w"
+  k12.txt="e"
+  k13.txt="r"
+  k14.txt="t"
+  k15.txt="y"
+  k16.txt="u"
+  k17.txt="i"
+  k18.txt="o"
+  k19.txt="p"
+  k20.txt="a"
+  k21.txt="s"
+  k22.txt="d"
+  k23.txt="f"
+  k24.txt="g"
+  k25.txt="h"
+  k26.txt="j"
+  k27.txt="k"
+  k28.txt="l"
+  k30.txt="z"
+  k31.txt="x"
+  k32.txt="c"
+  k33.txt="v"
+  k34.txt="b"
+  k35.txt="n"
+  k36.txt="m"
+  }
+  else
+  {
+  k00.txt="1"
+  k01.txt="2"
+  k02.txt="3"
+  k03.txt="4"
+  k04.txt="5"
+  k05.txt="6"
+  k06.txt="7"
+  k07.txt="8"
+  k08.txt="9"
+  k09.txt="0"
+  k10.txt="Q"
+  k11.txt="W"
+  k12.txt="E"
+  k13.txt="R"
+  k14.txt="T"
+  k15.txt="Y"
+  k16.txt="U"
+  k17.txt="I"
+  k18.txt="O"
+  k19.txt="P"
+  k20.txt="A"
+  k21.txt="S"
+  k22.txt="D"
+  k23.txt="F"
+  k24.txt="G"
+  k25.txt="H"
+  k26.txt="J"
+  k27.txt="K"
+  k28.txt="L"
+  k30.txt="Z"
+  k31.txt="X"
+  k32.txt="C"
+  k33.txt="V"
+  k34.txt="B"
+  k35.txt="N"
+  k36.txt="M"
+  }
+
+on hUtil1.up:
+  symbols=1-symbols
+  if(symbols==1)
+  {
+  k00.txt="!"
+  k01.txt="\""
+  k02.txt="#"
+  k03.txt="$"
+  k04.txt="%"
+  k05.txt="&"
+  k06.txt="'"
+  k07.txt="("
+  k08.txt=")"
+  k09.txt="*"
+  k10.txt="+"
+  k11.txt=","
+  k12.txt="-"
+  k13.txt="."
+  k14.txt="/"
+  k15.txt=":"
+  k16.txt=";"
+  k17.txt="<"
+  k18.txt="="
+  k19.txt=">"
+  k20.txt="?"
+  k21.txt="@"
+  k22.txt="["
+  k23.txt="\\"
+  k24.txt="]"
+  k25.txt="^"
+  k26.txt="_"
+  k27.txt="`"
+  k28.txt="{"
+  k30.txt="|"
+  k31.txt="}"
+  k32.txt="~"
+  k33.txt="0"
+  k34.txt="1"
+  k35.txt="2"
+  k36.txt="3"
+  }
+  else
+  {
+  k00.txt="1"
+  k01.txt="2"
+  k02.txt="3"
+  k03.txt="4"
+  k04.txt="5"
+  k05.txt="6"
+  k06.txt="7"
+  k07.txt="8"
+  k08.txt="9"
+  k09.txt="0"
+  k10.txt="Q"
+  k11.txt="W"
+  k12.txt="E"
+  k13.txt="R"
+  k14.txt="T"
+  k15.txt="Y"
+  k16.txt="U"
+  k17.txt="I"
+  k18.txt="O"
+  k19.txt="P"
+  k20.txt="A"
+  k21.txt="S"
+  k22.txt="D"
+  k23.txt="F"
+  k24.txt="G"
+  k25.txt="H"
+  k26.txt="J"
+  k27.txt="K"
+  k28.txt="L"
+  k30.txt="Z"
+  k31.txt="X"
+  k32.txt="C"
+  k33.txt="V"
+  k34.txt="B"
+  k35.txt="N"
+  k36.txt="M"
+  }
+
+on hUtil2.up:
+  strlen tInput.txt,sys0
+  if(sys0<63)
+  {
+  tInput.txt+=" "
+  }
+
+on hUtil3.up:
+  tInput.txt-=1
+
+on hFoot0.up:
+  page wifiRedes
+
+on hFoot1.up:
+  tInput.pw=1-tInput.pw
+
+on hFoot2.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":WIFI:PASS:",0
+  prints tInput.txt,0
+  printh 0A
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  }

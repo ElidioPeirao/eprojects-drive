@@ -1,0 +1,80 @@
+on racing.load:
+  theme=0
+
+on racing.loadend:
+  prints "@DI:SKIN:2",0
+  printh 0A
+  navid++
+  if(navid>2000000000)
+  {
+  navid=1
+  }
+  vis tTmp,0
+  tConn.txt="SEM ESP"
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":PAGE",0
+  prints ":",0
+  covx editFrom,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx sel,tTmp.txt,0,0
+  prints tTmp.txt,0
+  printh 0A
+
+on hMenu.up:
+  backpg=16
+  page menu
+
+on hFoot0.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":RACE:START",0
+  printh 0A
+
+on hFoot1.up:
+  prints "@DI:2:",0
+  covx dp,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":",0
+  covx navid,tTmp.txt,0,0
+  prints tTmp.txt,0
+  prints ":RACE:REARM",0
+  printh 0A
+
+on hFoot2.up:
+  page race_reset
+
+on hFoot3.up:
+  page tempos
+
+on hFoot4.up:
+  page race_config
+
+on tmLink.timer:
+  if(host>0)
+  {
+  host--
+  }
+  else
+  {
+  tConn.txt="SEM ESP"
+  tClock.txt="---"
+  tBestLast.txt="---"
+  tV0.txt="---"
+  tV1.txt="---"
+  tV2.txt="---"
+  tV3.txt="---"
+  tTime0.txt="---"
+  tTime1.txt="---"
+  tTime2.txt="---"
+  tTime3.txt="---"
+  }

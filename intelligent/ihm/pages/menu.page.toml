@@ -1,0 +1,412 @@
+[page]
+name = "menu"
+type = "page"
+x = 0
+y = 0
+w = 800
+h = 480
+sta = 2
+pic = "menu"
+
+[[component]]
+name = "tTitle"
+type = "text"
+x = 53
+y = 5
+w = 500
+h = 43
+font = "A36"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "MENU DO DRIVE"
+txt_maxl = 128
+
+[[component]]
+name = "t1"
+type = "text"
+x = 25
+y = 130
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Painel"
+txt_maxl = 30
+
+[[component]]
+name = "t2"
+type = "text"
+x = 221
+y = 130
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Racing"
+txt_maxl = 30
+
+[[component]]
+name = "t3"
+type = "text"
+x = 417
+y = 129
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Diagnóstico"
+txt_maxl = 35
+
+[[component]]
+name = "t4"
+type = "text"
+x = 613
+y = 130
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Gravações"
+txt_maxl = 33
+
+[[component]]
+name = "t5"
+type = "text"
+x = 25
+y = 241
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Viagens"
+txt_maxl = 31
+
+[[component]]
+name = "t6"
+type = "text"
+x = 221
+y = 241
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Economia"
+txt_maxl = 32
+
+[[component]]
+name = "t7"
+type = "text"
+x = 417
+y = 241
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Manutenção"
+txt_maxl = 34
+
+[[component]]
+name = "t8"
+type = "text"
+x = 613
+y = 241
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Alertas"
+txt_maxl = 31
+
+[[component]]
+name = "t9"
+type = "text"
+x = 25
+y = 352
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Bluetooth"
+txt_maxl = 33
+
+[[component]]
+name = "t10"
+type = "text"
+x = 221
+y = 352
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Biblioteca"
+txt_maxl = 34
+
+[[component]]
+name = "t11"
+type = "text"
+x = 417
+y = 352
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Atualização"
+txt_maxl = 35
+
+[[component]]
+name = "t12"
+type = "text"
+x = 613
+y = 352
+w = 157
+h = 27
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Ajustes"
+txt_maxl = 31
+
+[[component]]
+name = "t13"
+type = "text"
+x = 67
+y = 435
+w = 315
+h = 26
+font = "S24"
+sta = 0
+picc = "menu"
+pco = "#F4F5F7"
+xcen = 0
+ycen = 1
+txt = "Fechar"
+txt_maxl = 30
+
+[[component]]
+name = "tConn"
+type = "text"
+x = 578
+y = 10
+w = 148
+h = 32
+font = "S19"
+sta = 0
+picc = "menu"
+pco = "#FF850B"
+xcen = 1
+ycen = 1
+txt = "SEM ESP"
+txt_maxl = 40
+
+[[component]]
+name = "tTmp"
+type = "text"
+x = 1
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tEdit"
+type = "text"
+vscope = 1
+x = 28
+y = 1
+w = 20
+h = 20
+font = "S19"
+sta = 1
+bco = "#100d0b"
+pco = "#000000"
+txt = ""
+txt_maxl = 128
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hMenu"
+type = "hotspot"
+x = 744
+y = 2
+w = 48
+h = 48
+
+[[component]]
+name = "hTile0"
+type = "hotspot"
+x = 12
+y = 72
+w = 184
+h = 99
+
+[[component]]
+name = "hTile1"
+type = "hotspot"
+x = 208
+y = 72
+w = 184
+h = 99
+
+[[component]]
+name = "hTile2"
+type = "hotspot"
+x = 404
+y = 72
+w = 184
+h = 99
+
+[[component]]
+name = "hTile3"
+type = "hotspot"
+x = 600
+y = 72
+w = 184
+h = 99
+
+[[component]]
+name = "hTile4"
+type = "hotspot"
+x = 12
+y = 183
+w = 184
+h = 99
+
+[[component]]
+name = "hTile5"
+type = "hotspot"
+x = 208
+y = 183
+w = 184
+h = 99
+
+[[component]]
+name = "hTile6"
+type = "hotspot"
+x = 404
+y = 183
+w = 184
+h = 99
+
+[[component]]
+name = "hTile7"
+type = "hotspot"
+x = 600
+y = 183
+w = 184
+h = 99
+
+[[component]]
+name = "hTile8"
+type = "hotspot"
+x = 12
+y = 294
+w = 184
+h = 99
+
+[[component]]
+name = "hTile9"
+type = "hotspot"
+x = 208
+y = 294
+w = 184
+h = 99
+
+[[component]]
+name = "hTile10"
+type = "hotspot"
+x = 404
+y = 294
+w = 184
+h = 99
+
+[[component]]
+name = "hTile11"
+type = "hotspot"
+x = 600
+y = 294
+w = 184
+h = 99
+
+[[component]]
+name = "hFoot0"
+type = "hotspot"
+x = 12
+y = 420
+w = 378
+h = 50
+
+[[component]]
+name = "bCustomize"
+type = "button"
+x = 410
+y = 420
+w = 378
+h = 50
+font = "S24"
+sta = 1
+bco = "#ff850b"
+bco2 = "#A9560B"
+pco = "#090B0D"
+pco2 = "#FFFFFF"
+txt = "Personalizar esta tela"
+txt_maxl = 32
